@@ -353,6 +353,16 @@ This release is the next step after **0.4.x**: full SNMP network management, fir
 - Existing production agents on Default/Packaged **do not need to re-enroll**; restart after agent package upgrade.
 - Prefer enrolled **Simulate** agents for pipeline simulation; leave Packaged for production. Use **Managed** for multi-instance production trees on the same host.
 - See the roles guide for coexistence (isolated state/config per instance) and VERSION pins.
+- `logstashui.yml` is no longer read. Move its settings to [environment variables](docs/docs/logstashui/configuration/environment.md). A commented sample env file ships in the wheel at `LogstashUI/packaging/logstashui.default`.
+
+  | Old YAML | Replacement |
+  |---|---|
+  | `no_auth.enabled` | `LOGSTASHUI_NO_AUTH` |
+  | `paths.data` / `paths.logs` | `LOGSTASHUI_DATA_DIR` / `LOGSTASHUI_LOGS_DIR` |
+  | `agent.ui_url` | `LOGSTASHUI_AGENT_UI_URL` (the value saved in Settings still wins) |
+  | `agent.include_ca_fingerprint` | `LOGSTASHUI_INCLUDE_CA_FINGERPRINT` |
+  | `simulation.mode` | Enrolled **Simulate** agents, plus `LOGSTASH_AGENT_URL` for the compose embedded agent |
+  | `simulation.logstash_agent.*` | `bin/start_logstashui.sh --legacy-host-agent` only |
 
 
 ## [0.5.0] - NMS release - 07/21/2026

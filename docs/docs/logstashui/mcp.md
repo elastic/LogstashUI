@@ -190,8 +190,6 @@ tool rather than MCP resources or prompts because most clients don't let the mod
 resources on its own. Agent-facing text is added only by the MCP layer; REST responses stay
 plain data.
 
-When you change any of these, rerun the [MCP agent scenarios](/docs/docs/logstashui/mcp_scenarios.md).
-
 ### Not exposed over MCP
 
 MCP keeps secrets and account control out of the model's reach:
