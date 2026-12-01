@@ -68,7 +68,7 @@ If the pattern looks like grok (`%{IP:client}` or `%{WORD:verb}`), the debugger 
 
 ## How closely it matches Logstash
 
-The debugger does not run Logstash. It has its own dissect engine (`Utilities/dissect.py`), a port of the Java implementation in `logstash-filter-dissect` 1.3.0, the version bundled with Logstash 9.5. It copies the plugin's behaviour, including cases that surprise people:
+The debugger does not run Logstash. Its dissect engine is a port of `logstash-filter-dissect` 1.3.0, the version bundled with Logstash 9.5. It copies the plugin's behaviour, including cases that surprise people:
 
 - Fields with nothing between them, like `%{a}%{b}`, never match, because dissect needs a delimiter to split on.
 - `*` is not a prefix: `%{*k}` is just a field named `*k`.
@@ -76,7 +76,7 @@ The debugger does not run Logstash. It has its own dissect engine (`Utilities/di
 - Append order, indirect fields, and the order fields appear in the event follow the plugin, not the documentation's simplified description.
 - There is no `append_separator` option, because Logstash doesn't have one.
 
-The tests (`tests/Utilities/unit/test_dissect.py`) cover the examples from the plugin documentation, plus matches and failures whose expected output was captured from real Logstash runs.
+Results are checked against the plugin documentation's examples and real Logstash output.
 
 ## Differences from the dissect filter
 

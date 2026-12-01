@@ -166,28 +166,15 @@ The defaults appear as `default` in each tool's input schema. See
 
 ### Guiding agents
 
-Each piece of guidance goes in the channel the agent is reading at the moment it applies:
+The server steers agents through the instructions it sends on connect, each tool's description
+and arguments, the `hint` and `next_steps` fields on results, and
+[guides](/docs/docs/logstashui/agent_guides/concepts.md) for multi-step tasks. Not every client
+passes the server instructions to the model, so rules that must not be missed, such as
+confirming before a deploy, also appear on the tools they apply to.
 
-| Channel | The agent reads it | Put here | Source |
-|---|---|---|---|
-| Instructions | Once, when it connects | What LogstashUI is, the vocabulary, and rules for every task: confirm ambiguous names and deploys, find named pipelines with `pipelines_find`, stay on these tools | `_INSTRUCTIONS` in `API/mcp/views.py` |
-| Tool description | When it picks a tool | What the tool does, and when not to use it | `TOOLS` in `API/mcp/tools.py` |
-| Argument description | When it fills in a call | What each argument means and its limits | The tool's argument schemas |
-| `hint` / `next_steps` | When a call returns | What to do with this result. Most tools use fixed text; `pipelines_find` writes it from what it found | `hints`, `next_steps`, and `guidance` on each tool |
-| Guides | When it calls `guides_get` | Procedures for multi-step tasks, and the reasons behind them | [`agent_guides/`](/docs/docs/logstashui/agent_guides/concepts.md) |
-
-Some rules appear in more than one channel on purpose. Not every client passes the
-instructions to the model, so a rule that must not be missed also goes on the tool where it
-applies. Deploy confirmation, for example, is in the instructions, on `policies_deploy`, and in
-the `next_steps` of every edit. Anything else lives in one place.
-
-Wording the agent must repeat to the user verbatim is a constant in `API/mcp/tools.py`, such
-as `ASK_TO_BUILD_PIPELINE`. A guide that quotes it is tested to match.
-
-Guides are served from the same files by the `guides_get` tool and `GET /api/guides/<topic>/`
-(`concepts`, `pipeline-review`, `simulation`, `deploy`, `snmp`, `troubleshooting`). They are a
-tool rather than MCP resources or prompts because most clients don't let the model read
-resources on its own. Agent-facing text is added only by the MCP layer; REST responses stay
+Guides are available through the `guides_get` tool and `GET /api/guides/<topic>/` (`concepts`,
+`pipeline-review`, `simulation`, `deploy`, `snmp`, `troubleshooting`). Keep the `guides` toolset
+in any `?toolsets=` filter. This agent-facing text appears only over MCP; REST responses stay
 plain data.
 
 ### Not exposed over MCP

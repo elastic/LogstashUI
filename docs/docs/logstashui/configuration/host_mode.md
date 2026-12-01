@@ -81,8 +81,7 @@ Managed multi-instance production trees use **9550+N / 9700+N** and `managed-age
 
 `bin/start_logstashui.sh` / `.bat` still accept **`--legacy-host-agent`** for a **local** agent:
 
-- Starts native FastAPI agent on port **9501** (supervisor `Popen` of package Logstash)
-- `bin/sync_config.py` writes `mode: embedded` + `simulation_mode: host` (not enrolled `mode: simulate`)
+- Starts a local, non-enrolled agent on port **9501** that runs the host's package Logstash
 - Compose runs UI only; set `LOGSTASH_AGENT_URL=https://host.docker.internal:9501`
 
 This path is **legacy**. It is not the same as `simulate-agent@N` / isolated `/opt/logstash-agent/simulate-N/`. Use it only for quick local experiments; use enrolled Simulate agents for multi-instance or production-quality simulation.
