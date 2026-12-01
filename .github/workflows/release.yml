@@ -20,6 +20,7 @@ jobs:
       prerelease: ${{ steps.extract_version.outputs.prerelease }}
     steps:
       - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
       - name: Verify tag matches pyproject version
         id: extract_version
         run: |
@@ -29,13 +30,15 @@ jobs:
             echo "Version mismatch: tag v$TAG_VERSION does not match pyproject.toml version $PYPROJECT_VERSION" >&2
             exit 1
           fi
-          # PEP 440 pre-release suffixes (aN, bN, rcN, .devN) mark a pre-release.
-          # Downstream jobs use this to keep pre-releases off :latest and off
-          # Docker Hub entirely, and to flag the GitHub release as a pre-release.
-          PRERELEASE=false
-          if [[ "$TAG_VERSION" =~ (a|b|rc|dev)[0-9]*$ ]]; then
-            PRERELEASE=true
-          fi
+          # Classify the release with packaging's PEP 440 parser rather than a
+          # hand-written regex: suffix combinations such as 1.0.0rc1.post1 or
+          # 1.0.0a1.dev2 are pre-releases even though the pre-release segment is
+          # not the last component. Downstream jobs use this to keep
+          # pre-releases off :latest, off Docker Hub entirely, and flagged as a
+          # GitHub pre-release.
+          PRERELEASE=$(uv run --no-project --quiet --with packaging python -c \
+            'import sys; from packaging.version import Version; print("true" if Version(sys.argv[1]).is_prerelease else "false")' \
+            "$TAG_VERSION")
           echo "version=$TAG_VERSION" >> "$GITHUB_OUTPUT"
           echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
 
