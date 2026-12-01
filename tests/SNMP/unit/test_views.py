@@ -452,6 +452,11 @@ class TestOnboardingView:
         assert response.status_code == 200
         assert response.context['device_count'] == _Device.objects.count()
 
+    def test_onboarding_renders_with_no_devices(self, authenticated_client, test_network):
+        response = authenticated_client.get('/SNMP/Onboarding/')
+        assert response.status_code == 200
+        assert response.context['device_count'] == 0
+
     def test_onboarding_networks_excludes_nothing(self, authenticated_client, test_network):
         response = authenticated_client.get('/SNMP/Onboarding/')
         assert response.status_code == 200

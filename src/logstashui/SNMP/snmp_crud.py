@@ -3602,6 +3602,31 @@ def GetDeviceVisualization(request, device_id):
         }, status=500)
 
 
+def get_registered_device_addresses():
+    """Return every address already registered as an SNMP device.
+
+    A polled address lands in ``host.ip`` (when it's an IP) or
+    ``host.hostname`` (when it's a hostname) in discovery documents; the
+    Device model stores them as ``ip_address`` and ``hostname``.
+
+    Returns:
+        set[str]: Non-empty ``ip_address`` and ``hostname`` values.
+
+    Example::
+
+        known = get_registered_device_addresses()
+        if '10.0.0.1' in known:
+            ...
+    """
+    return set(
+        Device.objects.exclude(ip_address='').exclude(ip_address__isnull=True)
+                      .values_list('ip_address', flat=True)
+    ) | set(
+        Device.objects.exclude(hostname='').exclude(hostname__isnull=True)
+                      .values_list('hostname', flat=True)
+    )
+
+
 def GetDiscoveredDevices(request):
     """Query `logs-snmp.discovery-*` for hosts seen in the last 15 minutes.
 
@@ -3798,18 +3823,7 @@ def GetDiscoveredDevices(request):
                 errors.append(f"Connection '{connection.name}': {str(e)}")
                 continue
 
-        # Filter out devices already registered in the DB.
-        # A polled address lands in host.ip (when it's an IP) or host.hostname
-        # (when it's a hostname) — both stored in the Device model as ip_address
-        # and hostname respectively. Build one set covering all known addresses
-        # then drop any ES result that matches.
-        known_addresses = set(
-            Device.objects.exclude(ip_address='').exclude(ip_address__isnull=True)
-                          .values_list('ip_address', flat=True)
-        ) | set(
-            Device.objects.exclude(hostname='').exclude(hostname__isnull=True)
-                          .values_list('hostname', flat=True)
-        )
+        known_addresses = get_registered_device_addresses()
 
         all_discovered_devices = [
             d for d in all_discovered_devices

@@ -6,15 +6,25 @@
 
 from django.http import JsonResponse
 from datetime import datetime, timedelta, timezone
+import ipaddress
 
 from Common.elastic_utils import get_elastic_connection
 from Common.formatters import format_display_name
 from PipelineManager.models import Connection
 from .models import Network, Device
+from .snmp_crud import get_registered_device_addresses
 
 import logging
 
 logger = logging.getLogger(__name__)
+
+
+def _is_ip(value):
+    try:
+        ipaddress.ip_address(value)
+        return True
+    except ValueError:
+        return False
 
 
 def get_discovered_devices_count():
@@ -55,15 +65,22 @@ def get_discovered_devices_count():
         now = datetime.now(timezone.utc)
         fifteen_minutes_ago = now - timedelta(minutes=15)
 
+        # Exclude _snmpfailure docs and hosts already registered as devices,
+        # so the count matches the default view of GetDiscoveredDevices.
+        # host.ip is an ip field and rejects hostnames, so only IPs go there.
+        must_not = [{"term": {"tags": "_snmpfailure"}}]
+        known_addresses = sorted(get_registered_device_addresses())
+        known_ips = [a for a in known_addresses if _is_ip(a)]
+        if known_ips:
+            must_not.append({"terms": {"host.ip": known_ips}})
+        if known_addresses:
+            must_not.append({"terms": {"host.hostname": known_addresses}})
+
         # Query each connection for discovered devices
         for connection in connections:
             try:
                 es = get_elastic_connection(connection.id)
 
-                # Build Elasticsearch query to count unique hosts.
-                # Exclude _snmpfailure docs so the badge reflects only devices
-                # that actually responded via SNMP (mirrors the default view of
-                # GetDiscoveredDevices).
                 query = {
                     "size": 0,
                     "query": {
@@ -78,9 +95,7 @@ def get_discovered_devices_count():
                                     }
                                 }
                             ],
-                            "must_not": [
-                                {"term": {"tags": "_snmpfailure"}}
-                            ]
+                            "must_not": must_not
                         }
                     },
                     "aggs": {
