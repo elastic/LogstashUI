@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.extract_version.outputs.version }}
+      prerelease: ${{ steps.extract_version.outputs.prerelease }}
     steps:
       - uses: actions/checkout@v4
       - name: Verify tag matches pyproject version
@@ -28,28 +29,37 @@ jobs:
             echo "Version mismatch: tag v$TAG_VERSION does not match pyproject.toml version $PYPROJECT_VERSION" >&2
             exit 1
           fi
+          # PEP 440 pre-release suffixes (aN, bN, rcN, .devN) mark a pre-release.
+          # Downstream jobs use this to keep pre-releases off :latest and off
+          # Docker Hub entirely, and to flag the GitHub release as a pre-release.
+          PRERELEASE=false
+          if [[ "$TAG_VERSION" =~ (a|b|rc|dev)[0-9]*$ ]]; then
+            PRERELEASE=true
+          fi
           echo "version=$TAG_VERSION" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
 
   pypi-publish:
     needs: [check-version]
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      # Kept so this job can move to OIDC Trusted Publishing later without a
+      # permissions change; token auth below ignores it.
       id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - name: Build sdist and wheel
         run: uv build
-      # PyPI publishing will be activated once OIDC Trusted Publishing is
-      # configured for this repository and workflow.
-      - name: PyPI publish placeholder
-        run: echo "PyPI publishing will be activated once OIDC Trusted Publishing is configured."
-      # - name: Publish to PyPI
-      #   uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          password: ${{ secrets.PYPI_API_TOKEN }}
 
   docker-publish:
     needs: [check-version]
+    if: needs.check-version.outputs.prerelease != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -87,6 +97,7 @@ jobs:
       - name: Upload offline archives to the release
         uses: softprops/action-gh-release@v2
         with:
+          prerelease: ${{ needs.check-version.outputs.prerelease == 'true' }}
           files: |
             dist/offline/logstashui-*-offline-wheels-linux-x86_64-cp312.zip
             dist/offline/logstashui-*-offline-docker-linux-x86_64.zip
