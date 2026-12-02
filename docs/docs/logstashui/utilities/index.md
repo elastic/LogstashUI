@@ -13,12 +13,12 @@ Rule of thumb: if every line puts the same fields in the same order with the sam
 
 Both debuggers run **inside LogstashUI**. They do not send anything to Logstash or to a LogstashAgent, so they work with no Logstash nodes connected and give results instantly.
 
-To do that, each debugger is a **re-implementation** of the matching Logstash plugin in Python, not a call into Logstash itself:
+To do that, each debugger re-implements the matching Logstash plugin rather than calling Logstash:
 
 - The grok engine follows `logstash-filter-grok` 4.4.4 and `jls-grok` 0.11.5, and ships the same `logstash-patterns-core` 4.3.4 pattern files that Logstash bundles.
-- The dissect engine is a port of the `logstash-filter-dissect` 1.3.0 Java implementation.
+- The dissect engine is a port of `logstash-filter-dissect` 1.3.0.
 
-Because "close to Logstash" is not good enough for a debugger, both engines are tested against real Logstash output, including the plugins' odd edge cases, not just the documented behaviour. The details of what was tested are on each debugger's page.
+Both are checked against real Logstash output, including the plugins' edge cases.
 
 > [!NOTE]
 > A re-implementation can drift from Logstash when the plugins change. The engines match the plugin versions listed above, which are the versions bundled with Logstash 9.5. If a result ever disagrees with your Logstash, trust Logstash and [report it](https://github.com/elastic/LogstashUI/issues/new) with the sample line and pattern.
@@ -36,5 +36,5 @@ The debuggers test one filter's pattern against raw lines. To test a whole pipel
 
 ## Documentation
 
-- **[Grok Debugger](/docs/docs/logstashui/utilities/grok_debugger.md)** - Patterns, ECS modes, custom patterns, and how matching was verified
-- **[Dissect Debugger](/docs/docs/logstashui/utilities/dissect_debugger.md)** - Dissect syntax, data type conversion, and how matching was verified
+- **[Grok Debugger](/docs/docs/logstashui/utilities/grok_debugger.md)** - Patterns, ECS modes, custom patterns, and how closely it matches Logstash
+- **[Dissect Debugger](/docs/docs/logstashui/utilities/dissect_debugger.md)** - Dissect syntax, data type conversion, and how closely it matches Logstash

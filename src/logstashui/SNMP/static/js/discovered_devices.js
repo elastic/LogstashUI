@@ -103,6 +103,9 @@ function loadDiscoveredDevices() {
         console.error('Error loading discovered devices:', error);
         document.getElementById('discoveredDevicesLoading').classList.add('hidden');
         showDiscoveredDevicesError('Network error: ' + error.message);
+        if (typeof window._onDiscoveredDevicesLoaded === 'function') {
+            window._onDiscoveredDevicesLoaded(false);
+        }
     });
 }
 

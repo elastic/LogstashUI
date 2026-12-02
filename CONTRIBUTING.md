@@ -40,14 +40,17 @@ This helps avoid duplicate effort and makes it easier to keep contributions alig
 
 ## Development setup
 
-See the [build](/docs/docs/logstashui/general/build.md) document for setup instructions.
+See the build guides for setup instructions:
+
+- [Building LogstashUI from source](/docs/docs/logstashui/general/build.md)
+- [Building and running LogstashAgent](/docs/docs/logstashagent/general/build.md)
 
 Example:
 
 1. Fork the repository
 2. Clone your fork
 3. Create a branch for your change
-4. Follow the setup instructions in the README or build document
+4. Follow the setup instructions in the README or build guides
 5. Run the application locally and verify your changes
 
 

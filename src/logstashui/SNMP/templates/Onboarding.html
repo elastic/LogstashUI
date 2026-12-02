@@ -487,32 +487,31 @@
   //   2. No devices at all          → Device Wizard
   //   3. Has devices + discovered   → Discovered Devices (fetched async)
   //   4. Has devices, none found    → Generate Template and Profiles
+  // The discovered list is always fetched: its tab starts in a loading state
+  // and switching tabs does not trigger a load.
   document.addEventListener('DOMContentLoaded', function () {
     const urlParams   = new URLSearchParams(window.location.search);
     const tabParam    = urlParams.get('tab');
     const deviceCount = {{ device_count }};
 
-    // URL param already handled by onboarding.js — only apply smart logic when
-    // there is no explicit param (and the wizard wasn't already switched to).
-    if (tabParam) return;
-
-    if (deviceCount === 0) {
-      // No devices yet — send the user straight to the wizard.
+    // ?tab=wizard is handled by onboarding.js.
+    if (tabParam === 'discovered') {
+      discoveredDevicesTab.click();
+    } else if (tabParam === 'generate') {
+      generateTemplateTab.click();
+    } else if (!tabParam && deviceCount === 0) {
       deviceWizardTab.click();
-      return;
+    } else if (!tabParam) {
+      // One-shot hook called by loadDiscoveredDevices with the result.
+      window._onDiscoveredDevicesLoaded = function (hasDiscovered) {
+        window._onDiscoveredDevicesLoaded = null;
+        if (hasDiscovered) {
+          discoveredDevicesTab.click();
+        } else {
+          generateTemplateTab.click();
+        }
+      };
     }
-
-    // Has devices: check ES for discovered devices before picking a tab.
-    // We piggy-back on loadDiscoveredDevices by temporarily hooking its result
-    // via a one-shot callback carried on the window object.
-    window._onDiscoveredDevicesLoaded = function (hasDiscovered) {
-      window._onDiscoveredDevicesLoaded = null;
-      if (hasDiscovered) {
-        discoveredDevicesTab.click();
-      } else {
-        generateTemplateTab.click();
-      }
-    };
 
     loadDiscoveredDevices();
   });

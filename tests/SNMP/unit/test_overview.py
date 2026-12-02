@@ -157,6 +157,29 @@ class TestGetDiscoveredDevicesCount:
         assert result['errors'] is None
 
     @patch('SNMP.overview.get_elastic_connection')
+    def test_no_devices_only_excludes_snmp_failures(self, mock_get_es, test_network):
+        mock_es = _make_es_client()
+        mock_get_es.return_value = mock_es
+
+        get_discovered_devices_count()
+        must_not = mock_es.search.call_args.kwargs['body']['query']['bool']['must_not']
+        assert must_not == [{"term": {"tags": "_snmpfailure"}}]
+
+    @patch('SNMP.overview.get_elastic_connection')
+    def test_registered_devices_excluded_from_count(self, mock_get_es, test_device, test_network, test_credential):
+        Device.objects.create(
+            name='hostname_device', hostname='switch.corp.local', port=161,
+            retries=1, timeout=500, credential=test_credential, network=test_network
+        )
+        mock_es = _make_es_client()
+        mock_get_es.return_value = mock_es
+
+        get_discovered_devices_count()
+        must_not = mock_es.search.call_args.kwargs['body']['query']['bool']['must_not']
+        assert {"terms": {"host.ip": ["10.0.0.1"]}} in must_not
+        assert {"terms": {"host.hostname": ["10.0.0.1", "switch.corp.local"]}} in must_not
+
+    @patch('SNMP.overview.get_elastic_connection')
     def test_response_without_aggregations_treated_as_zero(self, mock_get_es, test_network):
         mock_es = MagicMock()
         mock_es.search.return_value = {}   # no 'aggregations' key

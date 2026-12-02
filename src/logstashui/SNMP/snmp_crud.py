@@ -38,6 +38,7 @@ from .snmp_pipeline_generator import (
 from PipelineManager.models import Connection, Pipeline, Keystore
 
 from .models import Credential, Network, Profile, Device, DeviceTemplate, SNMPDeploymentState
+from .deploy_fingerprint import compute_input_fingerprint
 
 from datetime import datetime, timedelta, timezone
 
@@ -1694,9 +1695,10 @@ def GetNetworkPipelineName(request, network_id):
 
 
 def CheckUndeployedChanges(request):
-    """Return whether SNMP config looks dirty using deployment timestamps.
+    """Return whether SNMP config differs from the last deploy.
 
-    Uses `SNMPDeploymentState.has_undeployed_changes` instead of a full reconcile.
+    Uses `SNMPDeploymentState.has_undeployed_changes` (an input fingerprint
+    compare) instead of a full reconcile.
 
     Returns:
         JSON `{success, has_changes}`. On error, `has_changes` is True.
@@ -1743,6 +1745,10 @@ def GetDeployDiff(request):
         }
     """
     try:
+        # Taken before any rows are read so an edit made while the diff is
+        # building is never recorded as deployed.
+        input_fingerprint = compute_input_fingerprint()
+
         # Clear the official profile cache to ensure we load fresh data from disk
         # This is important when profile JSON files have been edited
         global _OFFICIAL_PROFILE_CACHE
@@ -2194,17 +2200,19 @@ def GetDeployDiff(request):
         logger.debug(f"has_actual_changes={has_actual_changes}")
         
         if not has_actual_changes:
-            # No actual changes found - sync timestamps to clear the indicator
-            # This handles the "change then revert" scenario
-            state, _ = SNMPDeploymentState.objects.get_or_create(id=1)
-            state.last_deployment = state.last_config_change
-            state.save(update_fields=['last_deployment'])
+            # Live pipelines already match this config (also covers drift that
+            # was fixed outside LogstashUI), so record it as deployed.
+            SNMPDeploymentState.mark_deployed(input_fingerprint)
             logger.info("No actual changes found in diff - cleared deployment indicator")
         
         # Cache the deployment plan for reuse when user clicks "Confirm Deploy"
         # Short timeout (60 seconds) - just long enough for user to review and click deploy
         from django.core.cache import cache
-        cache.set('snmp_deployment_plan', network_diffs, timeout=60)
+        cache.set(
+            'snmp_deployment_plan',
+            {'diffs': network_diffs, 'fingerprint': input_fingerprint},
+            timeout=60,
+        )
         logger.info(f"Cached deployment plan with {len(network_diffs)} pipeline changes")
         
         return JsonResponse({
@@ -2246,9 +2254,11 @@ def DeployConfiguration(request):
     try:
         # Try to use cached deployment plan from GetDeployDiff
         from django.core.cache import cache
-        cached_plan = cache.get('snmp_deployment_plan')
+        cached = cache.get('snmp_deployment_plan')
         
-        if cached_plan:
+        if cached:
+            cached_plan = cached['diffs']
+            input_fingerprint = cached['fingerprint']
             logger.info(f"Using cached deployment plan with {len(cached_plan)} pipeline changes")
             # Clear cache immediately to prevent reuse
             cache.delete('snmp_deployment_plan')
@@ -2344,12 +2354,7 @@ def DeployConfiguration(request):
                         'error': 'Failed to deploy any pipelines. Errors: ' + '; '.join(errors)
                     }, status=500)
                 else:
-                    # No pipeline changes needed — still stamp last_deployment so
-                    # has_undeployed_changes() returns False (config matches deployed state).
-                    from django.utils import timezone
-                    state, _ = SNMPDeploymentState.objects.get_or_create(id=1)
-                    state.last_deployment = timezone.now()
-                    state.save(update_fields=['last_deployment'])
+                    SNMPDeploymentState.mark_deployed(input_fingerprint)
                     return JsonResponse({
                         'success': True,
                         'message': 'All pipelines are already up to date - no changes needed',
@@ -2373,11 +2378,7 @@ def DeployConfiguration(request):
             if errors:
                 message += f". Warnings: {'; '.join(errors)}"
             
-            # Mark deployment as successful
-            from django.utils import timezone
-            state, _ = SNMPDeploymentState.objects.get_or_create(id=1)
-            state.last_deployment = timezone.now()
-            state.save(update_fields=['last_deployment'])
+            SNMPDeploymentState.mark_deployed(input_fingerprint)
             logger.info("Deployment completed successfully using cached plan")
             
             return JsonResponse({
@@ -2391,6 +2392,7 @@ def DeployConfiguration(request):
         
         # No cached plan - fall back to full reconciliation
         logger.info("No cached deployment plan found, performing full reconciliation")
+        input_fingerprint = compute_input_fingerprint()
         
         # Clear the official profile cache to ensure we load fresh data from disk
         # This is important when profile JSON files have been edited
@@ -2710,12 +2712,7 @@ def DeployConfiguration(request):
                     'error': 'Failed to deploy any pipelines. Errors: ' + '; '.join(errors)
                 }, status=500)
             else:
-                # No changes needed — still stamp last_deployment so
-                # has_undeployed_changes() returns False (config matches deployed state).
-                from django.utils import timezone
-                state, _ = SNMPDeploymentState.objects.get_or_create(id=1)
-                state.last_deployment = timezone.now()
-                state.save(update_fields=['last_deployment'])
+                SNMPDeploymentState.mark_deployed(input_fingerprint)
                 return JsonResponse({
                     'success': True,
                     'message': 'All pipelines are already up to date - no changes needed',
@@ -2740,11 +2737,7 @@ def DeployConfiguration(request):
         if errors:
             message += f". Warnings: {'; '.join(errors)}"
 
-        # Mark deployment as successful to clear the indicator
-        from django.utils import timezone
-        state, _ = SNMPDeploymentState.objects.get_or_create(id=1)
-        state.last_deployment = timezone.now()
-        state.save(update_fields=['last_deployment'])
+        SNMPDeploymentState.mark_deployed(input_fingerprint)
         logger.info("Deployment completed successfully - updated deployment timestamp")
 
         return JsonResponse({
@@ -3444,8 +3437,28 @@ def GetAllProfiles(request):
 
 
 # hrStorageRam — the HOST-RESOURCES-MIB storage type identifying a physical
-# memory row, as carried in system.filesystem.type.
+# memory row, as carried in system.storage.type (system.filesystem.type in data
+# polled before disks and memory rows were split).
 HR_STORAGE_RAM_OID = "1.3.6.1.2.1.25.2.1.2"
+
+# hrStorageTable rows: disks in system.filesystem, RAM/virtual memory/other in
+# system.storage.
+_STORAGE_CATEGORIES = ("system.filesystem", "system.storage")
+
+
+def _storage_row(source):
+    """Return the hrStorageTable row from a document, whichever table it is in.
+
+    Examples:
+        >>> _storage_row({'system': {'storage': {'index': 1}}})
+        {'index': 1}
+        >>> _storage_row({'system': {'filesystem': {'index': 31}}})
+        {'index': 31}
+        >>> _storage_row({})
+        {}
+    """
+    system = source.get('system') or {}
+    return system.get('storage') or system.get('filesystem') or {}
 
 
 def _device_host_filter(device):
@@ -3587,6 +3600,31 @@ def GetDeviceVisualization(request, device_id):
             'success': False,
             'error': detail
         }, status=500)
+
+
+def get_registered_device_addresses():
+    """Return every address already registered as an SNMP device.
+
+    A polled address lands in ``host.ip`` (when it's an IP) or
+    ``host.hostname`` (when it's a hostname) in discovery documents; the
+    Device model stores them as ``ip_address`` and ``hostname``.
+
+    Returns:
+        set[str]: Non-empty ``ip_address`` and ``hostname`` values.
+
+    Example::
+
+        known = get_registered_device_addresses()
+        if '10.0.0.1' in known:
+            ...
+    """
+    return set(
+        Device.objects.exclude(ip_address='').exclude(ip_address__isnull=True)
+                      .values_list('ip_address', flat=True)
+    ) | set(
+        Device.objects.exclude(hostname='').exclude(hostname__isnull=True)
+                      .values_list('hostname', flat=True)
+    )
 
 
 def GetDiscoveredDevices(request):
@@ -3785,18 +3823,7 @@ def GetDiscoveredDevices(request):
                 errors.append(f"Connection '{connection.name}': {str(e)}")
                 continue
 
-        # Filter out devices already registered in the DB.
-        # A polled address lands in host.ip (when it's an IP) or host.hostname
-        # (when it's a hostname) — both stored in the Device model as ip_address
-        # and hostname respectively. Build one set covering all known addresses
-        # then drop any ES result that matches.
-        known_addresses = set(
-            Device.objects.exclude(ip_address='').exclude(ip_address__isnull=True)
-                          .values_list('ip_address', flat=True)
-        ) | set(
-            Device.objects.exclude(hostname='').exclude(hostname__isnull=True)
-                          .values_list('hostname', flat=True)
-        )
+        known_addresses = get_registered_device_addresses()
 
         all_discovered_devices = [
             d for d in all_discovered_devices
@@ -3979,8 +4006,8 @@ def _get_device_metrics(device, es_connection):
                         },
                         _device_host_filter(device),
                         {
-                            "term": {
-                                "event.category": "system.filesystem"
+                            "terms": {
+                                "event.category": list(_STORAGE_CATEGORIES)
                             }
                         },
                         # Select RAM rows by hrStorageType, not by the free-text
@@ -3991,8 +4018,9 @@ def _get_device_metrics(device, es_connection):
                         {
                             "bool": {
                                 "should": [
-                                    {"term": {"system.filesystem.type": HR_STORAGE_RAM_OID}},
-                                    {"term": {"system.filesystem.type.keyword": HR_STORAGE_RAM_OID}}
+                                    {"term": {f"{category}.type{suffix}": HR_STORAGE_RAM_OID}}
+                                    for category in _STORAGE_CATEGORIES
+                                    for suffix in ("", ".keyword")
                                 ],
                                 "minimum_should_match": 1
                             }
@@ -4011,10 +4039,10 @@ def _get_device_metrics(device, es_connection):
                         "physical": {
                             "top_hits": {
                                 "size": 10,
-                                "_source": [
-                                    "@timestamp",
-                                    "system.filesystem.index",
-                                    "system.filesystem.used.pct"
+                                "_source": ["@timestamp"] + [
+                                    f"{category}.{field}"
+                                    for category in _STORAGE_CATEGORIES
+                                    for field in ("index", "used.pct")
                                 ]
                             }
                         }
@@ -4025,23 +4053,17 @@ def _get_device_metrics(device, es_connection):
 
         buckets = memory_results.get('aggregations', {}).get('by_poll', {}).get('buckets', [])
         for bucket in buckets:
-            hits = bucket['physical']['hits']['hits']
-            # Sort by system.filesystem.index in Python if the field is present,
-            # so we consistently pick the lowest-indexed RAM row (physical memory).
-            # Avoids sorting on a field that may not be mapped in every ES index.
-            if any(
-                'index' in h.get('_source', {}).get('system', {}).get('filesystem', {})
-                for h in hits
-            ):
-                hits = sorted(
-                    hits,
-                    key=lambda h: h['_source']['system']['filesystem'].get('index', 0)
-                )
+            # Pick the lowest-indexed RAM row (physical memory). Sorted in Python
+            # to avoid sorting on a field that may not be mapped in every ES index.
+            hits = sorted(
+                bucket['physical']['hits']['hits'],
+                key=lambda h: _storage_row(h.get('_source', {})).get('index', 0)
+            )
             if not hits:
                 continue
             doc = hits[0]
             try:
-                pct = doc['_source']['system']['filesystem']['used']['pct']
+                pct = _storage_row(doc['_source'])['used']['pct']
             except (KeyError, TypeError):
                 continue
             visualization_data['Memory'].append(pct)
@@ -4748,17 +4770,17 @@ def _get_device_filesystems(device, es_connection):
                     },
                     _device_host_filter(device),
                     {
-                        "term": {
-                            "event.category": "system.filesystem"
+                        "terms": {
+                            "event.category": list(_STORAGE_CATEGORIES)
                         }
                     }
                 ]
             }
         },
         aggregations={
-            "filesystems": {
+            category: {
                 "terms": {
-                    "field": "system.filesystem.index",
+                    "field": f"{category}.index",
                     "size": 1000
                 },
                 "aggregations": {
@@ -4766,38 +4788,47 @@ def _get_device_filesystems(device, es_connection):
                         "top_hits": {
                             "size": 1,
                             "sort": [{"@timestamp": {"order": "desc"}}],
-                            "_source": [
-                                "system.filesystem.index",
-                                "system.filesystem.mount_point",
-                                "system.filesystem.type",
-                                "system.filesystem.used.pct",
-                                "system.filesystem.used.bytes",
-                                "system.filesystem.total.bytes",
-                                "system.filesystem.allocation_units"
+                            "_source": ["@timestamp"] + [
+                                f"{category}.{field}"
+                                for field in ("index", "mount_point", "type", "used.pct",
+                                              "used.bytes", "total", "allocation_units")
                             ]
                         }
                     }
                 }
             }
+            for category in _STORAGE_CATEGORIES
         }
     )
 
-    visualization_data = {
-        "filesystems": []
-    }
+    # Rows polled before the disk/memory split carry RAM rows in
+    # system.filesystem; keep the newest row per hrStorageIndex.
+    latest = {}
+    for category in _STORAGE_CATEGORIES:
+        for bucket in results.get('aggregations', {}).get(category, {}).get('buckets', []):
+            for doc in bucket['latest_doc']['hits']['hits']:
+                fs = _storage_row(doc['_source'])
+                index = fs.get('index', bucket['key'])
+                timestamp = doc['_source'].get('@timestamp', '')
+                if index in latest and latest[index][0] >= timestamp:
+                    continue
+                total = fs.get('total', 0)
+                # Rows written before the Elastic-aligned schema used total.bytes.
+                if isinstance(total, dict):
+                    total = total.get('bytes', 0)
+                latest[index] = (timestamp, {
+                    "index": index,
+                    "mount_point": fs.get('mount_point', ''),
+                    "type": fs.get('type', ''),
+                    "used_pct": fs.get('used', {}).get('pct', 0),
+                    "used_bytes": fs.get('used', {}).get('bytes', 0),
+                    "total_bytes": total,
+                    "allocation_units": fs.get('allocation_units', 0)
+                })
 
-    for bucket in results['aggregations']['filesystems']['buckets']:
-        for doc in bucket['latest_doc']['hits']['hits']:
-            fs = doc['_source'].get('system', {}).get('filesystem', {})
-            visualization_data['filesystems'].append({
-                "index": fs.get('index', bucket['key']),
-                "mount_point": fs.get('mount_point', ''),
-                "type": fs.get('type', ''),
-                "used_pct": fs.get('used', {}).get('pct', 0),
-                "used_bytes": fs.get('used', {}).get('bytes', 0),
-                "total_bytes": fs.get('total', {}).get('bytes', 0),
-                "allocation_units": fs.get('allocation_units', 0)
-            })
+    visualization_data = {
+        "filesystems": [row for _, row in latest.values()]
+    }
 
     visualization_data['filesystems'].sort(key=lambda f: f.get('used_pct') or 0, reverse=True)
 
@@ -5387,7 +5418,7 @@ def generate_visualizations(visualizations, device, es_connection):
         visualization_data['wireless_radios'] = _get_device_wireless_radios(device, es_connection)
     if "wireless.ap" in visualizations:
         visualization_data['wireless_aps'] = _get_device_wireless_aps(device, es_connection)
-    if "system.filesystem" in visualizations:
+    if "system.filesystem" in visualizations or "system.storage" in visualizations:
         visualization_data['filesystems'] = _get_device_filesystems(device, es_connection)
     # NetApp vendor-specific capacity events — merge into the same filesystems list
     if "storage.filesystem" in visualizations or "storage.aggregate" in visualizations:
@@ -5560,7 +5591,7 @@ def decide_visualizations(device, es):
                 "data_kinds": {
                     "terms": {
                         "field": "event.category",
-                        "size": 20
+                        "size": 50
                     }
                 }
             }

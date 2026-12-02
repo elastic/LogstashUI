@@ -1,3 +1,7 @@
+#Copyright Elasticsearch B.V. and/or licensed to Elasticsearch B.V. under one
+#or more contributor license agreements. Licensed under the Elastic License;
+#you may not use this file except in compliance with the Elastic License.
+
 """Tests for API/mcp — the MCP JSON-RPC endpoint and its tool registry."""
 
 import json
@@ -351,8 +355,8 @@ class TestToolsCall:
                                 'port': 9200}, 'rolled back'),
         ('connections_test', {}, 'connections_update'),
     ])
-    @patch('API.connections_views.manager_views.test_connectivity',
-           return_value=(False, 'Connection timed out'))
+    @patch('API.connections_views.manager_views.check_connectivity',
+           return_value=(False, 'Connection timed out', [], []))
     def test_connectivity_failure_has_422_hint(self, _mock, client, admin_auth, test_connection,
                                                tool, arguments, expected):
         if tool != 'connections_create':

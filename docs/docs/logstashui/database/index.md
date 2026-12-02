@@ -1,6 +1,6 @@
 # Database
 
-LogstashUI stores operator data (policies, connections, pipelines, SNMP, users) in a SQL database. The Django ORM is the only CRUD layer. Choose the engine with discrete environment variables. There is no `DATABASE_URL` and no YAML.
+LogstashUI stores operator data (policies, connections, pipelines, SNMP, users) in a SQL database. Choose the engine with discrete environment variables. There is no `DATABASE_URL` and no YAML.
 
 | Engine | `LOGSTASHUI_DB_ENGINE` | Server floor | When to use |
 |---|---|---|---|
@@ -22,7 +22,7 @@ Missing driver fails at startup with the extra name. Unknown engine, missing `HO
 
 Create the empty server database yourself ([examples](examples/)). Tables come from `logstashui manage migrate` (also run by `logstashui serve`). Do not apply the schema snapshots instead of migrate.
 
-MySQL/MariaDB **must** be `utf8mb4` / `utf8mb4_bin` so unique names match SQLite/Postgres case-sensitivity. The Django connection also sets `NAMES utf8mb4 COLLATE utf8mb4_bin`.
+MySQL/MariaDB **must** be `utf8mb4` / `utf8mb4_bin` so unique names match SQLite/Postgres case-sensitivity.
 
 ---
 
@@ -51,8 +51,6 @@ Unset keys use the default in the **Default** column. Empty string after strip i
 | `LOGSTASHUI_DB_SSL_CA` | empty | CA file. Postgres `sslrootcert` when `verify-*`; MySQL `ssl.ca`. |
 | `LOGSTASHUI_DB_CONN_MAX_AGE` | `60` | Seconds. `0` closes per request. Non-integer → startup error. |
 | `LOGSTASHUI_DB_CONN_HEALTH_CHECKS` | `true` | Django `CONN_HEALTH_CHECKS`. |
-
-SQLite opens WAL (`PRAGMA journal_mode=WAL`) and `busy_timeout=20000`.
 
 gunicorn stays `--worker-class gevent` (`--worker-connections 1000`). Keep `LOGSTASHUI_WORKERS` × in-flight requests under the server `max_connections`. PgBouncer is optional.
 

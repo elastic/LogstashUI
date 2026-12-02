@@ -84,7 +84,7 @@ A badly written regex can take exponential time on some inputs. The debugger has
 
 ## How closely it matches Logstash
 
-The debugger does not run Logstash. It has its own grok engine (`Utilities/grok.py`) that follows the code of `jls-grok` 0.11.5 and `logstash-filter-grok` 4.4.4, including behaviour that is easy to get wrong:
+The debugger does not run Logstash. Its grok engine follows `jls-grok` 0.11.5 and `logstash-filter-grok` 4.4.4, including behaviour that is easy to get wrong:
 
 - How `%{...}` references expand, including the "Deep recursion" error for patterns that refer to themselves.
 - Translating Ruby's Oniguruma regex syntax where Python differs. For example, `.` also matches newlines, `\w`, `\d` and `\s` only match ASCII, and `\h` is a hex digit.
@@ -94,10 +94,7 @@ The debugger does not run Logstash. It has its own grok engine (`Utilities/grok.
   - `:int` on `3.9` gives `3`, like Ruby's `to_i`.
   - Only the first capture of a repeated name is type-converted.
 
-It was tested by running the same patterns and lines through **Logstash 9.5.5** and comparing the events field by field:
-
-- **7,263 cases with zero differences.** These covered hand-written edge cases, every example from the plugins' own test suites, and custom pattern files, in both the ECS and legacy modes.
-- **86 of those cases are kept as regression tests**, with the Logstash output as the expected value (`tests/Utilities/unit/test_grok.py`). Every bundled pattern is also compiled in each ECS mode.
+Results are checked against real Logstash 9.5 output, in both ECS and legacy modes.
 
 ## Differences from the grok filter
 

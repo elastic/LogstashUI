@@ -14,7 +14,7 @@ Data dir, TLS, bind address, `LOGSTASHUI_NO_AUTH`, agent URL, systemd, and Kuber
 
 Database engines and `LOGSTASHUI_DB_*`: **[Database](/docs/docs/logstashui/database/index.md)**. Kubernetes manifests: **[Kubernetes](/docs/docs/logstashui/kubernetes/index.md)**.
 
-`logstashui.yml` is [removed](/docs/docs/logstashui/configuration/logstashui.yml.md).
+`logstashui.yml` is no longer read. To map old YAML keys to environment variables, see the 0.5.1 upgrade notes in the [CHANGELOG](https://github.com/elastic/LogstashUI/blob/main/CHANGELOG.md).
 
 ### **[Logstash tarball proxy](/docs/docs/logstashui/configuration/logstash_proxy.md)**
 
