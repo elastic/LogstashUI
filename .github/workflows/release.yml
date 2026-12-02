@@ -17,8 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.extract_version.outputs.version }}
+      prerelease: ${{ steps.extract_version.outputs.prerelease }}
     steps:
       - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
       - name: Verify tag matches pyproject version
         id: extract_version
         run: |
@@ -28,28 +30,39 @@ jobs:
             echo "Version mismatch: tag v$TAG_VERSION does not match pyproject.toml version $PYPROJECT_VERSION" >&2
             exit 1
           fi
+          # Classify the release with packaging's PEP 440 parser rather than a
+          # hand-written regex: suffix combinations such as 1.0.0rc1.post1 or
+          # 1.0.0a1.dev2 are pre-releases even though the pre-release segment is
+          # not the last component. Downstream jobs use this to keep
+          # pre-releases off :latest, off Docker Hub entirely, and flagged as a
+          # GitHub pre-release.
+          PRERELEASE=$(uv run --no-project --quiet --with packaging python -c \
+            'import sys; from packaging.version import Version; print("true" if Version(sys.argv[1]).is_prerelease else "false")' \
+            "$TAG_VERSION")
           echo "version=$TAG_VERSION" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
 
   pypi-publish:
     needs: [check-version]
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      # Kept so this job can move to OIDC Trusted Publishing later without a
+      # permissions change; token auth below ignores it.
       id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - name: Build sdist and wheel
         run: uv build
-      # PyPI publishing will be activated once OIDC Trusted Publishing is
-      # configured for this repository and workflow.
-      - name: PyPI publish placeholder
-        run: echo "PyPI publishing will be activated once OIDC Trusted Publishing is configured."
-      # - name: Publish to PyPI
-      #   uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          password: ${{ secrets.PYPI_API_TOKEN }}
 
   docker-publish:
     needs: [check-version]
+    if: needs.check-version.outputs.prerelease != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -87,6 +100,7 @@ jobs:
       - name: Upload offline archives to the release
         uses: softprops/action-gh-release@v2
         with:
+          prerelease: ${{ needs.check-version.outputs.prerelease == 'true' }}
           files: |
             dist/offline/logstashui-*-offline-wheels-linux-x86_64-cp312.zip
             dist/offline/logstashui-*-offline-docker-linux-x86_64.zip
