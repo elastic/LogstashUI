@@ -112,6 +112,16 @@ class TestFingerprint:
         template.save()
         assert compute_input_fingerprint() == before
 
+    def test_template_profile_relink_order_is_ignored(self, device, template):
+        mem = Profile.objects.create(name='mem', vendor='Any', profile_data={'get': {}})
+        template.profiles.add(mem)
+        before = compute_input_fingerprint()
+        profiles = list(template.profiles.all())
+        template.profiles.clear()
+        for profile in reversed(profiles):
+            template.profiles.add(profile)
+        assert compute_input_fingerprint() == before
+
     @pytest.mark.parametrize('change', [
         lambda d: Device.objects.create(
             name='sw2', ip_address='10.0.0.11', credential=d.credential,

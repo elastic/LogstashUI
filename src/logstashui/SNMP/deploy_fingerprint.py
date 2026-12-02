@@ -92,8 +92,9 @@ def _official_profile_files():
 def compute_input_fingerprint():
     """Return a SHA-256 hex digest of the SNMP pipeline-generation inputs.
 
-    Rows are streamed in primary-key order, serialized with sorted keys, and
-    fed into one hash, so the result depends only on stored values.
+    Rows are streamed in primary-key order (template-profile links by their
+    ID pair), serialized with sorted keys, and fed into one hash, so the
+    result depends only on stored values.
 
     Returns:
         64-character hex string.
@@ -126,10 +127,10 @@ def compute_input_fingerprint():
     feed('network', stream(Network.objects.all(), _model_fields(Network)))
     feed('device', stream(Device.objects.all(), _model_fields(Device)))
     feed('template', stream(DeviceTemplate.objects.all(), _TEMPLATE_FIELDS))
-    feed('template_profiles', stream(
-        DeviceTemplate.profiles.through.objects.all(),
-        ('devicetemplate_id', 'profile_id'),
-    ))
+    feed('template_profiles', DeviceTemplate.profiles.through.objects
+         .order_by('devicetemplate_id', 'profile_id')
+         .values_list('devicetemplate_id', 'profile_id')
+         .iterator(chunk_size=_CHUNK))
     feed('profile', stream(Profile.objects.all(), _PROFILE_FIELDS))
     feed('official_profile_files', _official_profile_files())
     feed('credential', with_secrets(
