@@ -34,8 +34,8 @@ jobs:
           # hand-written regex: suffix combinations such as 1.0.0rc1.post1 or
           # 1.0.0a1.dev2 are pre-releases even though the pre-release segment is
           # not the last component. Downstream jobs use this to keep
-          # pre-releases off :latest, off Docker Hub entirely, and flagged as a
-          # GitHub pre-release.
+          # pre-releases off :latest and to flag the GitHub release as a
+          # pre-release.
           PRERELEASE=$(uv run --no-project --quiet --with packaging python -c \
             'import sys; from packaging.version import Version; print("true" if Version(sys.argv[1]).is_prerelease else "false")' \
             "$TAG_VERSION")
@@ -62,7 +62,6 @@ jobs:
 
   docker-publish:
     needs: [check-version]
-    if: needs.check-version.outputs.prerelease != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -73,6 +72,22 @@ jobs:
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Compute image tags
+        id: image_tags
+        run: |
+          # Every release gets an image under its explicit version tag. Only a
+          # stable release may also move :latest, so a pre-release can never
+          # become what `docker pull logstashui:latest` returns.
+          IMAGE="${{ secrets.DOCKERHUB_USERNAME }}/logstashui"
+          TAGS="${IMAGE}:${{ needs.check-version.outputs.version }}"
+          if [ "${{ needs.check-version.outputs.prerelease }}" != "true" ]; then
+            TAGS="${TAGS}"$'\n'"${IMAGE}:latest"
+          fi
+          {
+            echo "tags<<__TAGS__"
+            echo "${TAGS}"
+            echo "__TAGS__"
+          } >> "$GITHUB_OUTPUT"
       - name: Build and push multi-platform image
         uses: docker/build-push-action@v6
         with:
@@ -80,9 +95,7 @@ jobs:
           file: ./docker/Dockerfile
           push: true
           platforms: linux/amd64,linux/arm64
-          tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/logstashui:${{ needs.check-version.outputs.version }}
-            ${{ secrets.DOCKERHUB_USERNAME }}/logstashui:latest
+          tags: ${{ steps.image_tags.outputs.tags }}
 
   offline-release-assets:
     needs: [check-version]
