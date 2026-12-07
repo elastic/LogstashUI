@@ -5,7 +5,7 @@
 -->
 
 {% extends "base.html" %}
-{% load static %}
+{% load static snmp_extras %}
 
 {% block content %}
 <link rel="stylesheet" href="{% static 'css/snmp.css' %}">
@@ -169,27 +169,7 @@
             <div class="flex flex-col items-center">
               <!-- Vendor Logo -->
               <div class="flex-shrink-0 w-20 h-20 bg-white rounded-lg p-2.5 flex items-center justify-center">
-                {% if template.vendor|lower == 'cisco' %}
-                  <img src="{% static 'images/cisco.png' %}" alt="Cisco" class="w-full h-full object-contain">
-                {% elif template.vendor|lower == 'dell' %}
-                  <img src="{% static 'images/dell.png' %}" alt="Dell" class="w-full h-full object-contain">
-                {% elif template.vendor|lower == 'brocade' %}
-                  <img src="{% static 'images/brocade.png' %}" alt="Brocade" class="w-full h-full object-contain">
-                {% elif template.vendor|lower == 'hpe' or template.vendor|lower == 'hpe nimble' %}
-                  <img src="{% static 'images/hpe.png' %}" alt="HPE" class="w-full h-full object-contain">
-                {% elif template.vendor|lower == 'epson' %}
-                  <img src="{% static 'images/epson.png' %}" alt="Epson" class="w-full h-full object-contain">
-                {% elif template.vendor|lower == 'ubiquiti' %}
-                  <img src="{% static 'images/ubiquiti.png' %}" alt="Ubiquiti" class="w-full h-full object-contain">
-                {% elif template.vendor|lower == 'hp' %}
-                  <img src="{% static 'images/hp.png' %}" alt="HP" class="w-full h-full object-contain">
-                {% elif template.vendor|lower == 'mellanox' %}
-                  <img src="{% static 'images/mellanox.png' %}" alt="Mellanox" class="w-full h-full object-contain">
-                {% elif template.vendor|lower == 'palo alto' %}
-                  <img src="{% static 'images/paloalto.png' %}" alt="Palo Alto" class="w-full h-full object-contain">
-                {% else %}
-                  <img src="{% static 'images/unknown.png' %}" alt="Unknown Vendor" class="w-full h-full object-contain">
-                {% endif %}
+                <img src="{% static template.vendor|vendor_logo:template.product %}" alt="{{ template.vendor|default:'Unknown Vendor' }}" class="w-full h-full object-contain">
               </div>
             </div>
           </div>
@@ -360,27 +340,7 @@
             <div class="flex flex-col items-center">
               <!-- Vendor Logo -->
               <div class="flex-shrink-0 w-20 h-20 bg-white rounded-lg p-2.5 flex items-center justify-center">
-                {% if profile.vendor|lower == 'cisco' %}
-                  <img src="{% static 'images/cisco.png' %}" alt="Cisco" class="w-full h-full object-contain">
-                {% elif profile.vendor|lower == 'dell' %}
-                  <img src="{% static 'images/dell.png' %}" alt="Dell" class="w-full h-full object-contain">
-                {% elif profile.vendor|lower == 'brocade' %}
-                  <img src="{% static 'images/brocade.png' %}" alt="Brocade" class="w-full h-full object-contain">
-                {% elif profile.vendor|lower == 'hpe' or profile.vendor|lower == 'hpe nimble' %}
-                  <img src="{% static 'images/hpe.png' %}" alt="HPE" class="w-full h-full object-contain">
-                {% elif profile.vendor|lower == 'epson' %}
-                  <img src="{% static 'images/epson.png' %}" alt="Epson" class="w-full h-full object-contain">
-                {% elif profile.vendor|lower == 'ubiquiti' %}
-                  <img src="{% static 'images/ubiquiti.png' %}" alt="Ubiquiti" class="w-full h-full object-contain">
-                {% elif profile.vendor|lower == 'hp' %}
-                  <img src="{% static 'images/hp.png' %}" alt="HP" class="w-full h-full object-contain">
-                {% elif profile.vendor|lower == 'mellanox' %}
-                  <img src="{% static 'images/mellanox.png' %}" alt="Mellanox" class="w-full h-full object-contain">
-                {% elif profile.vendor|lower == 'palo alto' %}
-                  <img src="{% static 'images/paloalto.png' %}" alt="Palo Alto" class="w-full h-full object-contain">
-                {% else %}
-                  <img src="{% static 'images/unknown.png' %}" alt="Unknown Vendor" class="w-full h-full object-contain">
-                {% endif %}
+                <img src="{% static profile.vendor|vendor_logo:profile.product %}" alt="{{ profile.vendor|default:'Unknown Vendor' }}" class="w-full h-full object-contain">
               </div>
             </div>
           </div>
