@@ -1,8 +1,8 @@
-## [0.5.5] - Unreleased: Authenticated calls to LogstashAgent
+## [0.5.5] - MCP, hardening agent calls, multi-node Elasticsearch connections - 12/08/2026
 
 ### Security
 
-- **LogstashUI now authenticates to LogstashAgent.** This pairs with the agent release that requires `Authorization: ApiKey <key>` on every `/_logstash/*` route. All UI-to-agent calls now send it: simulation, slots, logs, validate, write-file, keystore sync, health, and the simulation-pipeline PUT.
+- **LogstashUI now authenticates to LogstashAgent for simulation mode.** This pairs with the agent release that requires `Authorization: ApiKey <key>` on every `/_logstash/*` route. All UI-to-agent calls now send it: simulation, slots, logs, validate, write-file, keystore sync, health, and the simulation-pipeline PUT.
   - Enrolled agents: each connection gets its own random key, stored encrypted in the new `Connection.agent_inbound_key` field (migration `0032_connection_agent_inbound_key`). New enrollments get the key in the enroll response. Agents enrolled earlier get it wrapped for that agent on their next check-in, and it is re-sent if the agent's SHA-256 fingerprint stops matching.
   - Embedded agent: the new `LOGSTASH_AGENT_API_KEY` setting/env, which must match the agent's.
   - The embedded key is never sent to an enrolled agent.
@@ -10,6 +10,20 @@
 
 ### Added
 
+- **MCP server** at `/api/mcp/`. Its tools are generated from the REST API, and `tools/list` only shows the tools the API key's role can use. Agent guides are served over MCP and at `/api/guides/`. See the [MCP docs](/docs/docs/logstashui/mcp.md).
+  - A **Connect MCP** dialog generates client configuration for Cursor, Claude Code, VS Code/Copilot, Codex and other clients, with a toolset filter and your API key filled in.
+- **REST API additions:**
+  - New `pipelines/find` and `pipelines/recent` endpoints.
+  - Simulation takes detail levels and bulk events.
+  - Policy diff/get and the SNMP deploy diff are compact by default. Use `include_config` or a detail level to get more. Secrets stay masked.
+  - Embedded and official objects return `409` "protected", and connectivity failures return `422` with a hint.
+  - API keys are also accepted as `Authorization: Bearer <key>`, and connections accept `host:port`.
+- **Multiple Elasticsearch nodes per connection**, plus an optional Kibana URL. Hosts can be reordered, and saving or testing reports a result for each node as a toast. Generated SNMP pipelines list every host in the `elasticsearch` output, so Logstash can fail over between them. The Agent Builder generator uses the Kibana URL, or the Kibana endpoint from the Cloud ID when that field is blank.
+- **Setting to turn off the Docker Hub update check** (Management → Settings).
+- **`logstashui_local.sh`** ships in the offline wheel bundle and handles install, `serve`, and `--upgrade <archive>` without network access. `--upgrade` checks for CPython 3.12 x86_64 and refuses to run while the server is still running. See [Offline install](/docs/docs/logstashui/general/offline.md).
+- LogstashUI is published to PyPI, and every release tag, pre-releases included, gets a Docker image under its version tag. `:latest` only moves for final releases.
+- **SNMP:** the index template enables the data stream failure store, so documents Elasticsearch rejects are kept instead of dropped.
+- **SNMP:** testing a device shows an IP icon next to values that are IP addresses.
 - **SNMP devices on Kibana's Hosts page.** Devices polled with the official system profiles now appear on Kibana's Infrastructure Hosts and Inventory pages, with CPU, load, memory, disk usage, disk I/O and network RX/TX. Devices that report none of CPU, memory or load, such as UPSes and PDUs, stay off the Hosts page.
   - Every field the SNMP index template shares with Elastic's System integration is now mapped exactly as Elastic maps it.
   - New normalizers: `counter_delta`, table `sum` with `exclude_when`, and `share`. `multiply` gains `multiply_field` and `ratio` gains `difference_output_field`.
@@ -22,10 +36,36 @@
   - `system.load.*` now comes from `laLoadInt` × 0.01 and is a number. It used to be the `laLoad` string.
   - `hrStorageTable` rows are split: disks go to `system.filesystem` and RAM, swap and other rows go to `system.storage`. Sizes are in bytes.
 - **Isilon OneFS profiles rewritten against ISILON-MIB.** Cluster and node status, `/ifs` capacity, and CPU are now read from the correct OIDs. CPU is reported as a fraction (0–1) instead of per mil. New tables cover chassis, drives, drive performance, fans, temperature and power sensors, licenses, per-node CPU, and per-protocol statistics (`storage.protocol`). Dashboards built on the old Isilon fields need updating.
+- **SNMP:** `arp.ip_addr`, `ip_addr.address`, `bgp_peer.remote_ip`, `ospf_neighbor.neighbor_ip` and `ospf_neighbor.router_id` are mapped as `ip` instead of `keyword`.
+- **SNMP:** the Dell iDRAC fan, memory, power supply and RAID controller profiles were updated.
+- **SNMP:** the **Updated template** row in the deploy diff shows the old and new template versions instead of the field that changed.
+- **SNMP:** templates and profiles show vendor icons the same way devices do.
+- The REST API's `/api/pipelines/es/...` routes are now `/api/pipelines/centralized/...`. The `es/` path still works as a deprecated alias.
+- Simulation results are stored in the database instead of in the server process, with signed run IDs and a cap on results per run.
+- The recommended LogstashAgent version is now 0.5.5.
 - The Kubernetes examples add `LOGSTASH_AGENT_API_KEY` to `Secret/logstashui` and pass it to the embedded agent Deployment.
 - `bin/smoke_agent_modes.sh` Phase 1 now probes agent auth: no key and wrong key return `401`, the right key returns `200`, a traversal attempt on `/validate` returns `400`, and `/openapi.json` returns `404`. The offline phase also runs the agent's `tests/test_api_auth.py`.
+- Toasts render above everything else and survive page reloads. Connection form errors show as toasts instead of the red box that shifted the form.
+
+### Fixed
+
+- **SNMP:** the undeployed-changes badge only shows when the config actually differs from the last deploy. The fingerprint behind it no longer depends on database row order.
+- **SNMP:** the deploy diff masks secret lists, quoted keys and multiline values.
+- **SNMP:** pipelines are no longer treated as orphaned when the Elasticsearch cluster running Centralized Pipeline Management can't be reached. They are cleaned up when every network is deleted, and the orphan scan covers every Centralized connection.
+- **SNMP:** profile normalizers are validated, including inline `profile_data` from the API and editor payloads. Non-string `operation`, `target.field` and `field_list` items are rejected. Official profiles are protected from edits.
+- **SNMP:** the onboarding spinner no longer spins forever when there are no SNMP devices, `?tab=generate` and `?tab=discovered` open the right tab, and the device counts on Overview and Discover match.
+- Simulation reports an event as dropped only after confirming it was canceled. The REST API's final, timeout and send-error responses are fixed, and a locked database is retried.
+- Bulk simulation events send the agent auth header.
+- The Agent Builder no longer reports "Needs update" forever.
+- Elasticsearch clients are closed after the connection check. Cloud ID connections no longer list individual nodes, and agent connections no longer keep a Kibana URL.
+- The MCP connect dialog scrolls on short screens.
+- The grounding error no longer shows an internal MIB-loading hint.
 
 ### Upgrade notes
+
+- Run `migrate` on upgrade. New migrations: `0032_connection_agent_inbound_key`, `0033_simulation_result`, `0034_connection_es_hosts_kibana_url` and `0035_connection_es_hosts_backfill` (PipelineManager); `0026_snmpdeploymentstate_deployed_fingerprint` (SNMP); `0005_settings_check_for_updates` (Management). The backfill copies each Centralized connection's existing host into the new hosts list. Cloud ID connections are skipped.
+- **SNMP:** after upgrading, the undeployed-changes badge can show on networks you haven't changed, because the deploy logic itself changed. Review the diff and redeploy.
+- REST API clients that call `/api/pipelines/es/...` should switch to `/api/pipelines/centralized/...`.
 
 - If you run `docker compose` directly instead of the start scripts, export the same `LOGSTASH_AGENT_API_KEY` and `LOGSTASHUI_AGENT_CSR_SECRET` for both services.
 - **SNMP:** to pick up the new mappings and profiles:
