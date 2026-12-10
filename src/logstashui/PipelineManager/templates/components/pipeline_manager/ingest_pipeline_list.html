@@ -1,0 +1,50 @@
+<!--
+ * Copyright Elasticsearch B.V. and/or licensed to Elasticsearch B.V. under one
+ * or more contributor license agreements. Licensed under the Elastic License;
+ * you may not use this file except in compliance with the Elastic License.
+-->
+
+{% if error %}
+<div class="p-4 text-sm text-red-300 bg-red-900/30 border border-red-500/40 rounded-lg">
+    Couldn't load ingest pipelines: {{ error }}
+</div>
+{% elif not ingest_pipelines %}
+<div class="p-8 text-center bg-gray-900 rounded-lg">
+    <h3 class="text-lg font-bold text-white mb-1">No ingest pipelines</h3>
+    <p class="text-gray-400 text-sm">This cluster has no Elasticsearch ingest pipelines.</p>
+</div>
+{% else %}
+<div class="mb-2 text-sm text-gray-400">{{ ingest_pipelines|length }} ingest pipeline{{ ingest_pipelines|length|pluralize }}</div>
+<table class="table w-full">
+    <thead>
+        <tr>
+            <th class="text-left">Pipeline Name</th>
+            <th class="text-left">Description</th>
+            <th class="text-right">Processors</th>
+            <th class="text-right">Version</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for pipeline in ingest_pipelines %}
+        <tr>
+            <td class="px-4 py-2 text-white">
+                {{ pipeline.name }}
+                {% if pipeline.managed %}<span class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-500/15 text-blue-300 border border-blue-500/30" title="Managed by Elastic">Managed</span>{% endif %}
+                {% if pipeline.deprecated %}<span class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">Deprecated</span>{% endif %}
+            </td>
+            <td class="px-4 py-2 text-gray-300">
+                {% if pipeline.description %}
+                    {{ pipeline.description|truncatechars:80 }}
+                {% else %}
+                    <span class="text-gray-500 italic">No description</span>
+                {% endif %}
+            </td>
+            <td class="px-4 py-2 text-right text-gray-300">{{ pipeline.processor_count }}</td>
+            <td class="px-4 py-2 text-right text-gray-300">
+                {% if pipeline.version is not None %}{{ pipeline.version }}{% else %}<span class="text-gray-500 italic">N/A</span>{% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}

@@ -578,6 +578,71 @@ class TestGetPipelines:
         # Should still return 200 but with empty pipelines
         assert response.status_code == 200
 
+    @patch('PipelineManager.connections_crud.get_elastic_connection')
+    def test_centralized_row_has_cpm_and_ingest_tabs(self, mock_get_es, authenticated_client, test_connection):
+        """Elasticsearch rows render both tabs; agent rows do not."""
+        mock_get_es.return_value.logstash.get_pipeline.return_value = {}
+
+        response = authenticated_client.get(f'/ConnectionManager/GetPipelines/{test_connection.id}/')
+
+        assert b'Logstash CPM' in response.content
+        assert b'Elastic Ingest Pipelines' in response.content
+        assert f'/ConnectionManager/GetIngestPipelines/{test_connection.id}/'.encode() in response.content
+
+    def test_agent_row_has_no_tabs(self, authenticated_client, test_agent_connection):
+        response = authenticated_client.get(f'/ConnectionManager/GetPipelines/{test_agent_connection.id}/')
+
+        assert b'Elastic Ingest Pipelines' not in response.content
+
+
+@pytest.mark.django_db
+class TestGetIngestPipelines:
+    """Tests for the GetIngestPipelines endpoint"""
+
+    @patch('PipelineManager.connections_crud.get_elastic_connection')
+    def test_lists_ingest_pipelines_sorted(self, mock_get_es, authenticated_client, test_connection):
+        mock_get_es.return_value.ingest.get_pipeline.return_value = {
+            'zeta-pipeline': {'processors': [{'set': {}}]},
+            'logs-system.syslog': {
+                'description': 'Syslog pipeline',
+                'processors': [{'set': {}}, {'rename': {}}],
+                'version': 3,
+                '_meta': {'managed': True},
+            },
+        }
+
+        response = authenticated_client.get(f'/ConnectionManager/GetIngestPipelines/{test_connection.id}/')
+
+        assert response.status_code == 200
+        content = response.content.decode()
+        assert content.index('logs-system.syslog') < content.index('zeta-pipeline')
+        assert 'Syslog pipeline' in content
+        assert 'Managed' in content
+        assert '2 ingest pipelines' in content
+
+    @patch('PipelineManager.connections_crud.get_elastic_connection')
+    def test_empty_cluster(self, mock_get_es, authenticated_client, test_connection):
+        mock_get_es.return_value.ingest.get_pipeline.return_value = {}
+
+        response = authenticated_client.get(f'/ConnectionManager/GetIngestPipelines/{test_connection.id}/')
+
+        assert response.status_code == 200
+        assert b'No ingest pipelines' in response.content
+
+    @patch('PipelineManager.connections_crud.get_elastic_connection')
+    def test_elasticsearch_error_is_shown(self, mock_get_es, authenticated_client, test_connection):
+        mock_get_es.side_effect = Exception("Connection failed")
+
+        response = authenticated_client.get(f'/ConnectionManager/GetIngestPipelines/{test_connection.id}/')
+
+        assert response.status_code == 200
+        assert b'Connection failed' in response.content
+
+    def test_agent_connection_not_found(self, authenticated_client, test_agent_connection):
+        response = authenticated_client.get(f'/ConnectionManager/GetIngestPipelines/{test_agent_connection.id}/')
+
+        assert response.status_code == 404
+
 
 # ============================================================================
 # GetPolicyPipelines Tests

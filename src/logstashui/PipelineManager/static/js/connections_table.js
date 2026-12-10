@@ -52,6 +52,25 @@ window._connTestAfterRequest = function (el, event) {
   }
 };
 
+/**
+ * Switch the expanded Elasticsearch row between its Logstash CPM and Elastic
+ * Ingest Pipelines tabs.
+ *
+ * @param {string} esId Connection pk.
+ * @param {'cpm'|'ingest'} tab Tab to show.
+ */
+window._connSwitchTab = function (esId, tab) {
+  ['cpm', 'ingest'].forEach(name => {
+    const active = name === tab;
+    const button = document.getElementById(`${name}Tab-${esId}`);
+    button.classList.toggle('border-primary', active);
+    button.classList.toggle('text-primary', active);
+    button.classList.toggle('border-transparent', !active);
+    button.classList.toggle('text-gray-400', !active);
+    document.getElementById(`${name}Pane-${esId}`).classList.toggle('hidden', !active);
+  });
+};
+
 // ── Main loader ───────────────────────────────────────────────────────────────
 
 function loadConnections() {

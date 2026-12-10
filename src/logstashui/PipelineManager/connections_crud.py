@@ -702,9 +702,53 @@ def GetPipelines(request, connection_id):
     context['es_id'] = connection.id
     context['policy_id'] = connection.policy.id if connection.policy else None
     context['editor_id_param'] = 'ls_id' if connection.policy else 'es_id'
+    context['is_centralized'] = connection.connection_type == "CENTRALIZED"
 
     logstash_template = get_template("components/pipeline_manager/collapsible_row.html")
     html = logstash_template.render(context)
+    return HttpResponse(html)
+
+
+def GetIngestPipelines(request, connection_id):
+    """Render the Elastic Ingest Pipelines tab for a CENTRALIZED connection.
+
+    Lists every Elasticsearch ingest pipeline on the cluster, sorted by name.
+
+    Args:
+        connection_id: ``Connection`` primary key.
+
+    Example:
+        ``GET /ConnectionManager/GetIngestPipelines/3/`` returns an HTML table
+        with one row per pipeline (name, description, processor count, version).
+    """
+    connection = ConnectionTable.objects.filter(
+        pk=connection_id, connection_type=ConnectionTable.ConnectionType.CENTRALIZED
+    ).first()
+    if not connection:
+        return HttpResponse(
+            '<div class="p-4 mb-4 text-sm text-red-700 bg-red-100 rounded-lg">Connection not found</div>',
+            status=404
+        )
+
+    context = {'ingest_pipelines': [], 'error': None}
+    try:
+        es = get_elastic_connection(connection.id)
+        pipelines = es.ingest.get_pipeline()
+        for name in sorted(pipelines):
+            data = pipelines[name]
+            context['ingest_pipelines'].append({
+                'name': name,
+                'description': data.get('description', ''),
+                'processor_count': len(data.get('processors', [])),
+                'version': data.get('version'),
+                'managed': bool((data.get('_meta') or {}).get('managed')),
+                'deprecated': bool(data.get('deprecated')),
+            })
+    except Exception as e:
+        logger.exception(f"Couldn't fetch ingest pipelines for connection {connection_id}")
+        context['error'] = str(e)
+
+    html = get_template("components/pipeline_manager/ingest_pipeline_list.html").render(context)
     return HttpResponse(html)
 
 @require_admin_role

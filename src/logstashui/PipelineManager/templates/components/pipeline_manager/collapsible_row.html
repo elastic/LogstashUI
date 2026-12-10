@@ -7,5 +7,36 @@
 
 
 <td colspan=7>
+    {% if is_centralized %}
+    <div class="mb-4 border-b border-gray-700">
+        <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+            <button type="button" id="cpmTab-{{ es_id }}"
+                    class="border-b-2 border-primary py-3 px-1 text-sm font-medium text-primary"
+                    onclick="_connSwitchTab('{{ es_id }}', 'cpm')">
+                Logstash CPM
+            </button>
+            <button type="button" id="ingestTab-{{ es_id }}"
+                    class="border-b-2 border-transparent py-3 px-1 text-sm font-medium text-gray-400 hover:text-gray-300 hover:border-gray-300"
+                    onclick="_connSwitchTab('{{ es_id }}', 'ingest')"
+                    hx-get="{% url 'GetIngestPipelines' es_id %}"
+                    hx-trigger="click once"
+                    hx-target="#ingestPane-{{ es_id }}"
+                    hx-swap="innerHTML">
+                Elastic Ingest Pipelines
+            </button>
+        </nav>
+    </div>
+
+    <div id="cpmPane-{{ es_id }}">
+        {% include 'components/pipeline_manager/pipeline_list_content.html' %}
+    </div>
+
+    <div id="ingestPane-{{ es_id }}" class="hidden">
+        <div class="p-8 text-center text-gray-400">
+            <span class="loading loading-spinner loading-md"></span>
+        </div>
+    </div>
+    {% else %}
     {% include 'components/pipeline_manager/pipeline_list_content.html' %}
+    {% endif %}
 </td>
