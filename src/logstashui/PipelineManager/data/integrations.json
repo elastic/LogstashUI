@@ -1,0 +1,2682 @@
+{
+  "1password": {
+    "title": "1Password",
+    "version": "1.40.0",
+    "icon": "1password.svg"
+  },
+  "abnormal_security": {
+    "title": "Abnormal AI",
+    "version": "1.18.0",
+    "icon": "abnormal_security.svg"
+  },
+  "activemq": {
+    "title": "ActiveMQ",
+    "version": "1.9.0",
+    "icon": "activemq.svg"
+  },
+  "activemq_otel": {
+    "title": "ActiveMQ OpenTelemetry Assets",
+    "version": "0.3.1",
+    "icon": "activemq_otel.svg"
+  },
+  "admin_by_request_epm": {
+    "title": "Admin By Request EPM",
+    "version": "1.6.0",
+    "icon": "admin_by_request_epm.svg"
+  },
+  "agentless_hello_world": {
+    "title": "Elastic Managed Hello World",
+    "version": "0.6.0",
+    "icon": "agentless_hello_world.svg"
+  },
+  "airflow": {
+    "title": "Airflow",
+    "version": "1.0.0",
+    "icon": "airflow.svg"
+  },
+  "airflow_otel": {
+    "title": "Airflow OpenTelemetry Assets",
+    "version": "0.3.1",
+    "icon": "airflow_otel.svg"
+  },
+  "airlock_digital": {
+    "title": "Airlock Digital",
+    "version": "0.7.0",
+    "icon": "airlock_digital.svg"
+  },
+  "akamai": {
+    "title": "Akamai",
+    "version": "4.3.0",
+    "icon": "akamai.svg"
+  },
+  "amazon_security_lake": {
+    "title": "Amazon Security Lake",
+    "version": "2.10.1",
+    "icon": "amazon_security_lake.svg"
+  },
+  "anduril_lattice": {
+    "title": "Anduril Lattice",
+    "version": "0.2.0",
+    "icon": "anduril_lattice.svg"
+  },
+  "anthropic": {
+    "title": "Anthropic",
+    "version": "1.3.0",
+    "icon": "anthropic.svg"
+  },
+  "anthropic_metrics": {
+    "title": "Anthropic Metrics",
+    "version": "0.5.0",
+    "icon": "anthropic_metrics.svg"
+  },
+  "apache": {
+    "title": "Apache HTTP Server (ECS)",
+    "version": "3.0.3",
+    "icon": "apache.svg"
+  },
+  "apache_input_otel": {
+    "title": "Apache HTTP Server (OpenTelemetry)",
+    "version": "0.1.2",
+    "icon": "apache_input_otel.svg"
+  },
+  "apache_otel": {
+    "title": "Apache HTTP Server OpenTelemetry Assets",
+    "version": "0.6.2",
+    "icon": "apache_otel.svg"
+  },
+  "apache_spark": {
+    "title": "Apache Spark",
+    "version": "1.5.3",
+    "icon": "apache_spark.svg"
+  },
+  "apache_tomcat": {
+    "title": "Apache Tomcat",
+    "version": "1.13.4",
+    "icon": "apache_tomcat.svg"
+  },
+  "apache_tomcat_otel": {
+    "title": "Apache Tomcat OpenTelemetry Assets",
+    "version": "0.3.3",
+    "icon": "apache_tomcat_otel.svg"
+  },
+  "apm": {
+    "title": "Elastic APM",
+    "version": "9.3.5-preview-1779430085",
+    "icon": "apm.svg"
+  },
+  "arista_ngfw": {
+    "title": "Arista NG Firewall",
+    "version": "1.7.1",
+    "icon": "arista_ngfw.svg"
+  },
+  "armis": {
+    "title": "Armis",
+    "version": "1.0.0",
+    "icon": "armis.svg"
+  },
+  "atlassian_bitbucket": {
+    "title": "Atlassian Bitbucket",
+    "version": "2.13.0",
+    "icon": "atlassian_bitbucket.svg"
+  },
+  "atlassian_cloud": {
+    "title": "Atlassian Cloud",
+    "version": "0.2.2",
+    "icon": "atlassian_cloud.svg"
+  },
+  "atlassian_confluence": {
+    "title": "Atlassian Confluence",
+    "version": "1.37.0",
+    "icon": "atlassian_confluence.svg"
+  },
+  "atlassian_jira": {
+    "title": "Atlassian Jira",
+    "version": "1.37.0",
+    "icon": "atlassian_jira.svg"
+  },
+  "auditd": {
+    "title": "Auditd Logs",
+    "version": "3.26.1",
+    "icon": "auditd.svg"
+  },
+  "auditd_manager": {
+    "title": "Auditd Manager",
+    "version": "1.21.1",
+    "icon": "auditd_manager.svg"
+  },
+  "auth0": {
+    "title": "Auth0",
+    "version": "1.29.0",
+    "icon": "auth0.svg"
+  },
+  "authentik": {
+    "title": "authentik",
+    "version": "1.14.1",
+    "icon": "authentik.svg"
+  },
+  "aws": {
+    "title": "AWS",
+    "version": "8.21.2",
+    "icon": "aws.svg"
+  },
+  "aws_bedrock": {
+    "title": "Amazon Bedrock",
+    "version": "2.3.2",
+    "icon": "aws_bedrock.svg"
+  },
+  "aws_bedrock_agentcore": {
+    "title": "Amazon Bedrock AgentCore",
+    "version": "1.5.0",
+    "icon": "aws_bedrock_agentcore.svg"
+  },
+  "aws_billing": {
+    "title": "AWS Cost and Usage Report (CUR 2.0)",
+    "version": "0.2.2",
+    "icon": "aws_billing.svg"
+  },
+  "aws_cloudtrail_otel": {
+    "title": "AWS CloudTrail Logs OpenTelemetry Assets",
+    "version": "0.3.0",
+    "icon": "aws_cloudtrail_otel.svg"
+  },
+  "aws_cloudwatch_input_otel": {
+    "title": "AWS CloudWatch (OpenTelemetry)",
+    "version": "0.8.0",
+    "icon": "aws_cloudwatch_input_otel.svg"
+  },
+  "aws_ec2_otel": {
+    "title": "AWS EC2 Metrics OpenTelemetry Assets",
+    "version": "0.14.0",
+    "icon": "aws_ec2_otel.svg"
+  },
+  "aws_ecs_otel": {
+    "title": "AWS ECS Metrics OpenTelemetry Assets",
+    "version": "0.12.0",
+    "icon": "aws_ecs_otel.svg"
+  },
+  "aws_elb_metrics_otel": {
+    "title": "AWS ELB Metrics OpenTelemetry Assets",
+    "version": "0.12.1",
+    "icon": "aws_elb_metrics_otel.svg"
+  },
+  "aws_elb_otel": {
+    "title": "AWS ELB Logs OpenTelemetry Assets",
+    "version": "0.3.0",
+    "icon": "aws_elb_otel.svg"
+  },
+  "aws_lambda_otel": {
+    "title": "AWS Lambda Metrics OpenTelemetry Assets",
+    "version": "0.12.0",
+    "icon": "aws_lambda_otel.svg"
+  },
+  "aws_logs": {
+    "title": "Custom AWS Logs",
+    "version": "2.1.1",
+    "icon": "aws_logs.svg"
+  },
+  "aws_mq": {
+    "title": "Amazon MQ",
+    "version": "2.3.1",
+    "icon": "aws_mq.svg"
+  },
+  "aws_rds_otel": {
+    "title": "AWS RDS Metrics OpenTelemetry Assets",
+    "version": "0.12.0",
+    "icon": "aws_rds_otel.svg"
+  },
+  "aws_securityhub": {
+    "title": "AWS Security Hub",
+    "version": "2.4.1",
+    "icon": "aws_securityhub.svg"
+  },
+  "aws_sqs_otel": {
+    "title": "AWS SQS Metrics OpenTelemetry Assets",
+    "version": "0.13.0",
+    "icon": "aws_sqs_otel.svg"
+  },
+  "aws_vpcflow_otel": {
+    "title": "AWS VPC Flow Logs OpenTelemetry Assets",
+    "version": "0.4.0",
+    "icon": "aws_vpcflow_otel.svg"
+  },
+  "aws_waf_otel": {
+    "title": "AWS WAF Logs OpenTelemetry Assets",
+    "version": "0.3.0",
+    "icon": "aws_waf_otel.svg"
+  },
+  "awsfargate": {
+    "title": "AWS Fargate (for ECS clusters)",
+    "version": "1.3.0",
+    "icon": "awsfargate.svg"
+  },
+  "awsfirehose": {
+    "title": "Amazon Data Firehose",
+    "version": "1.9.1",
+    "icon": "awsfirehose.svg"
+  },
+  "axonius": {
+    "title": "Axonius",
+    "version": "0.8.0",
+    "icon": "axonius.svg"
+  },
+  "azure": {
+    "title": "Azure Logs",
+    "version": "1.41.1",
+    "icon": "azure.svg"
+  },
+  "azure_activity_otel": {
+    "title": "Azure Activity Logs OpenTelemetry Assets",
+    "version": "0.2.0",
+    "icon": "azure_activity_otel.svg"
+  },
+  "azure_ai_foundry": {
+    "title": "Microsoft Foundry",
+    "version": "0.14.0",
+    "icon": "azure_ai_foundry.svg"
+  },
+  "azure_app_service": {
+    "title": "Azure App Service",
+    "version": "1.2.0",
+    "icon": "azure_app_service.svg"
+  },
+  "azure_application_insights": {
+    "title": "Azure Application Insights Metrics Overview",
+    "version": "1.14.0",
+    "icon": "azure_application_insights.svg"
+  },
+  "azure_billing": {
+    "title": "Azure Billing Metrics",
+    "version": "1.15.0",
+    "icon": "azure_billing.svg"
+  },
+  "azure_blob_storage": {
+    "title": "Custom Azure Blob Storage Input",
+    "version": "2.3.0",
+    "icon": "azure_blob_storage.svg"
+  },
+  "azure_frontdoor": {
+    "title": "Azure Frontdoor",
+    "version": "2.6.0",
+    "icon": "azure_frontdoor.svg"
+  },
+  "azure_functions": {
+    "title": "Azure Functions",
+    "version": "0.17.0",
+    "icon": "azure_functions.svg"
+  },
+  "azure_gateway_otel": {
+    "title": "Azure Application Gateway OpenTelemetry Assets",
+    "version": "0.2.0",
+    "icon": "azure_gateway_otel.svg"
+  },
+  "azure_logs": {
+    "title": "Custom Azure Logs",
+    "version": "0.7.0",
+    "icon": "azure_logs.svg"
+  },
+  "azure_metrics": {
+    "title": "Azure Resource Metrics",
+    "version": "1.16.0",
+    "icon": "azure_metrics.svg"
+  },
+  "azure_network_watcher_nsg": {
+    "title": "Azure Network Watcher NSG",
+    "version": "1.6.0",
+    "icon": "azure_network_watcher_nsg.svg"
+  },
+  "azure_network_watcher_vnet": {
+    "title": "Azure Network Watcher VNet",
+    "version": "1.7.0",
+    "icon": "azure_network_watcher_vnet.svg"
+  },
+  "azure_openai": {
+    "title": "Azure OpenAI",
+    "version": "1.16.0",
+    "icon": "azure_openai.svg"
+  },
+  "backstage": {
+    "title": "Backstage",
+    "version": "0.2.0",
+    "icon": "backstage.png"
+  },
+  "barracuda": {
+    "title": "Barracuda Web Application Firewall",
+    "version": "1.19.0",
+    "icon": "barracuda.svg"
+  },
+  "barracuda_cloudgen_firewall": {
+    "title": "Barracuda CloudGen Firewall Logs",
+    "version": "1.17.0",
+    "icon": "barracuda_cloudgen_firewall.svg"
+  },
+  "bbot": {
+    "title": "BBOT (Bighuge BLS OSINT Tool)",
+    "version": "1.5.0",
+    "icon": "bbot.svg"
+  },
+  "beaconing": {
+    "title": "Network Beaconing Identification",
+    "version": "1.7.1",
+    "icon": "beaconing.svg"
+  },
+  "beat": {
+    "title": "Beat",
+    "version": "1.0.1",
+    "icon": "beat.svg"
+  },
+  "beelzebub": {
+    "title": "Beelzebub",
+    "version": "0.5.0",
+    "icon": "beelzebub.svg"
+  },
+  "beyondinsight_password_safe": {
+    "title": "BeyondInsight and Password Safe",
+    "version": "1.5.0",
+    "icon": "beyondinsight_password_safe.svg"
+  },
+  "beyondtrust_epm": {
+    "title": "BeyondTrust EPM",
+    "version": "0.3.0",
+    "icon": "beyondtrust_epm.svg"
+  },
+  "beyondtrust_isi": {
+    "title": "BeyondTrust ISI",
+    "version": "0.2.0",
+    "icon": "beyondtrust_isi.svg"
+  },
+  "beyondtrust_pra": {
+    "title": "BeyondTrust PRA",
+    "version": "1.4.1",
+    "icon": "beyondtrust_pra.png"
+  },
+  "bitdefender": {
+    "title": "BitDefender",
+    "version": "2.14.0",
+    "icon": "bitdefender.svg"
+  },
+  "bitsight": {
+    "title": "Bitsight",
+    "version": "0.6.0",
+    "icon": "bitsight.svg"
+  },
+  "bitwarden": {
+    "title": "Bitwarden",
+    "version": "1.24.0",
+    "icon": "bitwarden.svg"
+  },
+  "blacklens": {
+    "title": "blacklens.io",
+    "version": "1.5.0",
+    "icon": "blacklens.svg"
+  },
+  "bluecoat": {
+    "title": "Blue Coat Director Logs (Deprecated)",
+    "version": "0.19.0",
+    "icon": null
+  },
+  "box_events": {
+    "title": "Box Events",
+    "version": "4.1.0",
+    "icon": "box_events.svg"
+  },
+  "canva": {
+    "title": "Canva",
+    "version": "1.1.0",
+    "icon": "canva.svg"
+  },
+  "carbon_black_cloud": {
+    "title": "VMware Carbon Black Cloud",
+    "version": "4.6.0",
+    "icon": "carbon_black_cloud.svg"
+  },
+  "carbonblack_edr": {
+    "title": "VMware Carbon Black EDR",
+    "version": "1.22.0",
+    "icon": "carbonblack_edr.svg"
+  },
+  "cassandra": {
+    "title": "Cassandra",
+    "version": "1.20.0",
+    "icon": "cassandra.svg"
+  },
+  "cassandra_otel": {
+    "title": "Cassandra OpenTelemetry Assets",
+    "version": "0.3.1",
+    "icon": "cassandra_otel.svg"
+  },
+  "cato_networks": {
+    "title": "Cato Networks",
+    "version": "0.5.0",
+    "icon": "cato_networks.svg"
+  },
+  "cef": {
+    "title": "Common Event Format (CEF)",
+    "version": "2.24.0",
+    "icon": null
+  },
+  "cel": {
+    "title": "Custom API using Common Expression Language",
+    "version": "1.21.1",
+    "icon": null
+  },
+  "ceph": {
+    "title": "Ceph",
+    "version": "1.9.0",
+    "icon": "ceph.svg"
+  },
+  "chargeback": {
+    "title": "Chargeback",
+    "version": "0.9.1",
+    "icon": "chargeback.svg"
+  },
+  "chargeback_serverless": {
+    "title": "Chargeback Serverless",
+    "version": "0.3.1",
+    "icon": "chargeback_serverless.svg"
+  },
+  "checkpoint": {
+    "title": "Check Point",
+    "version": "1.51.1",
+    "icon": "checkpoint.svg"
+  },
+  "checkpoint_email": {
+    "title": "Check Point Harmony Email & Collaboration",
+    "version": "1.8.0",
+    "icon": "checkpoint_email.svg"
+  },
+  "checkpoint_harmony_endpoint": {
+    "title": "Check Point Harmony Endpoint",
+    "version": "1.6.0",
+    "icon": "checkpoint_harmony_endpoint.svg"
+  },
+  "cilium_tetragon": {
+    "title": "Cilium Tetragon",
+    "version": "0.4.1",
+    "icon": "cilium_tetragon.svg"
+  },
+  "cisa_kevs": {
+    "title": "CISA Known Exploited Vulnerabilities",
+    "version": "1.14.0",
+    "icon": "cisa_kevs.svg"
+  },
+  "cisco": {
+    "title": "Cisco",
+    "version": "0.14.0",
+    "icon": "cisco.svg"
+  },
+  "cisco_aironet": {
+    "title": "Cisco Aironet",
+    "version": "1.23.0",
+    "icon": "cisco_aironet.svg"
+  },
+  "cisco_asa": {
+    "title": "Cisco ASA",
+    "version": "2.48.0",
+    "icon": "cisco_asa.svg"
+  },
+  "cisco_duo": {
+    "title": "Cisco Duo",
+    "version": "2.15.1",
+    "icon": "cisco_duo.svg"
+  },
+  "cisco_ftd": {
+    "title": "Cisco FTD",
+    "version": "3.15.0",
+    "icon": "cisco_ftd.svg"
+  },
+  "cisco_ios": {
+    "title": "Cisco IOS",
+    "version": "1.37.0",
+    "icon": "cisco_ios.svg"
+  },
+  "cisco_ise": {
+    "title": "Cisco ISE",
+    "version": "1.35.0",
+    "icon": "cisco_ise.svg"
+  },
+  "cisco_meraki": {
+    "title": "Cisco Meraki",
+    "version": "1.32.0",
+    "icon": "cisco_meraki.svg"
+  },
+  "cisco_meraki_metrics": {
+    "title": "Cisco Meraki Metrics",
+    "version": "0.4.3",
+    "icon": "cisco_meraki_metrics.svg"
+  },
+  "cisco_nexus": {
+    "title": "Cisco Nexus",
+    "version": "1.8.1",
+    "icon": "cisco_nexus.svg"
+  },
+  "cisco_secure_email_gateway": {
+    "title": "Cisco Secure Email Gateway",
+    "version": "1.30.1",
+    "icon": "cisco_secure_email_gateway.svg"
+  },
+  "cisco_secure_endpoint": {
+    "title": "Cisco Secure Endpoint",
+    "version": "2.39.0",
+    "icon": "cisco_secure_endpoint.svg"
+  },
+  "cisco_umbrella": {
+    "title": "Cisco Umbrella",
+    "version": "1.35.0",
+    "icon": "cisco_umbrella.svg"
+  },
+  "citrix_adc": {
+    "title": "Citrix ADC",
+    "version": "1.22.0",
+    "icon": "citrix_adc.svg"
+  },
+  "citrix_waf": {
+    "title": "Citrix Web App Firewall",
+    "version": "1.22.0",
+    "icon": "citrix_waf.svg"
+  },
+  "claroty_ctd": {
+    "title": "Claroty CTD",
+    "version": "1.7.0",
+    "icon": "claroty_ctd.svg"
+  },
+  "claroty_xdome": {
+    "title": "Claroty xDome",
+    "version": "1.4.0",
+    "icon": "claroty_xdome.svg"
+  },
+  "claude_code": {
+    "title": "Claude Code",
+    "version": "0.3.0",
+    "icon": "claude_code.svg"
+  },
+  "claude_cowork": {
+    "title": "Claude Cowork",
+    "version": "0.1.1",
+    "icon": "claude_cowork.svg"
+  },
+  "cloud_asset_inventory": {
+    "title": "Cloud Asset Discovery",
+    "version": "1.7.2",
+    "icon": "cloud_asset_inventory.svg"
+  },
+  "cloud_defend": {
+    "title": "Defend for Containers (BETA)",
+    "version": "1.5.0-beta",
+    "icon": "cloud_defend.svg"
+  },
+  "cloud_security_posture": {
+    "title": "Security Posture Management",
+    "version": "3.5.2-preview01",
+    "icon": "cloud_security_posture.svg"
+  },
+  "cloudflare": {
+    "title": "Cloudflare",
+    "version": "2.39.0",
+    "icon": "cloudflare.svg"
+  },
+  "cloudflare_logpush": {
+    "title": "Cloudflare Logpush",
+    "version": "2.7.1",
+    "icon": "cloudflare_logpush.svg"
+  },
+  "cockroachdb": {
+    "title": "CockroachDB Metrics",
+    "version": "1.13.1",
+    "icon": "cockroachdb.svg"
+  },
+  "cockroachdb_otel": {
+    "title": "CockroachDB OpenTelemetry Assets",
+    "version": "0.3.0",
+    "icon": "cockroachdb_otel.svg"
+  },
+  "containerd": {
+    "title": "Containerd",
+    "version": "0.6.0",
+    "icon": "containerd.svg"
+  },
+  "contrast_security": {
+    "title": "Contrast Security",
+    "version": "0.2.0",
+    "icon": "contrast_security.svg"
+  },
+  "coredns": {
+    "title": "CoreDNS",
+    "version": "0.10.0",
+    "icon": "coredns.svg"
+  },
+  "corelight": {
+    "title": "Corelight",
+    "version": "1.5.0",
+    "icon": "corelight.svg"
+  },
+  "couchbase": {
+    "title": "Couchbase",
+    "version": "1.9.1",
+    "icon": "couchbase.svg"
+  },
+  "couchdb": {
+    "title": "CouchDB",
+    "version": "1.5.1",
+    "icon": "couchdb.svg"
+  },
+  "couchdb_otel": {
+    "title": "CouchDB OpenTelemetry Assets",
+    "version": "0.3.1",
+    "icon": "couchdb_otel.svg"
+  },
+  "cribl": {
+    "title": "Cribl",
+    "version": "1.2.0",
+    "icon": "cribl.svg"
+  },
+  "crowdsec": {
+    "title": "CrowdSec",
+    "version": "0.1.0",
+    "icon": "crowdsec.svg"
+  },
+  "crowdstrike": {
+    "title": "CrowdStrike",
+    "version": "5.0.0",
+    "icon": "crowdstrike.svg"
+  },
+  "cursor": {
+    "title": "Cursor",
+    "version": "0.3.0",
+    "icon": "cursor.svg"
+  },
+  "cyberark": {
+    "title": "CyberArk",
+    "version": "0.5.1",
+    "icon": "cyberark.svg"
+  },
+  "cyberark_epm": {
+    "title": "CyberArk EPM",
+    "version": "1.8.0",
+    "icon": "cyberark_epm.svg"
+  },
+  "cyberark_pta": {
+    "title": "Cyberark Privileged Threat Analytics",
+    "version": "1.16.0",
+    "icon": "cyberark_pta.svg"
+  },
+  "cyberarkpas": {
+    "title": "CyberArk Privileged Access Security",
+    "version": "2.29.0",
+    "icon": "cyberarkpas.svg"
+  },
+  "cybereason": {
+    "title": "Cybereason",
+    "version": "1.11.0",
+    "icon": "cybereason.svg"
+  },
+  "cyera": {
+    "title": "Cyera",
+    "version": "0.13.0",
+    "icon": "cyera.svg"
+  },
+  "cylance": {
+    "title": "CylanceProtect Logs (Deprecated)",
+    "version": "0.25.0",
+    "icon": "cylance.svg"
+  },
+  "darktrace": {
+    "title": "Darktrace",
+    "version": "2.6.0",
+    "icon": "darktrace.svg"
+  },
+  "dataminr_pulse": {
+    "title": "Dataminr Pulse",
+    "version": "0.3.0",
+    "icon": "dataminr_pulse.svg"
+  },
+  "ded": {
+    "title": "Data Exfiltration Detection",
+    "version": "3.4.1",
+    "icon": "ded.svg"
+  },
+  "dga": {
+    "title": "Domain Generation Algorithm Detection",
+    "version": "3.4.0",
+    "icon": "dga.svg"
+  },
+  "digital_guardian": {
+    "title": "Digital Guardian",
+    "version": "1.13.0",
+    "icon": "digital_guardian.svg"
+  },
+  "docker": {
+    "title": "Docker (ECS)",
+    "version": "2.16.1",
+    "icon": "docker.svg"
+  },
+  "docker_input_otel": {
+    "title": "Docker (OpenTelemetry)",
+    "version": "0.1.2",
+    "icon": "docker_input_otel.svg"
+  },
+  "docker_otel": {
+    "title": "Docker OpenTelemetry Assets",
+    "version": "0.3.2",
+    "icon": "docker_otel.svg"
+  },
+  "doppel": {
+    "title": "Doppel",
+    "version": "1.3.0",
+    "icon": "doppel.svg"
+  },
+  "doppler": {
+    "title": "Doppler",
+    "version": "0.2.0",
+    "icon": "doppler.svg"
+  },
+  "ece": {
+    "title": "Elastic Cloud Enterprise",
+    "version": "0.0.2",
+    "icon": "ece.svg"
+  },
+  "efficient_ip": {
+    "title": "EfficientIP DDI Logging",
+    "version": "0.0.1",
+    "icon": "efficient_ip.svg"
+  },
+  "elastic_agent": {
+    "title": "Elastic Agent",
+    "version": "2.9.8",
+    "icon": "elastic_agent.svg"
+  },
+  "elastic_cloud": {
+    "title": "Elastic Cloud",
+    "version": "1.0.0",
+    "icon": "elastic_cloud.svg"
+  },
+  "elastic_connectors": {
+    "title": "Elastic Content Crawlers",
+    "version": "1.2.0",
+    "icon": "elastic_connectors.svg"
+  },
+  "elastic_govcloud": {
+    "title": "Elastic GovCloud",
+    "version": "1.0.0",
+    "icon": "elastic_govcloud.svg"
+  },
+  "elastic_package_registry": {
+    "title": "Elastic Package Registry",
+    "version": "0.4.3",
+    "icon": "elastic_package_registry.svg"
+  },
+  "elastic_security": {
+    "title": "Elastic Security",
+    "version": "0.7.1",
+    "icon": "elastic_security.svg"
+  },
+  "elastic_workflows": {
+    "title": "Elastic Workflows",
+    "version": "0.1.0",
+    "icon": "elastic_workflows.svg"
+  },
+  "elasticapm_input_otel": {
+    "title": "Elastic APM Intake OpenTelemetry Input Package",
+    "version": "0.1.0",
+    "icon": "elasticapm_input_otel.svg"
+  },
+  "elasticsearch": {
+    "title": "Elasticsearch",
+    "version": "1.24.0",
+    "icon": "elasticsearch.svg"
+  },
+  "endace": {
+    "title": "Endace",
+    "version": "0.3.0",
+    "icon": "endace.svg"
+  },
+  "endpoint": {
+    "title": "Elastic Defend",
+    "version": "9.7.0-prerelease.0",
+    "icon": "endpoint.svg"
+  },
+  "enterprisesearch": {
+    "title": "Enterprise Search",
+    "version": "1.0.1",
+    "icon": "enterprisesearch.svg"
+  },
+  "entityanalytics_ad": {
+    "title": "Active Directory Entity Analytics",
+    "version": "0.24.3",
+    "icon": "entityanalytics_ad.svg"
+  },
+  "entityanalytics_entra_id": {
+    "title": "Microsoft Entra ID Entity Analytics",
+    "version": "1.15.1",
+    "icon": "entityanalytics_entra_id.svg"
+  },
+  "entityanalytics_okta": {
+    "title": "Okta Entity Analytics",
+    "version": "3.7.2",
+    "icon": "entityanalytics_okta.svg"
+  },
+  "entro": {
+    "title": "Entro",
+    "version": "0.6.0",
+    "icon": "entro.svg"
+  },
+  "envoyproxy": {
+    "title": "Envoyproxy",
+    "version": "0.4.0",
+    "icon": "envoyproxy.svg"
+  },
+  "envoyproxy_otel": {
+    "title": "Envoyproxy OpenTelemetry Assets",
+    "version": "0.4.1",
+    "icon": "envoyproxy_otel.svg"
+  },
+  "eset_protect": {
+    "title": "ESET PROTECT",
+    "version": "2.9.1",
+    "icon": "eset_protect.svg"
+  },
+  "ess_billing": {
+    "title": "Elasticsearch Service Billing",
+    "version": "1.10.4",
+    "icon": "ess_billing.svg"
+  },
+  "etcd": {
+    "title": "etcd",
+    "version": "1.4.1",
+    "icon": "etcd.svg"
+  },
+  "etcd_otel": {
+    "title": "etcd OpenTelemetry Assets",
+    "version": "0.3.0",
+    "icon": "etcd_otel.svg"
+  },
+  "evcc": {
+    "title": "evcc",
+    "version": "0.1.1",
+    "icon": "evcc.svg"
+  },
+  "extrahop": {
+    "title": "ExtraHop",
+    "version": "0.6.0",
+    "icon": "extrahop.svg"
+  },
+  "f5": {
+    "title": "F5 Logs (Deprecated)",
+    "version": "0.19.0",
+    "icon": "f5.svg"
+  },
+  "f5_bigip": {
+    "title": "F5 BIG-IP",
+    "version": "1.30.0",
+    "icon": "f5_bigip.svg"
+  },
+  "falco": {
+    "title": "Falco",
+    "version": "2.0.2",
+    "icon": "falco.svg"
+  },
+  "filelog_otel": {
+    "title": "File Log OpenTelemetry input",
+    "version": "0.2.0",
+    "icon": "filelog_otel.svg"
+  },
+  "filestream": {
+    "title": "Custom Logs (Filestream)",
+    "version": "2.5.1",
+    "icon": "filestream.svg"
+  },
+  "fim": {
+    "title": "File Integrity Monitoring",
+    "version": "1.19.0",
+    "icon": "fim.svg"
+  },
+  "fireeye": {
+    "title": "FireEye Network Security",
+    "version": "1.27.1",
+    "icon": "fireeye.svg"
+  },
+  "first_epss": {
+    "title": "First EPSS",
+    "version": "1.7.0",
+    "icon": "first_epss.svg"
+  },
+  "fleet_server": {
+    "title": "Fleet Server",
+    "version": "1.6.1",
+    "icon": "fleet_server.svg"
+  },
+  "forcepoint_web": {
+    "title": "Forcepoint Web Security",
+    "version": "1.13.0",
+    "icon": "forcepoint_web.svg"
+  },
+  "forescout": {
+    "title": "Forescout",
+    "version": "0.1.0",
+    "icon": "forescout.svg"
+  },
+  "forgerock": {
+    "title": "ForgeRock",
+    "version": "1.27.0",
+    "icon": "forgerock.svg"
+  },
+  "fortinet": {
+    "title": "Fortinet",
+    "version": "1.9.0",
+    "icon": "fortinet.svg"
+  },
+  "fortinet_forticlient": {
+    "title": "Fortinet FortiClient Logs (Deprecated)",
+    "version": "1.12.1",
+    "icon": "fortinet_forticlient.svg"
+  },
+  "fortinet_fortiedr": {
+    "title": "Fortinet FortiEDR Logs",
+    "version": "1.22.0",
+    "icon": "fortinet_fortiedr.svg"
+  },
+  "fortinet_fortigate": {
+    "title": "Fortinet FortiGate Firewall Logs",
+    "version": "1.37.2",
+    "icon": "fortinet_fortigate.svg"
+  },
+  "fortinet_fortimail": {
+    "title": "Fortinet FortiMail",
+    "version": "2.19.1",
+    "icon": "fortinet_fortimail.svg"
+  },
+  "fortinet_fortimanager": {
+    "title": "Fortinet FortiManager Logs",
+    "version": "2.18.1",
+    "icon": "fortinet_fortimanager.svg"
+  },
+  "fortinet_fortiproxy": {
+    "title": "Fortinet FortiProxy",
+    "version": "1.4.2",
+    "icon": "fortinet_fortiproxy.svg"
+  },
+  "gcp": {
+    "title": "Google Cloud Platform",
+    "version": "2.52.1",
+    "icon": "gcp.svg"
+  },
+  "gcp_audit_otel": {
+    "title": "GCP Audit Logs OpenTelemetry Assets",
+    "version": "0.3.0",
+    "icon": "gcp_audit_otel.svg"
+  },
+  "gcp_bigquery_otel": {
+    "title": "GCP BigQuery OpenTelemetry Assets",
+    "version": "0.1.0",
+    "icon": "gcp_bigquery_otel.svg"
+  },
+  "gcp_cloudrun_otel": {
+    "title": "GCP Cloud Run OpenTelemetry Assets",
+    "version": "0.4.1",
+    "icon": "gcp_cloudrun_otel.svg"
+  },
+  "gcp_cloudsql_mysql_otel": {
+    "title": "GCP Cloud SQL MySQL OpenTelemetry Assets",
+    "version": "0.1.0",
+    "icon": "gcp_cloudsql_mysql_otel.svg"
+  },
+  "gcp_cloudsql_postgresql_otel": {
+    "title": "GCP Cloud SQL for PostgreSQL OpenTelemetry Assets",
+    "version": "0.2.0",
+    "icon": "gcp_cloudsql_postgresql_otel.svg"
+  },
+  "gcp_cloudsql_sqlserver_otel": {
+    "title": "GCP Cloud SQL for SQL Server OpenTelemetry Assets",
+    "version": "0.2.0",
+    "icon": "gcp_cloudsql_sqlserver_otel.svg"
+  },
+  "gcp_cloudstorage_otel": {
+    "title": "GCP Cloud Storage OpenTelemetry Assets",
+    "version": "0.2.0",
+    "icon": "gcp_cloudstorage_otel.svg"
+  },
+  "gcp_compute_otel": {
+    "title": "GCP Compute Engine OpenTelemetry Assets",
+    "version": "0.4.1",
+    "icon": "gcp_compute_otel.svg"
+  },
+  "gcp_gke_otel": {
+    "title": "GCP GKE OpenTelemetry Assets",
+    "version": "0.1.0",
+    "icon": "gcp_gke_otel.svg"
+  },
+  "gcp_metrics": {
+    "title": "GCP Metrics Input",
+    "version": "0.4.0",
+    "icon": "gcp_metrics.svg"
+  },
+  "gcp_pubsub": {
+    "title": "Custom Google Pub/Sub Logs",
+    "version": "2.3.0",
+    "icon": "gcp_pubsub.svg"
+  },
+  "gcp_vertexai": {
+    "title": "GCP Vertex AI",
+    "version": "1.5.1",
+    "icon": "gcp_vertexai.svg"
+  },
+  "gcp_vpcflow_otel": {
+    "title": "GCP VPC Flow Logs OpenTelemetry Assets",
+    "version": "0.3.0",
+    "icon": "gcp_vpcflow_otel.svg"
+  },
+  "gdacs": {
+    "title": "GDACS Disaster Alerts",
+    "version": "0.2.0",
+    "icon": "gdacs.svg"
+  },
+  "gigamon": {
+    "title": "Gigamon",
+    "version": "2.4.0",
+    "icon": "gigamon.svg"
+  },
+  "github": {
+    "title": "GitHub",
+    "version": "3.1.0",
+    "icon": "github.svg"
+  },
+  "gitlab": {
+    "title": "GitLab",
+    "version": "3.1.0",
+    "icon": "gitlab.svg"
+  },
+  "goflow2": {
+    "title": "GoFlow2 logs",
+    "version": "0.7.1",
+    "icon": "goflow2.svg"
+  },
+  "golang": {
+    "title": "Golang",
+    "version": "1.9.0",
+    "icon": "golang.svg"
+  },
+  "google_cloud_storage": {
+    "title": "Custom GCS (Google Cloud Storage) Input",
+    "version": "2.2.0",
+    "icon": "google_cloud_storage.svg"
+  },
+  "google_scc": {
+    "title": "Google Security Command Center",
+    "version": "2.10.0",
+    "icon": "google_scc.svg"
+  },
+  "google_secops": {
+    "title": "Google SecOps",
+    "version": "1.6.0",
+    "icon": "google_secops.svg"
+  },
+  "google_workspace": {
+    "title": "Google Workspace",
+    "version": "3.15.0",
+    "icon": "google_workspace.svg"
+  },
+  "googlecloudmonitor_input_otel": {
+    "title": "Google Cloud Monitoring OpenTelemetry Input",
+    "version": "0.1.0",
+    "icon": "googlecloudmonitor_input_otel.svg"
+  },
+  "grafana": {
+    "title": "Grafana",
+    "version": "0.1.0",
+    "icon": "grafana.svg"
+  },
+  "greenhouse": {
+    "title": "Greenhouse",
+    "version": "0.3.2",
+    "icon": "greenhouse.svg"
+  },
+  "hackerone": {
+    "title": "HackerOne",
+    "version": "0.3.0",
+    "icon": "hackerone.svg"
+  },
+  "hadoop": {
+    "title": "Hadoop",
+    "version": "1.9.0",
+    "icon": "hadoop.svg"
+  },
+  "haproxy": {
+    "title": "HAProxy",
+    "version": "1.19.1",
+    "icon": "haproxy.svg"
+  },
+  "haproxy_otel": {
+    "title": "HAProxy OpenTelemetry Assets",
+    "version": "0.3.2",
+    "icon": "haproxy_otel.svg"
+  },
+  "harfanglab": {
+    "title": "HarfangLab EDR",
+    "version": "0.1.0",
+    "icon": "harfanglab.svg"
+  },
+  "hashicorp_vault": {
+    "title": "Hashicorp Vault",
+    "version": "1.31.0",
+    "icon": "hashicorp_vault.svg"
+  },
+  "hid_bravura_monitor": {
+    "title": "Bravura Monitor",
+    "version": "1.21.2",
+    "icon": "hid_bravura_monitor.svg"
+  },
+  "hiperai": {
+    "title": "HiperAI SecureAI",
+    "version": "1.0.0",
+    "icon": "hiperai.svg"
+  },
+  "hostmetrics_input_otel": {
+    "title": "Host Metrics OpenTelemetry Input Package",
+    "version": "0.1.0",
+    "icon": "hostmetrics_input_otel.svg"
+  },
+  "hpe_aruba_cx": {
+    "title": "HPE Aruba CX",
+    "version": "0.4.6",
+    "icon": "hpe_aruba_cx.svg"
+  },
+  "hta": {
+    "title": "Host Traffic Anomalies",
+    "version": "2.0.1",
+    "icon": "hta.svg"
+  },
+  "http_endpoint": {
+    "title": "Custom HTTP Endpoint Logs",
+    "version": "2.5.1",
+    "icon": "http_endpoint.svg"
+  },
+  "httpcheck_otel": {
+    "title": "Simple HTTP Check",
+    "version": "0.1.0",
+    "icon": "httpcheck_otel.svg"
+  },
+  "httpjson": {
+    "title": "Custom API",
+    "version": "1.25.0",
+    "icon": null
+  },
+  "ibm_qradar": {
+    "title": "IBM QRadar",
+    "version": "1.3.0",
+    "icon": "ibm_qradar.svg"
+  },
+  "ibmmq": {
+    "title": "IBM MQ",
+    "version": "1.9.0",
+    "icon": "ibmmq.svg"
+  },
+  "ibmmq_otel": {
+    "title": "IBM MQ OpenTelemetry Assets",
+    "version": "0.3.1",
+    "icon": "ibmmq_otel.svg"
+  },
+  "idira_identity_security_platform": {
+    "title": "Idira Identity Security Platform",
+    "version": "0.1.1",
+    "icon": "idira_identity_security_platform.svg"
+  },
+  "iis": {
+    "title": "IIS (ECS)",
+    "version": "1.24.10",
+    "icon": "iis.svg"
+  },
+  "iis_otel": {
+    "title": "IIS OpenTelemetry Assets",
+    "version": "0.5.3",
+    "icon": "iis_otel.svg"
+  },
+  "iis_otel_input": {
+    "title": "IIS (OpenTelemetry)",
+    "version": "0.1.2",
+    "icon": "iis_otel_input.svg"
+  },
+  "imperva": {
+    "title": "Imperva",
+    "version": "1.10.1",
+    "icon": "imperva.svg"
+  },
+  "imperva_cloud_waf": {
+    "title": "Imperva Cloud WAF",
+    "version": "1.17.0",
+    "icon": "imperva_cloud_waf.svg"
+  },
+  "influxdb": {
+    "title": "InfluxDB",
+    "version": "0.11.1",
+    "icon": "influxdb.svg"
+  },
+  "influxdb_otel": {
+    "title": "InfluxDB OpenTelemetry Assets",
+    "version": "0.3.2",
+    "icon": "influxdb_otel.svg"
+  },
+  "infoblox": {
+    "title": "Infoblox Logs",
+    "version": "0.8.1",
+    "icon": "infoblox.svg"
+  },
+  "infoblox_bloxone_ddi": {
+    "title": "Infoblox BloxOne DDI",
+    "version": "1.26.0",
+    "icon": "infoblox_bloxone_ddi.svg"
+  },
+  "infoblox_nios": {
+    "title": "Infoblox NIOS",
+    "version": "2.2.1",
+    "icon": "infoblox_nios.svg"
+  },
+  "infoblox_threat_defense": {
+    "title": "Infoblox Threat Defense",
+    "version": "0.1.0",
+    "icon": "infoblox_threat_defense.svg"
+  },
+  "iptables": {
+    "title": "Iptables",
+    "version": "1.23.2",
+    "icon": "iptables.svg"
+  },
+  "ironscales": {
+    "title": "IRONSCALES",
+    "version": "0.4.0",
+    "icon": "ironscales.svg"
+  },
+  "iru": {
+    "title": "Iru",
+    "version": "0.1.0",
+    "icon": "iru.svg"
+  },
+  "island_browser": {
+    "title": "Island Browser",
+    "version": "1.8.1",
+    "icon": "island_browser.svg"
+  },
+  "istio": {
+    "title": "Istio",
+    "version": "0.8.0",
+    "icon": "istio.svg"
+  },
+  "jaeger_input_otel": {
+    "title": "Jaeger OpenTelemetry Input Package",
+    "version": "0.1.0",
+    "icon": "jaeger_input_otel.svg"
+  },
+  "jamf_compliance_reporter": {
+    "title": "Jamf Compliance Reporter",
+    "version": "1.17.0",
+    "icon": "jamf_compliance_reporter.svg"
+  },
+  "jamf_pro": {
+    "title": "Jamf Pro",
+    "version": "4.0.0",
+    "icon": "jamf_pro.svg"
+  },
+  "jamf_protect": {
+    "title": "Jamf Protect",
+    "version": "3.6.0",
+    "icon": "jamf_protect.svg"
+  },
+  "jolokia": {
+    "title": "Jolokia Input",
+    "version": "1.0.0",
+    "icon": "jolokia.svg"
+  },
+  "journald": {
+    "title": "Custom Journald logs",
+    "version": "1.3.0",
+    "icon": "journald.svg"
+  },
+  "jumpcloud": {
+    "title": "JumpCloud",
+    "version": "1.25.0",
+    "icon": "jumpcloud.svg"
+  },
+  "juniper": {
+    "title": "Juniper Logs",
+    "version": "1.2.0",
+    "icon": "juniper.svg"
+  },
+  "juniper_junos": {
+    "title": "Juniper JunOS (Deprecated)",
+    "version": "0.12.1",
+    "icon": "juniper_junos.svg"
+  },
+  "juniper_netscreen": {
+    "title": "Juniper NetScreen (Deprecated)",
+    "version": "0.12.1",
+    "icon": "juniper_netscreen.svg"
+  },
+  "juniper_srx": {
+    "title": "Juniper SRX",
+    "version": "1.30.0",
+    "icon": "juniper_srx.svg"
+  },
+  "jupiter_one": {
+    "title": "JupiterOne",
+    "version": "1.3.0",
+    "icon": "jupiter_one.svg"
+  },
+  "kafka": {
+    "title": "Kafka",
+    "version": "1.27.4",
+    "icon": "kafka.svg"
+  },
+  "kafka_connect": {
+    "title": "Kafka Connect",
+    "version": "0.1.3",
+    "icon": "kafka_connect.svg"
+  },
+  "kafka_input_otel": {
+    "title": "Kafka Consumer (OpenTelemetry)",
+    "version": "0.1.3",
+    "icon": "kafka_input_otel.svg"
+  },
+  "kafka_log": {
+    "title": "Kafka Log Consumer",
+    "version": "2.1.3",
+    "icon": "kafka_log.svg"
+  },
+  "kafka_otel": {
+    "title": "Kafka OpenTelemetry Assets",
+    "version": "0.3.2",
+    "icon": "kafka_otel.svg"
+  },
+  "keeper": {
+    "title": "Keeper Security",
+    "version": "0.2.0",
+    "icon": "keeper.svg"
+  },
+  "keycloak": {
+    "title": "Keycloak",
+    "version": "1.33.0",
+    "icon": "keycloak.svg"
+  },
+  "kibana": {
+    "title": "Kibana",
+    "version": "2.9.0",
+    "icon": "kibana.svg"
+  },
+  "kolide": {
+    "title": "Kolide",
+    "version": "0.5.0",
+    "icon": "kolide.svg"
+  },
+  "kubernetes": {
+    "title": "Kubernetes",
+    "version": "1.86.0",
+    "icon": "kubernetes.svg"
+  },
+  "kubernetes_otel": {
+    "title": "Kubernetes OpenTelemetry Assets",
+    "version": "3.1.0",
+    "icon": "kubernetes_otel.svg"
+  },
+  "lastpass": {
+    "title": "LastPass",
+    "version": "1.26.0",
+    "icon": "lastpass.svg"
+  },
+  "linux": {
+    "title": "Linux Metrics",
+    "version": "1.1.0",
+    "icon": null
+  },
+  "lite_llm": {
+    "title": "LiteLLM",
+    "version": "0.3.0",
+    "icon": "lite_llm.svg"
+  },
+  "lmd": {
+    "title": "Lateral Movement Detection",
+    "version": "3.4.1",
+    "icon": "lmd.svg"
+  },
+  "log": {
+    "title": "Custom Logs (Deprecated)",
+    "version": "2.4.4",
+    "icon": "log.svg"
+  },
+  "logstash": {
+    "title": "Logstash",
+    "version": "2.11.3",
+    "icon": "logstash.svg"
+  },
+  "lumos": {
+    "title": "Lumos",
+    "version": "1.10.0",
+    "icon": "lumos.svg"
+  },
+  "lyve_cloud": {
+    "title": "Lyve Cloud",
+    "version": "1.18.0",
+    "icon": "lyve_cloud.svg"
+  },
+  "m365_defender": {
+    "title": "Microsoft Defender XDR",
+    "version": "5.23.0",
+    "icon": "m365_defender.svg"
+  },
+  "macos": {
+    "title": "macOS Security Events",
+    "version": "1.0.2",
+    "icon": "macos.svg"
+  },
+  "mattermost": {
+    "title": "Mattermost",
+    "version": "2.6.0",
+    "icon": "mattermost.svg"
+  },
+  "memcached": {
+    "title": "Memcached",
+    "version": "1.8.0",
+    "icon": "memcached.svg"
+  },
+  "memcached_otel": {
+    "title": "Memcached OpenTelemetry Assets",
+    "version": "0.3.1",
+    "icon": "memcached_otel.svg"
+  },
+  "menlo": {
+    "title": "Menlo Security",
+    "version": "1.11.0",
+    "icon": "menlo.svg"
+  },
+  "microsoft": {
+    "title": "Microsoft",
+    "version": "1.2.1",
+    "icon": "microsoft.svg"
+  },
+  "microsoft_defender_cloud": {
+    "title": "Microsoft Defender for Cloud",
+    "version": "3.10.0",
+    "icon": "microsoft_defender_cloud.svg"
+  },
+  "microsoft_defender_endpoint": {
+    "title": "Microsoft Defender for Endpoint",
+    "version": "4.15.0",
+    "icon": "microsoft_defender_endpoint.svg"
+  },
+  "microsoft_dhcp": {
+    "title": "Microsoft DHCP",
+    "version": "1.28.0",
+    "icon": "microsoft_dhcp.svg"
+  },
+  "microsoft_dnsserver": {
+    "title": "Microsoft DNS Server",
+    "version": "1.5.2",
+    "icon": "microsoft_dnsserver.svg"
+  },
+  "microsoft_exchange_online_message_trace": {
+    "title": "Microsoft Exchange Online Message Trace",
+    "version": "2.4.0",
+    "icon": "microsoft_exchange_online_message_trace.svg"
+  },
+  "microsoft_exchange_server": {
+    "title": "Microsoft Exchange Server",
+    "version": "1.6.0",
+    "icon": "microsoft_exchange_server.svg"
+  },
+  "microsoft_intune": {
+    "title": "Microsoft Intune",
+    "version": "0.5.0",
+    "icon": "microsoft_intune.svg"
+  },
+  "microsoft_sentinel": {
+    "title": "Microsoft Sentinel",
+    "version": "1.7.0",
+    "icon": "microsoft_sentinel.svg"
+  },
+  "microsoft_sqlserver": {
+    "title": "Microsoft SQL Server",
+    "version": "2.18.0",
+    "icon": "microsoft_sqlserver.svg"
+  },
+  "microsoft_sqlserver_otel": {
+    "title": "Microsoft SQL Server OpenTelemetry Assets",
+    "version": "0.3.2",
+    "icon": "microsoft_sqlserver_otel.svg"
+  },
+  "mimecast": {
+    "title": "Mimecast",
+    "version": "3.9.0",
+    "icon": "mimecast.svg"
+  },
+  "miniflux": {
+    "title": "Miniflux RSS reader",
+    "version": "1.4.0",
+    "icon": "miniflux.svg"
+  },
+  "modsecurity": {
+    "title": "ModSecurity Audit",
+    "version": "1.24.0",
+    "icon": "modsecurity.svg"
+  },
+  "mongodb": {
+    "title": "MongoDB",
+    "version": "1.24.0",
+    "icon": "mongodb.svg"
+  },
+  "mongodb_atlas": {
+    "title": "MongoDB Atlas",
+    "version": "1.4.1",
+    "icon": "mongodb_atlas.svg"
+  },
+  "mongodb_otel": {
+    "title": "MongoDB OpenTelemetry Assets",
+    "version": "0.3.1",
+    "icon": "mongodb_otel.svg"
+  },
+  "mosquitto": {
+    "title": "Mosquitto",
+    "version": "0.1.0",
+    "icon": "mosquitto.svg"
+  },
+  "mqtt": {
+    "title": "Custom MQTT Input",
+    "version": "0.1.0",
+    "icon": "mqtt.svg"
+  },
+  "mysql": {
+    "title": "MySQL (ECS)",
+    "version": "1.31.2",
+    "icon": "mysql.svg"
+  },
+  "mysql_enterprise": {
+    "title": "MySQL Enterprise (Audit Logs)",
+    "version": "1.18.1",
+    "icon": "mysql_enterprise.svg"
+  },
+  "mysql_input_otel": {
+    "title": "MySQL (OpenTelemetry)",
+    "version": "0.2.3",
+    "icon": "mysql_input_otel.svg"
+  },
+  "mysql_otel": {
+    "title": "MySQL OpenTelemetry Assets",
+    "version": "0.6.2",
+    "icon": "mysql_otel.svg"
+  },
+  "nagios_xi": {
+    "title": "Nagios XI",
+    "version": "1.8.0",
+    "icon": "nagios_xi.svg"
+  },
+  "nats": {
+    "title": "NATS",
+    "version": "1.12.0",
+    "icon": "nats.svg"
+  },
+  "neon_cyber": {
+    "title": "Neon Cyber",
+    "version": "0.4.0",
+    "icon": "neon_cyber.svg"
+  },
+  "netbox": {
+    "title": "NetBox",
+    "version": "0.1.1",
+    "icon": "netbox.svg"
+  },
+  "netflow": {
+    "title": "NetFlow Records",
+    "version": "2.25.1",
+    "icon": null
+  },
+  "netscout": {
+    "title": "Arbor Peakflow SP Logs (Deprecated)",
+    "version": "0.22.1",
+    "icon": "netscout.svg"
+  },
+  "netskope": {
+    "title": "Netskope",
+    "version": "4.2.2",
+    "icon": "netskope.svg"
+  },
+  "network_traffic": {
+    "title": "Network Packet Capture",
+    "version": "2.0.0",
+    "icon": null
+  },
+  "nextron_thor_apt_scanner": {
+    "title": "Nextron THOR Cloud",
+    "version": "0.7.0",
+    "icon": "nextron_thor_apt_scanner.svg"
+  },
+  "nginx": {
+    "title": "Nginx (ECS)",
+    "version": "3.2.3",
+    "icon": "nginx.svg"
+  },
+  "nginx_ingress_controller": {
+    "title": "Nginx Ingress Controller (Kubernetes)",
+    "version": "1.14.4",
+    "icon": "nginx_ingress_controller.svg"
+  },
+  "nginx_ingress_controller_otel": {
+    "title": "Nginx Ingress Controller OpenTelemetry Assets",
+    "version": "0.4.3",
+    "icon": "nginx_ingress_controller_otel.svg"
+  },
+  "nginx_otel": {
+    "title": "Nginx OpenTelemetry Assets",
+    "version": "0.11.1",
+    "icon": "nginx_otel.svg"
+  },
+  "nginx_otel_input": {
+    "title": "Nginx OpenTelemetry Input",
+    "version": "0.3.2",
+    "icon": "nginx_otel_input.svg"
+  },
+  "nginx_otel_integration": {
+    "title": "Nginx (OpenTelemetry)",
+    "version": "0.4.1",
+    "icon": "nginx_otel_integration.svg"
+  },
+  "nozomi_networks": {
+    "title": "Nozomi Networks",
+    "version": "0.7.0",
+    "icon": "nozomi_networks.svg"
+  },
+  "nvidia_gpu": {
+    "title": "NVIDIA GPU Monitoring",
+    "version": "0.4.1",
+    "icon": "nvidia_gpu.svg"
+  },
+  "nvidia_gpu_otel": {
+    "title": "NVIDIA GPU OpenTelemetry Assets",
+    "version": "0.3.0",
+    "icon": "nvidia_gpu_otel.svg"
+  },
+  "o365": {
+    "title": "Microsoft Office 365",
+    "version": "5.0.0",
+    "icon": "o365.svg"
+  },
+  "o365_metrics": {
+    "title": "Microsoft Office 365 Metrics",
+    "version": "1.4.0",
+    "icon": "o365_metrics.svg"
+  },
+  "okta": {
+    "title": "Okta",
+    "version": "3.20.1",
+    "icon": "okta.svg"
+  },
+  "openai": {
+    "title": "OpenAI",
+    "version": "2.4.0",
+    "icon": "openai.svg"
+  },
+  "openai_chatgpt_enterprise": {
+    "title": "OpenAI ChatGPT Enterprise",
+    "version": "0.3.0",
+    "icon": "openai_chatgpt_enterprise.svg"
+  },
+  "opencanary": {
+    "title": "OpenCanary",
+    "version": "1.1.0",
+    "icon": "opencanary.svg"
+  },
+  "openshell": {
+    "title": "NVIDIA OpenShell",
+    "version": "0.1.0",
+    "icon": "openshell.svg"
+  },
+  "oracle": {
+    "title": "Oracle",
+    "version": "1.31.4",
+    "icon": "oracle.svg"
+  },
+  "oracle_otel": {
+    "title": "Oracle OpenTelemetry Assets",
+    "version": "0.4.0",
+    "icon": "oracle_otel.svg"
+  },
+  "oracle_weblogic": {
+    "title": "Oracle WebLogic",
+    "version": "1.9.1",
+    "icon": "oracle_weblogic.svg"
+  },
+  "osquery": {
+    "title": "Osquery Logs",
+    "version": "1.24.2",
+    "icon": "osquery.svg"
+  },
+  "osquery_manager": {
+    "title": "Osquery Manager",
+    "version": "1.37.0",
+    "icon": "osquery_manager.svg"
+  },
+  "otel_android_dashboards": {
+    "title": "Android OpenTelemetry Assets",
+    "version": "1.1.0",
+    "icon": "otel_android_dashboards.svg"
+  },
+  "otel_collector_internal_telemetry": {
+    "title": "OpenTelemetry Collector Internal Telemetry",
+    "version": "1.2.3",
+    "icon": "otel_collector_internal_telemetry.svg"
+  },
+  "otel_ios_dashboards": {
+    "title": "iOS OpenTelemetry Assets",
+    "version": "0.1.0",
+    "icon": "otel_ios_dashboards.svg"
+  },
+  "otel_rum_dashboards": {
+    "title": "RUM OpenTelemetry Assets",
+    "version": "0.0.7",
+    "icon": "otel_rum_dashboards.svg"
+  },
+  "otlp_input_otel": {
+    "title": "OTLP Receiver OpenTelemetry Input Package",
+    "version": "0.2.0",
+    "icon": "otlp_input_otel.svg"
+  },
+  "pad": {
+    "title": "Privileged Access Detection",
+    "version": "2.5.0",
+    "icon": "pad.svg"
+  },
+  "panw": {
+    "title": "Palo Alto Next-Gen Firewall",
+    "version": "5.5.3",
+    "icon": "panw.svg"
+  },
+  "panw_cortex_xdr": {
+    "title": "Palo Alto Cortex XDR",
+    "version": "4.0.2",
+    "icon": "panw_cortex_xdr.svg"
+  },
+  "panw_metrics": {
+    "title": "Palo Alto Networks Metrics",
+    "version": "0.2.0",
+    "icon": "panw_metrics.svg"
+  },
+  "pfsense": {
+    "title": "pfSense",
+    "version": "1.25.4",
+    "icon": "pfsense.svg"
+  },
+  "php_fpm": {
+    "title": "PHP-FPM",
+    "version": "1.7.0",
+    "icon": "php_fpm.svg"
+  },
+  "ping_directory": {
+    "title": "PingDirectory",
+    "version": "0.3.0",
+    "icon": "ping_directory.svg"
+  },
+  "ping_federate": {
+    "title": "PingFederate",
+    "version": "1.3.0",
+    "icon": "ping_federate.svg"
+  },
+  "ping_one": {
+    "title": "PingOne",
+    "version": "1.27.0",
+    "icon": "ping_one.svg"
+  },
+  "platform_observability": {
+    "title": "Platform Observability",
+    "version": "0.1.0",
+    "icon": "platform_observability.svg"
+  },
+  "postgresql": {
+    "title": "PostgreSQL",
+    "version": "1.32.2",
+    "icon": "postgresql.svg"
+  },
+  "postgresql_otel": {
+    "title": "PostgreSQL OpenTelemetry Assets",
+    "version": "0.5.0",
+    "icon": "postgresql_otel.svg"
+  },
+  "pps": {
+    "title": "Pleasant Password Server",
+    "version": "1.3.0",
+    "icon": "pps.svg"
+  },
+  "prisma_access": {
+    "title": "Palo Alto Prisma Access",
+    "version": "1.8.0",
+    "icon": "prisma_access.svg"
+  },
+  "prisma_cloud": {
+    "title": "Palo Alto Prisma Cloud",
+    "version": "4.5.1",
+    "icon": "prisma_cloud.svg"
+  },
+  "problemchild": {
+    "title": "Living off the Land Attack Detection",
+    "version": "3.3.0",
+    "icon": "problemchild.svg"
+  },
+  "profiler_agent": {
+    "title": "Universal Profiling Agent",
+    "version": "8.17.3",
+    "icon": "profiler_agent.svg"
+  },
+  "profiler_collector": {
+    "title": "Universal Profiling Collector",
+    "version": "8.17.3",
+    "icon": "profiler_collector.svg"
+  },
+  "profiler_symbolizer": {
+    "title": "Universal Profiling Symbolizer",
+    "version": "8.17.3",
+    "icon": "profiler_symbolizer.svg"
+  },
+  "profiling_otel": {
+    "title": "OpenTelemetry Profiling",
+    "version": "0.0.1",
+    "icon": "profiling_otel.svg"
+  },
+  "profilingmetrics_otel": {
+    "title": "Profilingmetrics OpenTelemetry Assets",
+    "version": "0.1.0",
+    "icon": "profilingmetrics_otel.svg"
+  },
+  "projectdiscovery": {
+    "title": "ProjectDiscovery Cloud Platform",
+    "version": "0.2.0",
+    "icon": "projectdiscovery.svg"
+  },
+  "prometheus": {
+    "title": "Prometheus",
+    "version": "1.24.4",
+    "icon": "prometheus.svg"
+  },
+  "prometheus_input": {
+    "title": "Prometheus (Kubernetes)",
+    "version": "1.0.2",
+    "icon": "prometheus_input.svg"
+  },
+  "prometheus_input_otel": {
+    "title": "Prometheus Scrape via OTel (Guided)",
+    "version": "0.3.0",
+    "icon": "prometheus_input_otel.svg"
+  },
+  "prometheus_input_otel_raw": {
+    "title": "Prometheus Scrape via OTel (Custom Config)",
+    "version": "0.1.2",
+    "icon": "prometheus_input_otel_raw.svg"
+  },
+  "proofpoint": {
+    "title": "Proofpoint Logs",
+    "version": "0.9.1",
+    "icon": "proofpoint.svg"
+  },
+  "proofpoint_365totalprotection": {
+    "title": "Proofpoint 365 Total Protection",
+    "version": "0.1.1",
+    "icon": "proofpoint_365totalprotection.svg"
+  },
+  "proofpoint_essentials": {
+    "title": "Proofpoint Essentials",
+    "version": "1.3.0",
+    "icon": "proofpoint_essentials.svg"
+  },
+  "proofpoint_itm": {
+    "title": "Proofpoint ITM",
+    "version": "1.4.0",
+    "icon": "proofpoint_itm.svg"
+  },
+  "proofpoint_on_demand": {
+    "title": "Proofpoint On Demand",
+    "version": "1.11.1",
+    "icon": "proofpoint_on_demand.svg"
+  },
+  "proofpoint_tap": {
+    "title": "Proofpoint TAP",
+    "version": "1.34.0",
+    "icon": "proofpoint_tap.svg"
+  },
+  "proxysg": {
+    "title": "Broadcom ProxySG",
+    "version": "0.8.1",
+    "icon": "proxysg.svg"
+  },
+  "pulse_connect_secure": {
+    "title": "Pulse Connect Secure",
+    "version": "2.6.2",
+    "icon": "pulse_connect_secure.svg"
+  },
+  "qnap_nas": {
+    "title": "QNAP NAS",
+    "version": "1.26.0",
+    "icon": "qnap_nas.svg"
+  },
+  "qualys_gav": {
+    "title": "Qualys Global AssetView",
+    "version": "0.12.0",
+    "icon": "qualys_gav.svg"
+  },
+  "qualys_vmdr": {
+    "title": "Qualys VMDR",
+    "version": "6.23.0",
+    "icon": "qualys_vmdr.svg"
+  },
+  "qualys_was": {
+    "title": "Qualys Web Application Scanning (WAS)",
+    "version": "0.7.1",
+    "icon": null
+  },
+  "rabbitmq": {
+    "title": "RabbitMQ Logs and Metrics",
+    "version": "1.22.0",
+    "icon": "rabbitmq.svg"
+  },
+  "rabbitmq_otel": {
+    "title": "RabbitMQ OpenTelemetry Assets",
+    "version": "0.3.1",
+    "icon": "rabbitmq_otel.svg"
+  },
+  "radware": {
+    "title": "Radware DefensePro Logs (Deprecated)",
+    "version": "0.20.1",
+    "icon": "radware.svg"
+  },
+  "rapid7_insightvm": {
+    "title": "Rapid7 InsightVM",
+    "version": "2.14.0",
+    "icon": "rapid7_insightvm.svg"
+  },
+  "reconfirm": {
+    "title": "ReConfirm",
+    "version": "0.1.0",
+    "icon": "reconfirm.svg"
+  },
+  "redis": {
+    "title": "Redis (ECS)",
+    "version": "1.21.3",
+    "icon": "redis.svg"
+  },
+  "redis_input_otel": {
+    "title": "Redis (OpenTelemetry)",
+    "version": "0.1.2",
+    "icon": "redis_input_otel.svg"
+  },
+  "redis_otel": {
+    "title": "Redis OpenTelemetry Assets",
+    "version": "0.3.3",
+    "icon": "redis_otel.svg"
+  },
+  "redisenterprise": {
+    "title": "Redis Enterprise",
+    "version": "0.12.3",
+    "icon": "redisenterprise.svg"
+  },
+  "redisenterprise_otel": {
+    "title": "Redis Enterprise OpenTelemetry Assets",
+    "version": "0.3.3",
+    "icon": "redisenterprise_otel.svg"
+  },
+  "rubrik": {
+    "title": "Rubrik RSC Metrics",
+    "version": "0.9.4",
+    "icon": "rubrik.svg"
+  },
+  "sailpoint_identity_sc": {
+    "title": "Sailpoint Identity Security Cloud",
+    "version": "2.1.0",
+    "icon": "sailpoint_identity_sc.svg"
+  },
+  "salesforce": {
+    "title": "Salesforce",
+    "version": "1.10.0",
+    "icon": "salesforce.svg"
+  },
+  "santa": {
+    "title": "Google Santa",
+    "version": "3.25.0",
+    "icon": "santa.svg"
+  },
+  "security_ai": {
+    "title": "Security for AI",
+    "version": "0.0.1",
+    "icon": "security_ai.svg"
+  },
+  "security_ai_prompts": {
+    "title": "Security AI Prompts",
+    "version": "1.0.15",
+    "icon": "security_ai_prompts.svg"
+  },
+  "security_detection_engine": {
+    "title": "Prebuilt Security Detection Rules",
+    "version": "9.6.5",
+    "icon": "security_detection_engine.svg"
+  },
+  "sentinel_one": {
+    "title": "SentinelOne",
+    "version": "2.15.0",
+    "icon": "sentinel_one.svg"
+  },
+  "sentinel_one_cloud_funnel": {
+    "title": "SentinelOne Cloud Funnel",
+    "version": "1.16.0",
+    "icon": "sentinel_one_cloud_funnel.svg"
+  },
+  "servicenow": {
+    "title": "ServiceNow",
+    "version": "2.3.0",
+    "icon": "servicenow.svg"
+  },
+  "slack": {
+    "title": "Slack Logs",
+    "version": "1.34.0",
+    "icon": "slack.svg"
+  },
+  "snort": {
+    "title": "Snort",
+    "version": "1.21.3",
+    "icon": "snort.svg"
+  },
+  "snowflake": {
+    "title": "Snowflake",
+    "version": "0.4.0",
+    "icon": "snowflake.svg"
+  },
+  "snyk": {
+    "title": "Snyk",
+    "version": "3.8.1",
+    "icon": "snyk.svg"
+  },
+  "socradar_alert": {
+    "title": "SOCRadar",
+    "version": "0.1.0",
+    "icon": "socradar_alert.svg"
+  },
+  "sonicwall": {
+    "title": "Sonicwall-FW Logs",
+    "version": "0.8.2",
+    "icon": "sonicwall.svg"
+  },
+  "sonicwall_firewall": {
+    "title": "SonicWall Firewall",
+    "version": "1.22.1",
+    "icon": "sonicwall_firewall.svg"
+  },
+  "sophos": {
+    "title": "Sophos",
+    "version": "3.17.2",
+    "icon": "sophos.svg"
+  },
+  "sophos_central": {
+    "title": "Sophos Central",
+    "version": "1.26.0",
+    "icon": "sophos_central.svg"
+  },
+  "splunk": {
+    "title": "Splunk",
+    "version": "1.4.0",
+    "icon": "splunk.svg"
+  },
+  "spring_boot": {
+    "title": "Spring Boot",
+    "version": "1.9.1",
+    "icon": "spring_boot.svg"
+  },
+  "spycloud": {
+    "title": "SpyCloud Enterprise Protection",
+    "version": "1.9.0",
+    "icon": "spycloud.svg"
+  },
+  "sql": {
+    "title": "SQL Input",
+    "version": "1.2.0",
+    "icon": "sql.svg"
+  },
+  "sql_server_input_otel": {
+    "title": "SQL Server OpenTelemetry Input Package",
+    "version": "0.1.1",
+    "icon": "sql_server_input_otel.svg"
+  },
+  "squid": {
+    "title": "Squid Proxy",
+    "version": "1.6.1",
+    "icon": "squid.svg"
+  },
+  "stan": {
+    "title": "STAN",
+    "version": "1.11.0",
+    "icon": "stan.svg"
+  },
+  "statsd_input": {
+    "title": "StatsD Input",
+    "version": "1.0.0",
+    "icon": "statsd_input.svg"
+  },
+  "statsd_input_otel": {
+    "title": "StatsD OpenTelemetry Input Package",
+    "version": "0.1.0",
+    "icon": "statsd_input_otel.svg"
+  },
+  "stormshield": {
+    "title": "StormShield SNS",
+    "version": "1.6.1",
+    "icon": "stormshield.svg"
+  },
+  "sublime_security": {
+    "title": "Sublime Security",
+    "version": "1.18.0",
+    "icon": "sublime_security.svg"
+  },
+  "supabase": {
+    "title": "Supabase (OpenTelemetry)",
+    "version": "0.1.4",
+    "icon": "supabase.svg"
+  },
+  "supabase_otel": {
+    "title": "Supabase OpenTelemetry Assets",
+    "version": "0.4.0",
+    "icon": "supabase_otel.svg"
+  },
+  "suricata": {
+    "title": "Suricata",
+    "version": "2.27.1",
+    "icon": "suricata.svg"
+  },
+  "swimlane": {
+    "title": "Swimlane Turbine",
+    "version": "0.7.0",
+    "icon": "swimlane.svg"
+  },
+  "symantec": {
+    "title": "Symantec",
+    "version": "0.1.3",
+    "icon": "symantec.svg"
+  },
+  "symantec_edr_cloud": {
+    "title": "Symantec EDR Cloud (Deprecated)",
+    "version": "1.8.1",
+    "icon": "symantec_edr_cloud.svg"
+  },
+  "symantec_endpoint": {
+    "title": "Symantec Endpoint Protection",
+    "version": "2.20.0",
+    "icon": "symantec_endpoint.svg"
+  },
+  "symantec_endpoint_security": {
+    "title": "Symantec Endpoint Security",
+    "version": "1.18.0",
+    "icon": "symantec_endpoint_security.svg"
+  },
+  "synthetics": {
+    "title": "Elastic Synthetics",
+    "version": "1.13.0",
+    "icon": "synthetics.svg"
+  },
+  "synthetics_dashboards": {
+    "title": "Elastic Synthetics Dashboards",
+    "version": "1.0.1",
+    "icon": "synthetics_dashboards.svg"
+  },
+  "sysdig": {
+    "title": "Sysdig",
+    "version": "2.8.1",
+    "icon": "sysdig.svg"
+  },
+  "syslog_router": {
+    "title": "Syslog Router",
+    "version": "1.0.1",
+    "icon": "syslog_router.svg"
+  },
+  "sysmon_linux": {
+    "title": "Sysmon for Linux",
+    "version": "1.9.1",
+    "icon": "sysmon_linux.svg"
+  },
+  "system": {
+    "title": "System",
+    "version": "3.5.1",
+    "icon": "system.svg"
+  },
+  "system_audit": {
+    "title": "System Audit",
+    "version": "1.11.2",
+    "icon": null
+  },
+  "system_otel": {
+    "title": "System OpenTelemetry Assets",
+    "version": "0.3.0",
+    "icon": "system_otel.svg"
+  },
+  "tanium": {
+    "title": "Tanium",
+    "version": "1.18.0",
+    "icon": "tanium.svg"
+  },
+  "tcp": {
+    "title": "Custom TCP Logs",
+    "version": "2.3.1",
+    "icon": "tcp.svg"
+  },
+  "teleport": {
+    "title": "Teleport",
+    "version": "1.7.0",
+    "icon": "teleport.svg"
+  },
+  "temporal": {
+    "title": "Temporal (OpenTelemetry)",
+    "version": "1.0.0",
+    "icon": "temporal.svg"
+  },
+  "temporal_otel": {
+    "title": "Temporal OpenTelemetry Assets",
+    "version": "1.0.0",
+    "icon": "temporal_otel.svg"
+  },
+  "tenable_io": {
+    "title": "Tenable Vulnerability Management",
+    "version": "4.16.0",
+    "icon": "tenable_io.svg"
+  },
+  "tenable_ot_security": {
+    "title": "Tenable OT Security",
+    "version": "2.3.0",
+    "icon": "tenable_ot_security.svg"
+  },
+  "tenable_sc": {
+    "title": "Tenable Security Center",
+    "version": "3.0.1",
+    "icon": "tenable_sc.svg"
+  },
+  "tencent_cloud": {
+    "title": "Tencent Cloud",
+    "version": "0.3.0",
+    "icon": "tencent_cloud.svg"
+  },
+  "threat_map": {
+    "title": "Threat Map",
+    "version": "1.1.0",
+    "icon": "threat_map.svg"
+  },
+  "thycotic_ss": {
+    "title": "Thycotic Secret Server",
+    "version": "1.13.0",
+    "icon": "thycotic_ss.svg"
+  },
+  "ti_abusech": {
+    "title": "abuse.ch",
+    "version": "5.4.1",
+    "icon": "ti_abusech.svg"
+  },
+  "ti_anomali": {
+    "title": "Anomali ThreatStream",
+    "version": "2.12.0",
+    "icon": "ti_anomali.svg"
+  },
+  "ti_anyrun": {
+    "title": "ANY.RUN Threat Intelligence Feeds",
+    "version": "1.6.0",
+    "icon": "ti_anyrun.svg"
+  },
+  "ti_cif3": {
+    "title": "Collective Intelligence Framework v3",
+    "version": "1.25.0",
+    "icon": "ti_cif3.svg"
+  },
+  "ti_criminalip": {
+    "title": "Criminal IP",
+    "version": "0.1.1",
+    "icon": "ti_criminalip.svg"
+  },
+  "ti_crowdstrike": {
+    "title": "CrowdStrike Falcon Intelligence",
+    "version": "2.14.0",
+    "icon": "ti_crowdstrike.svg"
+  },
+  "ti_custom": {
+    "title": "Custom Threat Intelligence",
+    "version": "1.12.0",
+    "icon": "ti_custom.svg"
+  },
+  "ti_cybersixgill": {
+    "title": "Cybersixgill",
+    "version": "1.41.0",
+    "icon": "ti_cybersixgill.svg"
+  },
+  "ti_cyware_intel_exchange": {
+    "title": "Cyware Intel Exchange",
+    "version": "0.9.0",
+    "icon": "ti_cyware_intel_exchange.svg"
+  },
+  "ti_domaintools": {
+    "title": "DomainTools Feeds",
+    "version": "1.10.0",
+    "icon": "ti_domaintools.svg"
+  },
+  "ti_eclecticiq": {
+    "title": "EclecticIQ",
+    "version": "1.11.0",
+    "icon": "ti_eclecticiq.svg"
+  },
+  "ti_eset": {
+    "title": "ESET Threat Intelligence",
+    "version": "1.20.1",
+    "icon": "ti_eset.svg"
+  },
+  "ti_flashpoint": {
+    "title": "Flashpoint",
+    "version": "0.8.1",
+    "icon": "ti_flashpoint.svg"
+  },
+  "ti_google_threat_intelligence": {
+    "title": "Google Threat Intelligence",
+    "version": "1.8.0",
+    "icon": "ti_google_threat_intelligence.svg"
+  },
+  "ti_greynoise": {
+    "title": "GreyNoise",
+    "version": "0.13.0",
+    "icon": "ti_greynoise.svg"
+  },
+  "ti_honeylabs": {
+    "title": "HoneyLabs",
+    "version": "0.1.0",
+    "icon": "ti_honeylabs.svg"
+  },
+  "ti_maltiverse": {
+    "title": "Maltiverse",
+    "version": "1.13.0",
+    "icon": "ti_maltiverse.svg"
+  },
+  "ti_mandiant_advantage": {
+    "title": "Mandiant Advantage",
+    "version": "1.14.0",
+    "icon": "ti_mandiant_advantage.svg"
+  },
+  "ti_misp": {
+    "title": "MISP",
+    "version": "1.50.0",
+    "icon": "ti_misp.svg"
+  },
+  "ti_opencti": {
+    "title": "OpenCTI",
+    "version": "2.19.0",
+    "icon": "ti_opencti.svg"
+  },
+  "ti_otx": {
+    "title": "AlienVault OTX",
+    "version": "1.37.0",
+    "icon": "ti_otx.svg"
+  },
+  "ti_polyswarm": {
+    "title": "PolySwarm Threat Intelligence",
+    "version": "0.1.0",
+    "icon": "ti_polyswarm.svg"
+  },
+  "ti_rapid7_threat_command": {
+    "title": "Rapid7 Threat Command",
+    "version": "2.15.0",
+    "icon": "ti_rapid7_threat_command.svg"
+  },
+  "ti_recordedfuture": {
+    "title": "Recorded Future",
+    "version": "2.12.1",
+    "icon": "ti_recordedfuture.svg"
+  },
+  "ti_socradar_feeds": {
+    "title": "SOCRadar Threat Feeds",
+    "version": "0.4.0",
+    "icon": "ti_socradar_feeds.svg"
+  },
+  "ti_socradar_taxii": {
+    "title": "SOCRadar Threat Intelligence (TAXII)",
+    "version": "0.6.0",
+    "icon": "ti_socradar_taxii.svg"
+  },
+  "ti_strider": {
+    "title": "Strider Shield",
+    "version": "0.4.1",
+    "icon": "ti_strider.svg"
+  },
+  "ti_threatconnect": {
+    "title": "ThreatConnect",
+    "version": "2.8.0",
+    "icon": "ti_threatconnect.svg"
+  },
+  "ti_threatq": {
+    "title": "ThreatQuotient",
+    "version": "1.43.0",
+    "icon": "ti_threatq.svg"
+  },
+  "ti_ticura": {
+    "title": "Ticura",
+    "version": "0.3.1",
+    "icon": "ti_ticura.svg"
+  },
+  "ti_util": {
+    "title": "Threat Intelligence Utilities",
+    "version": "1.7.1",
+    "icon": "ti_util.svg"
+  },
+  "ti_whoisfreaks": {
+    "title": "WhoisFreaks",
+    "version": "0.1.0",
+    "icon": "ti_whoisfreaks.svg"
+  },
+  "tines": {
+    "title": "Tines",
+    "version": "1.20.0",
+    "icon": "tines.svg"
+  },
+  "tomcat": {
+    "title": "Tomcat NetWitness Logs (Deprecated)",
+    "version": "1.14.0",
+    "icon": "tomcat.svg"
+  },
+  "traefik": {
+    "title": "Traefik",
+    "version": "2.7.0",
+    "icon": "traefik.svg"
+  },
+  "traefik_otel": {
+    "title": "Traefik OpenTelemetry Assets",
+    "version": "0.3.1",
+    "icon": "traefik_otel.svg"
+  },
+  "trellix_edr_cloud": {
+    "title": "Trellix EDR Cloud",
+    "version": "1.10.0",
+    "icon": "trellix_edr_cloud.svg"
+  },
+  "trellix_epo_cloud": {
+    "title": "Trellix ePO Cloud",
+    "version": "1.19.0",
+    "icon": "trellix_epo_cloud.svg"
+  },
+  "trellix_epo_on_prem": {
+    "title": "Trellix ePO On-Prem",
+    "version": "0.2.0",
+    "icon": "trellix_epo_on_prem.svg"
+  },
+  "trend_micro_vision_one": {
+    "title": "TrendAI Vision One",
+    "version": "2.14.0",
+    "icon": "trend_micro_vision_one.svg"
+  },
+  "trendmicro": {
+    "title": "TrendAI Deep Security",
+    "version": "2.10.1",
+    "icon": "trendmicro.svg"
+  },
+  "tychon": {
+    "title": "TYCHON Agentless",
+    "version": "1.2.0",
+    "icon": "tychon.svg"
+  },
+  "udp": {
+    "title": "Custom UDP Logs",
+    "version": "2.5.1",
+    "icon": "udp.svg"
+  },
+  "unifiedlogs": {
+    "title": "Custom macOS Unified Logs",
+    "version": "0.5.2",
+    "icon": "unifiedlogs.svg"
+  },
+  "unix": {
+    "title": "Custom Unix Logs",
+    "version": "1.0.0",
+    "icon": "unix.svg"
+  },
+  "upwind": {
+    "title": "Upwind",
+    "version": "0.1.1",
+    "icon": "upwind.svg"
+  },
+  "varonis": {
+    "title": "Varonis",
+    "version": "1.1.0",
+    "icon": "varonis.svg"
+  },
+  "vectra_detect": {
+    "title": "Vectra Detect",
+    "version": "1.15.0",
+    "icon": "vectra_detect.svg"
+  },
+  "vectra_rux": {
+    "title": "Vectra RUX",
+    "version": "0.8.0",
+    "icon": "vectra_rux.svg"
+  },
+  "veeam": {
+    "title": "Veeam",
+    "version": "0.1.0",
+    "icon": "veeam.svg"
+  },
+  "vercel": {
+    "title": "Vercel (OpenTelemetry)",
+    "version": "0.2.1",
+    "icon": "vercel.svg"
+  },
+  "vercel_otel": {
+    "title": "Vercel OpenTelemetry Assets",
+    "version": "0.4.1",
+    "icon": "vercel_otel.svg"
+  },
+  "verifier_otel": {
+    "title": "Permission Verifier",
+    "version": "0.1.1",
+    "icon": "verifier_otel.svg"
+  },
+  "vsphere": {
+    "title": "VMware vSphere",
+    "version": "1.26.0",
+    "icon": "vsphere.svg"
+  },
+  "vsphere_otel": {
+    "title": "VMware vSphere OpenTelemetry Assets",
+    "version": "0.3.0",
+    "icon": "vsphere_otel.svg"
+  },
+  "watchguard_firebox": {
+    "title": "WatchGuard Firebox",
+    "version": "1.6.4",
+    "icon": "watchguard_firebox.svg"
+  },
+  "websocket": {
+    "title": "Custom Websocket logs",
+    "version": "1.0.2",
+    "icon": null
+  },
+  "websphere_application_server": {
+    "title": "WebSphere Application Server",
+    "version": "1.6.1",
+    "icon": "websphere_application_server.svg"
+  },
+  "windows": {
+    "title": "Windows",
+    "version": "3.13.1",
+    "icon": "windows.svg"
+  },
+  "windows_etw": {
+    "title": "Custom Windows ETW logs",
+    "version": "1.0.1",
+    "icon": "windows_etw.svg"
+  },
+  "winlog": {
+    "title": "Custom Windows Event Logs",
+    "version": "2.6.1",
+    "icon": "winlog.svg"
+  },
+  "withsecure_elements": {
+    "title": "WithSecure Elements",
+    "version": "0.5.0",
+    "icon": "withsecure_elements.svg"
+  },
+  "wiz": {
+    "title": "Wiz",
+    "version": "4.9.0",
+    "icon": "wiz.svg"
+  },
+  "wmi": {
+    "title": "Custom WMI Input Package",
+    "version": "0.0.2",
+    "icon": "wmi.svg"
+  },
+  "workday": {
+    "title": "Workday",
+    "version": "0.7.0",
+    "icon": "workday.svg"
+  },
+  "xm_cyber": {
+    "title": "XM Cyber",
+    "version": "0.7.0",
+    "icon": "xm_cyber.svg"
+  },
+  "zeek": {
+    "title": "Zeek",
+    "version": "5.0.2",
+    "icon": "zeek.svg"
+  },
+  "zerofox": {
+    "title": "ZeroFox",
+    "version": "1.33.0",
+    "icon": "zerofox.svg"
+  },
+  "zeronetworks": {
+    "title": "Zero Networks",
+    "version": "2.0.0",
+    "icon": "zeronetworks.svg"
+  },
+  "zipkin_input_otel": {
+    "title": "Zipkin OpenTelemetry Input Package",
+    "version": "0.1.0",
+    "icon": "zipkin_input_otel.svg"
+  },
+  "zookeeper": {
+    "title": "ZooKeeper Metrics",
+    "version": "1.14.0",
+    "icon": "zookeeper.svg"
+  },
+  "zookeeper_otel": {
+    "title": "ZooKeeper OpenTelemetry Assets",
+    "version": "0.3.1",
+    "icon": "zookeeper_otel.svg"
+  },
+  "zoom": {
+    "title": "Zoom",
+    "version": "2.0.0",
+    "icon": "zoom.svg"
+  },
+  "zscaler": {
+    "title": "Zscaler NSS Logs",
+    "version": "0.5.1",
+    "icon": "zscaler.svg"
+  },
+  "zscaler_zia": {
+    "title": "Zscaler Internet Access",
+    "version": "4.5.0",
+    "icon": "zscaler_zia.svg"
+  },
+  "zscaler_zpa": {
+    "title": "Zscaler Private Access",
+    "version": "1.27.0",
+    "icon": "zscaler_zpa.svg"
+  }
+}

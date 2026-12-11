@@ -1,0 +1,34 @@
+{% comment %}
+ * Copyright Elasticsearch B.V. and/or licensed to Elasticsearch B.V. under one
+ * or more contributor license agreements. Licensed under the Elastic License;
+ * you may not use this file except in compliance with the Elastic License.
+
+ Django comment, not HTML: this partial renders once per tree node.
+{% endcomment %}<li{% if node.kind %} data-kind="{{ node.kind }}"{% endif %}>
+    <div class="py-1 flex flex-wrap items-baseline gap-x-2 text-sm">
+        {% if not node.exists %}
+            {% if node.optional %}
+            <span class="text-gray-500 italic">{{ node.name }}</span>
+            <span class="text-xs text-gray-500">not created (optional)</span>
+            {% else %}
+            <span class="text-red-400">{{ node.name }}</span>
+            <span class="text-xs text-red-400">missing</span>
+            {% endif %}
+        {% else %}
+            <span class="text-white">{{ node.name }}</span>
+            <span class="text-xs text-gray-500">{{ node.processor_count }} processor{{ node.processor_count|pluralize }}</span>
+            {% if node.deprecated %}<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">Deprecated</span>{% endif %}
+            {% if node.other_group %}<span class="px-2 py-0.5 rounded text-xs bg-gray-700 text-gray-300">in {{ node.other_group }}</span>{% endif %}
+            {% if node.cycle %}<span class="text-xs text-amber-300">calls back into itself</span>{% endif %}
+            {% if node.description and not node.other_group %}<span class="text-xs text-gray-400 truncate max-w-xl">{{ node.description }}</span>{% endif %}
+        {% endif %}
+    </div>
+    {% if node.called_by %}
+    <div class="text-xs text-gray-500 pb-1">Also called by: {{ node.called_by|join:", " }}</div>
+    {% endif %}
+    {% if node.children %}
+    <ul class="ml-2 pl-4 border-l border-gray-700">
+        {% for child in node.children %}{% include 'components/pipeline_manager/ingest_pipeline_tree_node.html' with node=child %}{% endfor %}
+    </ul>
+    {% endif %}
+</li>
