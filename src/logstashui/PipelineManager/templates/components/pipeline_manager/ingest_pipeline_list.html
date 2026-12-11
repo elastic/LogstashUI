@@ -3,48 +3,89 @@
  * or more contributor license agreements. Licensed under the Elastic License;
  * you may not use this file except in compliance with the Elastic License.
 -->
+{% load static %}
 
 {% if error %}
 <div class="p-4 text-sm text-red-300 bg-red-900/30 border border-red-500/40 rounded-lg">
     Couldn't load ingest pipelines: {{ error }}
 </div>
-{% elif not ingest_pipelines %}
+{% elif not groups %}
 <div class="p-8 text-center bg-gray-900 rounded-lg">
     <h3 class="text-lg font-bold text-white mb-1">No ingest pipelines</h3>
     <p class="text-gray-400 text-sm">This cluster has no Elasticsearch ingest pipelines.</p>
 </div>
 {% else %}
-<div class="mb-2 text-sm text-gray-400">{{ ingest_pipelines|length }} ingest pipeline{{ ingest_pipelines|length|pluralize }}</div>
-<table class="table w-full">
-    <thead>
-        <tr>
-            <th class="text-left">Pipeline Name</th>
-            <th class="text-left">Description</th>
-            <th class="text-right">Processors</th>
-            <th class="text-right">Version</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for pipeline in ingest_pipelines %}
-        <tr>
-            <td class="px-4 py-2 text-white">
-                {{ pipeline.name }}
-                {% if pipeline.managed %}<span class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-500/15 text-blue-300 border border-blue-500/30" title="Managed by Elastic">Managed</span>{% endif %}
-                {% if pipeline.deprecated %}<span class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">Deprecated</span>{% endif %}
-            </td>
-            <td class="px-4 py-2 text-gray-300">
-                {% if pipeline.description %}
-                    {{ pipeline.description|truncatechars:80 }}
-                {% else %}
-                    <span class="text-gray-500 italic">No description</span>
+<div id="ingestGrid-{{ es_id }}">
+    <div class="mb-4 flex gap-4 items-center">
+        <div style="max-width: 500px; flex: 1;">
+            <input type="text" id="ingestSearch-{{ es_id }}" placeholder="Search by integration, pipeline name or description..."
+                   class="input input-bordered w-full"
+                   oninput="ingestFilter('{{ es_id }}')">
+        </div>
+        <label class="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+            <input type="checkbox" id="ingestShowManaged-{{ es_id }}" class="toggle toggle-sm toggle-primary" checked
+                   onchange="ingestFilter('{{ es_id }}')">
+            Managed
+        </label>
+        <label class="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+            <input type="checkbox" id="ingestShowDeprecated-{{ es_id }}" class="toggle toggle-sm toggle-primary"
+                   onchange="ingestFilter('{{ es_id }}')">
+            Deprecated
+        </label>
+        <span class="text-sm text-gray-400">{{ pipeline_count }} pipeline{{ pipeline_count|pluralize }} in {{ groups|length }} group{{ groups|length|pluralize }}</span>
+    </div>
+
+    {% comment %}
+        Dense packing lets the cards after an open card fill its row, so the details sit directly below that row.
+        An open card drops its bottom border and reaches 17px down (the 16px gap plus the panel's top border) to join its panel;
+        the matching bottom padding keeps the icon strip from stretching into that bridge.
+    {% endcomment %}
+    <div class="grid grid-flow-row-dense grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        {% for group in groups %}
+        <button type="button" id="ingestCard-{{ es_id }}-{{ forloop.counter }}"
+                class="ingest-card flex items-stretch overflow-hidden text-left bg-gray-800 border border-gray-700 rounded-lg hover:border-primary transition-colors aria-expanded:relative aria-expanded:z-10 aria-expanded:-mb-[17px] aria-expanded:pb-[17px] aria-expanded:border-b-0 aria-expanded:rounded-b-none aria-expanded:hover:border-gray-700"
+                data-search="{{ group.search_text }}"
+                data-kinds="{{ group.kinds }}"
+                aria-expanded="false"
+                onclick="ingestToggle('{{ es_id }}', {{ forloop.counter }})">
+            {# Light strip: many vendor logos are dark-on-transparent. #}
+            {% if group.icon %}
+            <span class="shrink-0 w-20 m-2 mr-0 p-2 rounded bg-white/90 flex items-center justify-center"><img src="{% static group.icon %}" alt="" loading="lazy" class="max-w-full max-h-12"></span>
+            {% else %}
+            <span class="shrink-0 w-20 m-2 mr-0 rounded bg-gray-700 flex items-center justify-center text-2xl font-bold text-gray-400">{{ group.label|first|upper }}</span>
+            {% endif %}
+            <span class="flex-1 min-w-0 p-4 flex flex-col">
+                <span class="flex items-center justify-between gap-2">
+                    <span class="font-medium text-white truncate" title="{{ group.title }}">{{ group.label }}</span>
+                    {% if group.managed %}<span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-500/15 text-blue-300 border border-blue-500/30">Managed</span>{% endif %}
+                </span>
+                <span class="mt-1 text-sm text-gray-400">
+                    {{ group.pipeline_count }} pipeline{{ group.pipeline_count|pluralize }}
+                    {% if group.deprecated_count %}<span class="text-amber-300">&middot; {{ group.deprecated_count }} deprecated</span>{% endif %}
+                </span>
+                {% if group.versions %}
+                <span class="mt-2 flex flex-wrap gap-1">
+                    {% for version in group.versions %}<span class="px-2 py-0.5 rounded text-xs bg-gray-700 text-gray-300">{{ version }}</span>{% endfor %}
+                </span>
                 {% endif %}
-            </td>
-            <td class="px-4 py-2 text-right text-gray-300">{{ pipeline.processor_count }}</td>
-            <td class="px-4 py-2 text-right text-gray-300">
-                {% if pipeline.version is not None %}{{ pipeline.version }}{% else %}<span class="text-gray-500 italic">N/A</span>{% endif %}
-            </td>
-        </tr>
+            </span>
+        </button>
+        <div id="ingestDetail-{{ es_id }}-{{ forloop.counter }}" class="ingest-detail-{{ es_id }} hidden col-span-full p-4 bg-gray-800 border border-gray-700 rounded-lg data-[edge~=left]:rounded-tl-none data-[edge~=right]:rounded-tr-none">
+            <ul class="space-y-3">
+                {% for node in group.roots %}
+                <li class="p-3 bg-gray-900 border border-gray-700 rounded-lg" data-kind="{{ node.kind }}">
+                    <ul>{% include 'components/pipeline_manager/ingest_pipeline_tree_node.html' %}</ul>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
         {% endfor %}
-    </tbody>
-</table>
+    </div>
+
+    <div id="ingestNoResults-{{ es_id }}" class="hidden p-8 text-center bg-gray-900 rounded-lg">
+        <h3 class="text-lg font-bold text-white mb-1">No results found</h3>
+        <p class="text-gray-400 text-sm">Try adjusting your search terms</p>
+    </div>
+</div>
+<script>ingestFilter('{{ es_id }}');</script>
 {% endif %}

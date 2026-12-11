@@ -26,6 +26,7 @@ from .manager_views import (
 from datetime import datetime, timezone
 
 from PipelineManager.agent_modes import is_embedded_connection
+from PipelineManager.ingest_pipelines import build_groups
 from PipelineManager.agent_versions import (
     agent_version_relation as compute_version_relation,
     resolve_running_logstash_version,
@@ -712,14 +713,15 @@ def GetPipelines(request, connection_id):
 def GetIngestPipelines(request, connection_id):
     """Render the Elastic Ingest Pipelines tab for a CENTRALIZED connection.
 
-    Lists every Elasticsearch ingest pipeline on the cluster, sorted by name.
+    Pipelines are grouped into one card per integration, each with a tree of
+    which pipelines call which.
 
     Args:
         connection_id: ``Connection`` primary key.
 
     Example:
-        ``GET /ConnectionManager/GetIngestPipelines/3/`` returns an HTML table
-        with one row per pipeline (name, description, processor count, version).
+        ``GET /ConnectionManager/GetIngestPipelines/3/`` returns a searchable
+        card grid (e.g. one ``panw`` card holding all 16 PAN-OS pipelines).
     """
     connection = ConnectionTable.objects.filter(
         pk=connection_id, connection_type=ConnectionTable.ConnectionType.CENTRALIZED
@@ -730,20 +732,12 @@ def GetIngestPipelines(request, connection_id):
             status=404
         )
 
-    context = {'ingest_pipelines': [], 'error': None}
+    context = {'es_id': connection.id, 'groups': [], 'pipeline_count': 0, 'error': None}
     try:
         es = get_elastic_connection(connection.id)
-        pipelines = es.ingest.get_pipeline()
-        for name in sorted(pipelines):
-            data = pipelines[name]
-            context['ingest_pipelines'].append({
-                'name': name,
-                'description': data.get('description', ''),
-                'processor_count': len(data.get('processors', [])),
-                'version': data.get('version'),
-                'managed': bool((data.get('_meta') or {}).get('managed')),
-                'deprecated': bool(data.get('deprecated')),
-            })
+        pipelines = dict(es.ingest.get_pipeline())
+        context['groups'] = build_groups(pipelines)
+        context['pipeline_count'] = len(pipelines)
     except Exception as e:
         logger.exception(f"Couldn't fetch ingest pipelines for connection {connection_id}")
         context['error'] = str(e)

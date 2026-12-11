@@ -600,25 +600,24 @@ class TestGetIngestPipelines:
     """Tests for the GetIngestPipelines endpoint"""
 
     @patch('PipelineManager.connections_crud.get_elastic_connection')
-    def test_lists_ingest_pipelines_sorted(self, mock_get_es, authenticated_client, test_connection):
+    def test_renders_cards_and_call_tree(self, mock_get_es, authenticated_client, test_connection):
         mock_get_es.return_value.ingest.get_pipeline.return_value = {
-            'zeta-pipeline': {'processors': [{'set': {}}]},
-            'logs-system.syslog': {
-                'description': 'Syslog pipeline',
-                'processors': [{'set': {}}, {'rename': {}}],
-                'version': 3,
-                '_meta': {'managed': True},
+            'logs-cisco_duo.auth-2.15.1': {
+                'description': 'Pipeline for parsing cisco_duo authentication logs',
+                'processors': [{'pipeline': {'name': 'global@custom', 'ignore_missing_pipeline': True}}],
+                '_meta': {'managed': True, 'package': {'name': 'cisco_duo'}},
             },
+            'zeta-pipeline': {'processors': [{'set': {}}]},
         }
 
         response = authenticated_client.get(f'/ConnectionManager/GetIngestPipelines/{test_connection.id}/')
 
         assert response.status_code == 200
         content = response.content.decode()
-        assert content.index('logs-system.syslog') < content.index('zeta-pipeline')
-        assert 'Syslog pipeline' in content
-        assert 'Managed' in content
-        assert '2 ingest pipelines' in content
+        assert '2 pipelines in 2 groups' in content
+        assert content.index('cisco_duo') < content.index('>Custom<')
+        assert '2.15.1' in content
+        assert 'not created (optional)' in content
 
     @patch('PipelineManager.connections_crud.get_elastic_connection')
     def test_empty_cluster(self, mock_get_es, authenticated_client, test_connection):
