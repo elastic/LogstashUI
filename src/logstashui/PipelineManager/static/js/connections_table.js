@@ -208,10 +208,12 @@ function buildConnectionRow(conn) {
 
     <!-- Host -->
     <td class="px-6 py-4 text-sm text-gray-300">
-      <span class="block max-w-xs truncate cursor-help"
-            title="${escapeHtml(hostCellTitle(conn))}">
+      <button type="button" class="block max-w-xs truncate text-left cursor-copy hover:text-white"
+              data-copy="${escapeHtml(hostCellTitle(conn))}"
+              title="${escapeHtml(hostCellTitle(conn))}&#10;Click to copy"
+              onclick="copyHostCell(this)">
         ${escapeHtml(hostCellText(conn))}
-      </span>
+      </button>
     </td>
 
     <!-- Policy -->
@@ -241,6 +243,24 @@ function hostCellText(conn) {
 function hostCellTitle(conn) {
   const hosts = conn.es_hosts || [];
   return hosts.length ? hosts.join('\n') : (conn.host || conn.cloud_id || '');
+}
+
+/** Copy a Host cell's full value (every node, or the Cloud ID). */
+function copyHostCell(button) {
+  const text = button.dataset.copy;
+  const done = () => showToast('Host copied to clipboard', 'success');
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done, () => showToast('Could not copy host', 'error'));
+    return;
+  }
+  // The dev server runs over plain HTTP, where navigator.clipboard is unavailable.
+  const area = document.createElement('textarea');
+  area.value = text;
+  document.body.appendChild(area);
+  area.select();
+  document.execCommand('copy');
+  area.remove();
+  done();
 }
 
 function buildTypeCell(conn) {

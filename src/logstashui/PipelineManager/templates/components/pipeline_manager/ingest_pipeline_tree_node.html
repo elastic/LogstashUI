@@ -4,31 +4,56 @@
  * you may not use this file except in compliance with the Elastic License.
 
  Django comment, not HTML: this partial renders once per tree node.
-{% endcomment %}<li{% if node.kind %} data-kind="{{ node.kind }}"{% endif %}>
-    <div class="py-1 flex flex-wrap items-baseline gap-x-2 text-sm">
-        {% if not node.exists %}
-            {% if node.optional %}
-            <span class="text-gray-500 italic">{{ node.name }}</span>
-            <span class="text-xs text-gray-500">not created (optional)</span>
+ Columns must match the header row in ingest_pipeline_card_detail.html.
+{% endcomment %}<div class="ingest-node"{% if node.kind %} data-kind="{{ node.kind }}"{% endif %}>
+    <div class="grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)_5.5rem_7.5rem_2rem] gap-4 items-center px-2 py-1 rounded hover:bg-gray-700/40 text-sm">
+        <div class="flex items-center gap-1.5 min-w-0" style="padding-left: {% widthratio depth 1 20 %}px">
+            {% if node.children %}
+            <button type="button" class="shrink-0 w-4 h-4 text-gray-400 hover:text-white" aria-expanded="true" aria-label="Collapse called pipelines"
+                    onclick="ingestToggleChildren(this)">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 transition-transform"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" /></svg>
+            </button>
+            {% elif depth %}
+            <span class="shrink-0 w-4 text-center text-gray-600 font-mono">{% if forloop.last %}&boxur;{% else %}&boxvr;{% endif %}</span>
             {% else %}
-            <span class="text-red-400">{{ node.name }}</span>
-            <span class="text-xs text-red-400">missing</span>
+            <span class="shrink-0 w-4"></span>
             {% endif %}
-        {% else %}
-            <span class="text-white">{{ node.name }}</span>
-            <span class="text-xs text-gray-500">{{ node.processor_count }} processor{{ node.processor_count|pluralize }}</span>
-            {% if node.deprecated %}<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">Deprecated</span>{% endif %}
-            {% if node.other_group %}<span class="px-2 py-0.5 rounded text-xs bg-gray-700 text-gray-300">in {{ node.other_group }}</span>{% endif %}
-            {% if node.cycle %}<span class="text-xs text-amber-300">calls back into itself</span>{% endif %}
-            {% if node.description and not node.other_group %}<span class="text-xs text-gray-400 truncate max-w-xl">{{ node.description }}</span>{% endif %}
-        {% endif %}
+            {% if not node.exists %}
+                {% if node.optional %}
+                <span class="truncate text-gray-500 italic" title="{{ node.name }}">{{ node.short_name }}</span>
+                {% else %}
+                <span class="truncate text-red-400" title="{{ node.name }}">{{ node.short_name }}</span>
+                <span class="shrink-0 text-xs text-red-400">missing</span>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'IngestPipelineEditor' %}?es_id={{ es_id }}&amp;pipeline={{ node.name|urlencode }}" class="truncate hover:underline {% if depth %}text-blue-300{% else %}text-blue-400 font-medium{% endif %}" title="{{ node.name }}">{{ node.short_name }}</a>
+            {% endif %}
+            {% if node.is_hook %}<span class="shrink-0 px-1.5 rounded text-[11px] bg-purple-500/15 text-purple-300 border border-purple-500/30" title="Optional @custom hook">hook</span>{% endif %}
+            {% if node.deprecated %}<span class="shrink-0 px-1.5 rounded text-[11px] bg-amber-500/15 text-amber-300 border border-amber-500/30">Deprecated</span>{% endif %}
+            {% if node.other_group %}<span class="shrink-0 px-1.5 rounded text-[11px] bg-gray-700 text-gray-300">in {{ node.other_group }}</span>{% endif %}
+            {% if node.cycle %}<span class="shrink-0 text-xs text-amber-300">calls back into itself</span>{% endif %}
+        </div>
+        <div class="truncate text-xs text-gray-400" title="{{ node.description }}">{% if not node.other_group %}{{ node.description }}{% endif %}</div>
+        <div class="text-right text-xs text-gray-400">{% if node.exists and not node.other_group %}{{ node.processor_count }}{% endif %}</div>
+        <div class="text-right">
+            {% if node.hooks %}<span class="inline-block px-2 py-0.5 rounded-full text-xs bg-gray-700 text-gray-300 cursor-help" title="Optional @custom hooks, not created: {{ node.hooks|join:', ' }}">{{ node.hooks|length }} hook{{ node.hooks|length|pluralize }}</span>{% endif %}
+        </div>
+        <div class="text-right">
+            {% if node.exists %}
+            <button type="button" class="btn btn-ghost btn-xs btn-square" aria-label="Actions"
+                    data-name="{{ node.name }}" data-callers="{{ node.callers_json }}"
+                    onclick="ingestOpenMenu(event, '{{ es_id }}')">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path d="M10 3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM10 8.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM11.5 15.5a1.5 1.5 0 1 0-3 0 1.5 1.5 0 0 0 3 0Z" /></svg>
+            </button>
+            {% endif %}
+        </div>
     </div>
     {% if node.called_by %}
-    <div class="text-xs text-gray-500 pb-1">Also called by: {{ node.called_by|join:", " }}</div>
+    <div class="px-2 pb-1 text-xs text-gray-500 truncate" style="padding-left: {% widthratio depth 1 20 %}px" title="{{ node.called_by|join:', ' }}"><span class="inline-block w-6"></span>Called within pipeline {{ node.called_by|join:", " }}</div>
     {% endif %}
     {% if node.children %}
-    <ul class="ml-2 pl-4 border-l border-gray-700">
-        {% for child in node.children %}{% include 'components/pipeline_manager/ingest_pipeline_tree_node.html' with node=child %}{% endfor %}
-    </ul>
+    <div class="ingest-children">
+        {% for child in node.children %}{% include 'components/pipeline_manager/ingest_pipeline_tree_node.html' with node=child depth=depth|add:1 %}{% endfor %}
+    </div>
     {% endif %}
-</li>
+</div>

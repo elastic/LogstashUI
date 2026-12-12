@@ -741,3 +741,99 @@ class TestCheckIndexTemplate:
         assert result['status'] == 'installed'
         assert 'version_change' not in result
 
+
+
+class FakeIngest:
+    """In-memory stand-in for ``es.ingest`` with exact-id get/put/delete."""
+
+    def __init__(self, pipelines, fail_delete=False):
+        self.pipelines = dict(pipelines)
+        self.fail_delete = fail_delete
+
+    def get_pipeline(self, id):
+        from elasticsearch import NotFoundError
+        if id not in self.pipelines:
+            raise NotFoundError('not found', meta=Mock(status=404), body={})
+        return {id: self.pipelines[id]}
+
+    def put_pipeline(self, id, body):
+        self.pipelines[id] = body
+        return {'acknowledged': True}
+
+    def delete_pipeline(self, id):
+        if self.fail_delete:
+            raise RuntimeError('cluster read-only')
+        del self.pipelines[id]
+        return {'acknowledged': True}
+
+
+@pytest.fixture
+def fake_ingest():
+    def make(pipelines, **kwargs):
+        ingest = FakeIngest(pipelines, **kwargs)
+        patcher = patch('Common.elastic_utils.get_elastic_connection', return_value=Mock(ingest=ingest))
+        patcher.start()
+        return ingest
+    yield make
+    patch.stopall()
+
+
+class TestIngestPipelineActions:
+    """Duplicate and rename helpers used by the Elastic Ingest Pipelines tab."""
+
+    def test_duplicate_copies_unchanged(self, fake_ingest):
+        from Common.elastic_utils import duplicate_ingest_pipeline
+        body = {'description': 'd', 'processors': [{'set': {'field': 'a', 'value': 1}}]}
+        ingest = fake_ingest({'app': body})
+
+        assert duplicate_ingest_pipeline(1, 'app') == 'app (duplicate)'
+        assert ingest.pipelines['app (duplicate)'] == body
+        assert ingest.pipelines['app'] == body
+
+    def test_copies_drop_system_timestamps(self, fake_ingest):
+        from Common.elastic_utils import duplicate_ingest_pipeline, rename_ingest_pipeline
+        body = {'processors': [], 'created_date_millis': 1, 'modified_date_millis': 2}
+        ingest = fake_ingest({'app': body, 'old': body})
+
+        duplicate_ingest_pipeline(1, 'app')
+        rename_ingest_pipeline(1, 'old', 'new')
+
+        assert ingest.pipelines['app (duplicate)'] == {'processors': []}
+        assert ingest.pipelines['new'] == {'processors': []}
+
+    def test_duplicate_numbers_collisions(self, fake_ingest):
+        from Common.elastic_utils import duplicate_ingest_pipeline
+        fake_ingest({'app': {}, 'app (duplicate)': {}})
+
+        assert duplicate_ingest_pipeline(1, 'app') == 'app (duplicate 2)'
+
+    def test_duplicate_missing_source(self, fake_ingest):
+        from Common.elastic_utils import IngestPipelineError, duplicate_ingest_pipeline
+        fake_ingest({})
+
+        with pytest.raises(IngestPipelineError, match='does not exist'):
+            duplicate_ingest_pipeline(1, 'app')
+
+    def test_rename_moves_pipeline(self, fake_ingest):
+        from Common.elastic_utils import rename_ingest_pipeline
+        ingest = fake_ingest({'old': {'processors': []}})
+
+        rename_ingest_pipeline(1, 'old', 'new')
+
+        assert ingest.pipelines == {'new': {'processors': []}}
+
+    def test_rename_refuses_existing_target(self, fake_ingest):
+        from Common.elastic_utils import IngestPipelineError, rename_ingest_pipeline
+        ingest = fake_ingest({'old': {}, 'new': {'keep': True}})
+
+        with pytest.raises(IngestPipelineError, match='already exists'):
+            rename_ingest_pipeline(1, 'old', 'new')
+        assert ingest.pipelines['new'] == {'keep': True}
+
+    def test_rename_keeps_copy_when_delete_fails(self, fake_ingest):
+        from Common.elastic_utils import IngestPipelineError, rename_ingest_pipeline
+        ingest = fake_ingest({'old': {'processors': []}}, fail_delete=True)
+
+        with pytest.raises(IngestPipelineError, match='Both now exist'):
+            rename_ingest_pipeline(1, 'old', 'new')
+        assert set(ingest.pipelines) == {'old', 'new'}

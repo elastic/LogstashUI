@@ -1,0 +1,32 @@
+<!--
+ * Copyright Elasticsearch B.V. and/or licensed to Elasticsearch B.V. under one
+ * or more contributor license agreements. Licensed under the Elastic License;
+ * you may not use this file except in compliance with the Elastic License.
+-->
+<div class="text-sm" data-editor-url="{% url 'IngestPipelineEditor' %}?es_id={{ es_id }}">
+    <div class="grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)_5.5rem_7.5rem_2rem] gap-4 px-2 pb-2 border-b border-gray-700 text-xs font-medium uppercase tracking-wide text-gray-500">
+        <span class="pl-6">Pipeline</span>
+        <span>Description</span>
+        <span class="text-right">Processors</span>
+        <span class="text-right">Pipeline calls</span>
+        <span></span>
+    </div>
+    {% for bucket in group.version_groups %}
+        {% if bucket.version %}
+        <div class="mt-4 mb-1 flex items-center gap-2 px-2">
+            <span class="px-2 py-0.5 rounded text-xs font-medium bg-gray-700 text-gray-200">{{ bucket.version }}</span>
+            <span class="flex-1 border-t border-gray-700"></span>
+        </div>
+        {% elif group.version_groups|length > 1 %}
+        <div class="mt-4 mb-1 flex items-center gap-2 px-2">
+            <span class="px-2 py-0.5 rounded text-xs font-medium bg-gray-700 text-gray-400">Unversioned</span>
+            <span class="flex-1 border-t border-gray-700"></span>
+        </div>
+        {% endif %}
+        <div class="divide-y divide-gray-700/50">
+            {% for node in bucket.roots %}
+            <div class="py-1">{% include 'components/pipeline_manager/ingest_pipeline_tree_node.html' with depth=0 %}</div>
+            {% endfor %}
+        </div>
+    {% endfor %}
+</div>

@@ -1,0 +1,46 @@
+<!--
+ * Copyright Elasticsearch B.V. and/or licensed to Elasticsearch B.V. under one
+ * or more contributor license agreements. Licensed under the Elastic License;
+ * you may not use this file except in compliance with the Elastic License.
+-->
+{% if error %}
+<div class="p-4 text-sm text-red-300 bg-red-900/30 border border-red-500/40 rounded-lg">
+    Couldn't load ingest pipelines: {{ error }}
+</div>
+{% else %}
+{{ rows|json_script:rows_id }}
+<div class="overflow-x-auto bg-gray-800 border border-gray-700 rounded-lg" data-editor-url="{% url 'IngestPipelineEditor' %}?es_id={{ es_id }}" id="ingestListTable-{{ es_id }}">
+    <table class="table w-full">
+        <thead>
+            <tr class="border-b border-gray-700 text-gray-300">
+                <th class="w-16"></th>
+                <th class="w-2/5"><button type="button" class="inline-flex items-center gap-1 font-semibold hover:text-white" onclick="ingestSort('{{ es_id }}', 'name')">Name <span data-sort="name"></span></button></th>
+                <th><button type="button" class="inline-flex items-center gap-1 font-semibold hover:text-white" onclick="ingestSort('{{ es_id }}', 'description')">Description <span data-sort="description"></span></button></th>
+                <th class="text-right"><button type="button" class="inline-flex items-center gap-1 font-semibold hover:text-white" onclick="ingestSort('{{ es_id }}', 'processor_count')">Processors <span data-sort="processor_count"></span></button></th>
+                <th class="w-20 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody id="ingestListBody-{{ es_id }}"></tbody>
+    </table>
+    <div id="ingestListEmpty-{{ es_id }}" class="hidden p-8 text-center">
+        <h3 class="text-lg font-bold text-white mb-1">No results found</h3>
+        <p class="text-gray-400 text-sm">Try adjusting your search terms</p>
+    </div>
+</div>
+<div class="mt-4 flex justify-between items-center">
+    <div class="flex gap-3 items-center">
+        <div id="ingestListRange-{{ es_id }}" class="text-sm text-gray-400 whitespace-nowrap"></div>
+        <select id="ingestListPageSize-{{ es_id }}" class="select select-bordered select-sm" style="width: 70px;" onchange="ingestSetPageSize('{{ es_id }}', this.value)">
+            <option value="10">10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+        </select>
+    </div>
+    <div class="flex gap-2">
+        <button type="button" id="ingestListPrev-{{ es_id }}" class="btn btn-sm btn-secondary" onclick="ingestGoToPage('{{ es_id }}', -1, true)">Previous</button>
+        <span id="ingestListPageInfo-{{ es_id }}" class="px-4 py-2 text-gray-300">Page 1 of 1</span>
+        <button type="button" id="ingestListNext-{{ es_id }}" class="btn btn-sm btn-secondary" onclick="ingestGoToPage('{{ es_id }}', 1, true)">Next</button>
+    </div>
+</div>
+<script>ingestInitList('{{ es_id }}');</script>
+{% endif %}

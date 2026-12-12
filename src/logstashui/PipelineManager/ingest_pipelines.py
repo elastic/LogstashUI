@@ -16,7 +16,7 @@ BEAT_NAME = re.compile(r'^(?P<beat>[a-z]+beat)-\d+\.\d+\.\d+-(?P<module>[a-z0-9_
 VERSION = re.compile(r'(?:^|-)(\d+\.\d+\.\d+)(?=-|$)')
 
 BUILT_IN = 'Elastic built-in'
-CUSTOM = 'Custom'
+CUSTOM = 'User-created'
 
 
 def group_key(name, body):
@@ -132,32 +132,8 @@ def pipeline_kind(body):
     return '-'.join(flags) or 'plain'
 
 
-def build_groups(pipelines):
-    """Build integration cards, each with a call tree of its pipelines.
-
-    Args:
-        pipelines: Response of ``GET _ingest/pipeline`` (name -> definition).
-
-    Returns:
-        list[dict]: Cards sorted by title, with the built-in and custom
-        fallbacks last. Each card has ``title``, ``label`` and ``icon`` (see
-        :func:`integration_display`), ``pipeline_count``,
-        ``versions``, ``managed``,
-        ``deprecated_count``, ``kinds`` (space-separated kinds of its entry
-        pipelines, for the managed/deprecated filters), ``search_text`` and
-        ``roots`` (tree nodes). A node has ``name``, ``exists``, ``optional``,
-        ``cycle``, ``kind``, ``other_group`` (title when the target lives on
-        another card), ``called_by`` (callers outside this card) and
-        ``children``.
-
-    Example:
-        >>> cards = build_groups({
-        ...     'logs-duo.auth-1.0.0': {'processors': [{'pipeline': {'name': 'logs-duo.auth-1.0.0-geo'}}]},
-        ...     'logs-duo.auth-1.0.0-geo': {'processors': []},
-        ... })
-        >>> [c['title'] for c in cards], cards[0]['roots'][0]['children'][0]['name']
-        (['duo'], 'logs-duo.auth-1.0.0-geo')
-    """
+def _call_graph(pipelines):
+    """Return each pipeline's card key, its outgoing calls, and its callers."""
     keys = {name: group_key(name, body) for name, body in pipelines.items()}
     calls = {}
     callers = {name: set() for name in pipelines}
@@ -166,17 +142,78 @@ def build_groups(pipelines):
         for target, _ in calls[name]:
             if target in callers:
                 callers[target].add(name)
+    return keys, calls, callers
 
-    def node(name, optional, path, key):
+
+def _short_name(name, parent):
+    """Drop the parent's name from a child that extends it (``…-traffic``)."""
+    if parent and name.startswith(parent) and len(name) > len(parent):
+        return '…' + name[len(parent):]
+    return name
+
+
+def _version_groups(roots, versions):
+    """Bucket entry pipelines by version, newest first, when a card has several."""
+    if len(versions) < 2:
+        return [{'version': None, 'roots': roots}]
+    buckets = {}
+    for root in roots:
+        match = VERSION.search(root['name'])
+        buckets.setdefault(match[1] if match else None, []).append(root)
+    groups = [
+        {'version': v, 'roots': buckets[v]}
+        for v in sorted((v for v in buckets if v), key=_version_sort, reverse=True)
+    ]
+    if None in buckets:
+        groups.append({'version': None, 'roots': buckets[None]})
+    return groups
+
+
+def build_groups(pipelines):
+    """Build integration cards, each with a call tree of its pipelines.
+
+    Args:
+        pipelines: Response of ``GET _ingest/pipeline`` (name -> definition).
+
+    Returns:
+        list[dict]: Cards sorted by title, with the built-in and user-created
+        fallbacks last. Each card has ``title``, ``label`` and ``icon`` (see
+        :func:`integration_display`), ``pipeline_count``,
+        ``versions``, ``managed``,
+        ``deprecated_count``, ``kinds`` (space-separated kinds of its entry
+        pipelines, for the managed/deprecated filters), ``search_text``,
+        ``roots`` (tree nodes, branching ones first) and ``version_groups``
+        (``roots`` bucketed by version when the card has more than one).
+        A node has ``name``, ``short_name``, ``exists``, ``optional``,
+        ``is_hook`` (an optional reference that exists), ``cycle``, ``kind``,
+        ``other_group`` (title when the target lives on another card),
+        ``called_by`` (callers outside this card), ``callers_json`` (every
+        caller as a JSON list, for the rename/delete warnings), ``hooks`` (optional
+        references that don't exist) and ``children``.
+
+    Example:
+        >>> cards = build_groups({
+        ...     'logs-duo.auth-1.0.0': {'processors': [{'pipeline': {'name': 'logs-duo.auth-1.0.0-geo'}}]},
+        ...     'logs-duo.auth-1.0.0-geo': {'processors': []},
+        ... })
+        >>> [c['title'] for c in cards], cards[0]['roots'][0]['children'][0]['short_name']
+        (['duo'], '…-geo')
+    """
+    keys, calls, callers = _call_graph(pipelines)
+
+    def node(name, optional, path, key, parent=None):
         body = pipelines.get(name)
         entry = {
             'name': name,
+            'short_name': _short_name(name, parent),
             'exists': body is not None,
             'optional': optional,
+            'is_hook': False,
             'cycle': name in path,
             'kind': '',
             'other_group': None,
             'called_by': [],
+            'hooks': [],
             'children': [],
         }
         if body is None:
@@ -187,6 +224,7 @@ def build_groups(pipelines):
             managed=bool((body.get('_meta') or {}).get('managed')),
             deprecated=bool(body.get('deprecated')),
             kind=pipeline_kind(body),
+            callers_json=json.dumps(sorted(callers[name])),
         )
         if keys[name] != key:
             entry['other_group'] = keys[name]
@@ -195,7 +233,13 @@ def build_groups(pipelines):
         if entry['cycle']:
             return entry
         visited.add(name)
-        entry['children'] = [node(t, opt, path | {name}, key) for t, opt in calls[name]]
+        for target, optional_call in calls[name]:
+            if optional_call and target not in pipelines:
+                entry['hooks'].append(target)
+                continue
+            child = node(target, optional_call, path | {name}, key, parent=name)
+            child['is_hook'] = optional_call
+            entry['children'].append(child)
         return entry
 
     members = {}
@@ -209,22 +253,61 @@ def build_groups(pipelines):
         roots = [node(n, False, frozenset(), key) for n in names if not any(keys[c] == key for c in callers[n])]
         # Pipelines that only appear inside an in-card cycle have no entry point.
         roots += [node(n, False, frozenset(), key) for n in names if n not in visited]
+        roots.sort(key=lambda root: (not root['children'], root['name']))
+        versions = sorted({m[1] for n in names if (m := VERSION.search(n))}, key=_version_sort)
         label, icon = integration_display(key)
         cards.append({
             'title': key,
             'label': label,
             'icon': icon,
             'pipeline_count': len(names),
-            'versions': sorted({m[1] for n in names if (m := VERSION.search(n))}, key=_version_sort),
+            'versions': versions,
             'managed': all((pipelines[n].get('_meta') or {}).get('managed') for n in names),
             'deprecated_count': sum(1 for n in names if pipelines[n].get('deprecated')),
             'kinds': ' '.join(sorted({root['kind'] for root in roots})),
             'search_text': ' '.join([key, label, *names, *(pipelines[n].get('description', '') for n in names)]).lower(),
             'roots': roots,
+            'version_groups': _version_groups(roots, versions),
         })
 
     fallback = {BUILT_IN: 1, CUSTOM: 2}
     return sorted(cards, key=lambda c: (fallback.get(c['title'], 0), c['title'].lower()))
+
+
+def build_rows(pipelines):
+    """Build list-mode rows, one per pipeline, sorted by name like Kibana.
+
+    Args:
+        pipelines: Response of ``GET _ingest/pipeline`` (name -> definition).
+
+    Returns:
+        list[dict]: Rows with ``name``, ``description``, ``processor_count``,
+        ``managed``, ``deprecated``, ``kind``, ``label`` and ``icon`` of the
+        pipeline's card, ``called_by`` (every caller) and ``search_text``.
+
+    Example:
+        >>> [r['name'] for r in build_rows({'b': {}, '.a': {'_meta': {'managed': True}}})]
+        ['.a', 'b']
+    """
+    keys, _, callers = _call_graph(pipelines)
+    rows = []
+    for name in sorted(pipelines):
+        body = pipelines[name]
+        label, icon = integration_display(keys[name])
+        description = body.get('description', '')
+        rows.append({
+            'name': name,
+            'description': description,
+            'processor_count': len(body.get('processors', [])),
+            'managed': bool((body.get('_meta') or {}).get('managed')),
+            'deprecated': bool(body.get('deprecated')),
+            'kind': pipeline_kind(body),
+            'label': label,
+            'icon': icon,
+            'called_by': sorted(callers[name]),
+            'search_text': ' '.join([name, label, description]).lower(),
+        })
+    return rows
 
 
 def _version_sort(version):

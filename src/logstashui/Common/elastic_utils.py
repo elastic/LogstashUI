@@ -10,7 +10,7 @@ CENTRALIZED connections only — agent rows have no Elasticsearch endpoint.
 
 from PipelineManager.models import Connection as ConnectionTable
 
-from elasticsearch import Elasticsearch
+from elasticsearch import Elasticsearch, NotFoundError
 
 import json
 import logging
@@ -1143,6 +1143,111 @@ def delete_ingest_pipeline(connection_id, pipeline_id):
     except Exception as e:
         logger.error(f"Error deleting ingest pipeline {pipeline_id}: {e}", exc_info=True)
         raise
+
+
+class IngestPipelineError(ValueError):
+    """A user-facing reason an ingest pipeline action was refused."""
+
+
+def get_ingest_pipeline(connection_id, pipeline_id):
+    """Return one ingest pipeline's definition, or ``None`` if it doesn't exist.
+
+    Args:
+        connection_id: Primary key of a CENTRALIZED ``Connection``.
+        pipeline_id: Exact pipeline id.
+
+    Returns:
+        dict | None: The definition from ``GET _ingest/pipeline/<id>``.
+
+    Example:
+        >>> get_ingest_pipeline(3, 'logs-app')['processors'][0]
+        {'set': {'field': 'app', 'value': 'demo'}}
+    """
+    es_client = get_elastic_connection(connection_id)
+    try:
+        response = es_client.ingest.get_pipeline(id=pipeline_id)
+    except NotFoundError:
+        return None
+    return dict(response).get(pipeline_id)
+
+
+SYSTEM_PIPELINE_FIELDS = ('created_date', 'created_date_millis', 'modified_date', 'modified_date_millis')
+
+
+def _writable_pipeline(definition):
+    """Drop fields Elasticsearch sets itself and refuses on ``PUT _ingest/pipeline``."""
+    return {key: value for key, value in definition.items() if key not in SYSTEM_PIPELINE_FIELDS}
+
+
+def duplicate_ingest_pipeline(connection_id, pipeline_id):
+    """Copy an ingest pipeline to ``"<id> (duplicate)"``.
+
+    The copy is identical apart from the creation/modification timestamps,
+    which Elasticsearch assigns itself.
+
+    Later copies become ``"<id> (duplicate 2)"``, ``"<id> (duplicate 3)"``...
+
+    Args:
+        connection_id: Primary key of a CENTRALIZED ``Connection``.
+        pipeline_id: Pipeline to copy.
+
+    Returns:
+        str: The new pipeline id.
+
+    Raises:
+        IngestPipelineError: The source pipeline doesn't exist.
+
+    Example:
+        >>> duplicate_ingest_pipeline(3, 'logs-app')
+        'logs-app (duplicate)'
+    """
+    definition = get_ingest_pipeline(connection_id, pipeline_id)
+    if definition is None:
+        raise IngestPipelineError(f"Ingest pipeline '{pipeline_id}' does not exist")
+    new_id = f'{pipeline_id} (duplicate)'
+    copy_number = 2
+    while get_ingest_pipeline(connection_id, new_id) is not None:
+        new_id = f'{pipeline_id} (duplicate {copy_number})'
+        copy_number += 1
+    create_ingest_pipeline(connection_id, new_id, _writable_pipeline(definition))
+    logger.info(f"Duplicated ingest pipeline '{pipeline_id}' as '{new_id}'")
+    return new_id
+
+
+def rename_ingest_pipeline(connection_id, pipeline_id, new_id):
+    """Rename an ingest pipeline by copying it to ``new_id`` and deleting the original.
+
+    Pipelines and index settings that reference the old id are not updated.
+
+    Args:
+        connection_id: Primary key of a CENTRALIZED ``Connection``.
+        pipeline_id: Pipeline to rename.
+        new_id: New pipeline id; must not exist yet.
+
+    Raises:
+        IngestPipelineError: ``new_id`` is empty or taken, the source doesn't
+            exist, or the original couldn't be deleted after copying (the copy
+            is kept so nothing is lost).
+
+    Example:
+        >>> rename_ingest_pipeline(3, 'logs-app', 'logs-app-v2')
+    """
+    if not new_id:
+        raise IngestPipelineError('New pipeline name is required')
+    if new_id == pipeline_id:
+        raise IngestPipelineError('The new name is the same as the current name')
+    definition = get_ingest_pipeline(connection_id, pipeline_id)
+    if definition is None:
+        raise IngestPipelineError(f"Ingest pipeline '{pipeline_id}' does not exist")
+    if get_ingest_pipeline(connection_id, new_id) is not None:
+        raise IngestPipelineError(f"An ingest pipeline named '{new_id}' already exists")
+    create_ingest_pipeline(connection_id, new_id, _writable_pipeline(definition))
+    try:
+        delete_ingest_pipeline(connection_id, pipeline_id)
+    except Exception as e:
+        raise IngestPipelineError(
+            f"Copied '{pipeline_id}' to '{new_id}' but couldn't delete the original: {e}. Both now exist."
+        ) from e
 
 
 def delete_index_template(connection_id, template_name):

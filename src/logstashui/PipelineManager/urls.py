@@ -37,6 +37,12 @@ urlpatterns = [
     path("RestartLogstash/", connections_crud.restart_logstash, name="RestartLogstash"),
     path("GetPipelines/<int:connection_id>/", connections_crud.GetPipelines, name="GetPipelines"),
     path("GetIngestPipelines/<int:connection_id>/", connections_crud.GetIngestPipelines, name="GetIngestPipelines"),
+    path("GetIngestPipelineCard/<int:connection_id>/", connections_crud.GetIngestPipelineCard, name="GetIngestPipelineCard"),
+    path("GetIngestPipelineList/<int:connection_id>/", connections_crud.GetIngestPipelineList, name="GetIngestPipelineList"),
+    path("DuplicateIngestPipeline/<int:connection_id>/", connections_crud.DuplicateIngestPipeline, name="DuplicateIngestPipeline"),
+    path("RenameIngestPipeline/<int:connection_id>/", connections_crud.RenameIngestPipeline, name="RenameIngestPipeline"),
+    path("DeleteIngestPipeline/<int:connection_id>/", connections_crud.DeleteIngestPipeline, name="DeleteIngestPipeline"),
+    path("IngestPipelines/Editor/", editor_views.IngestPipelineEditor, name="IngestPipelineEditor"),
     path("GetPolicyPipelines/", connections_crud.GetPolicyPipelines, name="GetPolicyPipelines"),
     
     path("GetPolicies/", policies_crud.get_policies, name="GetPolicies"),

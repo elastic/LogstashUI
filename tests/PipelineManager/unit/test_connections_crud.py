@@ -615,9 +615,11 @@ class TestGetIngestPipelines:
         assert response.status_code == 200
         content = response.content.decode()
         assert '2 pipelines in 2 groups' in content
-        assert content.index('cisco_duo') < content.index('>Custom<')
+        assert content.index('cisco_duo') < content.index('User-created')
         assert '2.15.1' in content
-        assert 'not created (optional)' in content
+        # Trees load per card on demand.
+        assert 'global@custom' not in content
+        assert 'GetIngestPipelineCard' in content
 
     @patch('PipelineManager.connections_crud.get_elastic_connection')
     def test_empty_cluster(self, mock_get_es, authenticated_client, test_connection):
@@ -641,6 +643,176 @@ class TestGetIngestPipelines:
         response = authenticated_client.get(f'/ConnectionManager/GetIngestPipelines/{test_agent_connection.id}/')
 
         assert response.status_code == 404
+
+
+INGEST_SAMPLE = {
+    'logs-cisco_duo.auth-2.15.1': {
+        'description': 'Pipeline for parsing cisco_duo authentication logs',
+        'processors': [
+            {'pipeline': {'name': 'logs-cisco_duo.auth@custom', 'ignore_missing_pipeline': True}},
+            {'pipeline': {'name': 'logs-cisco_duo.auth-2.15.1-geo'}},
+        ],
+        '_meta': {'managed': True, 'package': {'name': 'cisco_duo'}},
+    },
+    'logs-cisco_duo.auth-2.15.1-geo': {'processors': [{'set': {}}], '_meta': {'managed': True}},
+    'zeta-pipeline': {'processors': [{'set': {}}, {'set': {}}]},
+}
+
+
+@pytest.fixture
+def ingest_es():
+    from django.core.cache import cache
+    cache.clear()
+    with patch('PipelineManager.connections_crud.get_elastic_connection') as mock_get_es:
+        mock_get_es.return_value.ingest.get_pipeline.return_value = INGEST_SAMPLE
+        yield mock_get_es
+    cache.clear()
+
+
+@pytest.fixture
+def readonly_client(db):
+    from django.contrib.auth.models import User
+    from django.test import Client
+    from Management.models import UserProfile
+    user = User.objects.create_user(username='ro', password='ropass123')
+    UserProfile.objects.update_or_create(user=user, defaults={'role': 'readonly'})
+    client = Client()
+    client.login(username='ro', password='ropass123')
+    return client
+
+
+@pytest.mark.django_db
+class TestIngestPipelineDetailAndList:
+    """Lazy card details and list mode share one cached fetch."""
+
+    def test_card_detail_renders_tree(self, ingest_es, authenticated_client, test_connection):
+        response = authenticated_client.get(
+            f'/ConnectionManager/GetIngestPipelineCard/{test_connection.id}/', {'card': 'cisco_duo'}
+        )
+
+        content = response.content.decode()
+        assert response.status_code == 200
+        assert '…-geo' in content
+        assert '1 hook' in content
+        assert 'logs-cisco_duo.auth@custom' in content
+
+    def test_unknown_card(self, ingest_es, authenticated_client, test_connection):
+        response = authenticated_client.get(
+            f'/ConnectionManager/GetIngestPipelineCard/{test_connection.id}/', {'card': 'nope'}
+        )
+
+        assert b'no longer exists' in response.content
+
+    def test_list_ships_rows_as_json(self, ingest_es, authenticated_client, test_connection):
+        response = authenticated_client.get(f'/ConnectionManager/GetIngestPipelineList/{test_connection.id}/')
+
+        content = response.content.decode()
+        assert response.status_code == 200
+        assert f'id="ingestRows-{test_connection.id}"' in content
+        assert 'zeta-pipeline' in content
+        assert 'IngestPipelines/Editor/' in content
+
+    def test_cache_avoids_second_fetch(self, ingest_es, authenticated_client, test_connection):
+        authenticated_client.get(f'/ConnectionManager/GetIngestPipelines/{test_connection.id}/')
+        authenticated_client.get(f'/ConnectionManager/GetIngestPipelineCard/{test_connection.id}/', {'card': 'cisco_duo'})
+        authenticated_client.get(f'/ConnectionManager/GetIngestPipelineList/{test_connection.id}/')
+
+        assert ingest_es.return_value.ingest.get_pipeline.call_count == 1
+
+
+@pytest.mark.django_db
+class TestIngestPipelineActionViews:
+    """Duplicate, rename and delete are admin-only JSON POSTs that clear the cache."""
+
+    @patch('PipelineManager.connections_crud.duplicate_ingest_pipeline', return_value='app (duplicate)')
+    def test_duplicate(self, mock_duplicate, ingest_es, authenticated_client, test_connection):
+        from django.core.cache import cache
+        cache.set(f'ingest_pipelines:{test_connection.id}', {'stale': True})
+
+        response = authenticated_client.post(
+            f'/ConnectionManager/DuplicateIngestPipeline/{test_connection.id}/', {'pipeline': 'app'}
+        )
+
+        assert response.json() == {'success': True, 'message': "Duplicated as 'app (duplicate)'"}
+        mock_duplicate.assert_called_once_with(test_connection.id, 'app')
+        assert cache.get(f'ingest_pipelines:{test_connection.id}') is None
+
+    @patch('PipelineManager.connections_crud.rename_ingest_pipeline')
+    def test_rename_refusal_is_400(self, mock_rename, ingest_es, authenticated_client, test_connection):
+        from Common.elastic_utils import IngestPipelineError
+        mock_rename.side_effect = IngestPipelineError("An ingest pipeline named 'b' already exists")
+
+        response = authenticated_client.post(
+            f'/ConnectionManager/RenameIngestPipeline/{test_connection.id}/', {'pipeline': 'a', 'new_name': 'b'}
+        )
+
+        assert response.status_code == 400
+        assert 'already exists' in response.json()['error']
+
+    @patch('PipelineManager.connections_crud.delete_ingest_pipeline')
+    def test_delete(self, mock_delete, ingest_es, authenticated_client, test_connection):
+        response = authenticated_client.post(
+            f'/ConnectionManager/DeleteIngestPipeline/{test_connection.id}/', {'pipeline': 'app'}
+        )
+
+        assert response.json()['success'] is True
+        mock_delete.assert_called_once_with(test_connection.id, 'app')
+
+    def test_get_not_allowed(self, authenticated_client, test_connection):
+        response = authenticated_client.get(f'/ConnectionManager/DeleteIngestPipeline/{test_connection.id}/')
+
+        assert response.status_code == 405
+
+    @patch('PipelineManager.connections_crud.delete_ingest_pipeline')
+    def test_readonly_denied(self, mock_delete, readonly_client, test_connection):
+        response = readonly_client.post(
+            f'/ConnectionManager/DeleteIngestPipeline/{test_connection.id}/', {'pipeline': 'app'}
+        )
+
+        assert response.status_code == 403
+        mock_delete.assert_not_called()
+
+
+@pytest.mark.django_db
+class TestIngestPipelineEditor:
+    URL = '/ConnectionManager/IngestPipelines/Editor/'
+
+    @patch('Common.elastic_utils.get_ingest_pipeline')
+    def test_renders_pipeline_json(self, mock_get, authenticated_client, test_connection):
+        mock_get.return_value = {'description': 'App logs', 'processors': [{'set': {'field': 'a', 'value': 1}}]}
+
+        response = authenticated_client.get(self.URL, {'es_id': test_connection.id, 'pipeline': 'logs-app'})
+
+        content = response.content.decode()
+        assert response.status_code == 200
+        assert 'logs-app' in content
+        assert 'Test Connection' in content
+        assert 'id="ingest-pipeline-json"' in content
+        assert 'App logs' in content
+        assert 'id="graphModeBtn"' in content
+        mock_get.assert_called_once_with(test_connection.id, 'logs-app')
+
+    @patch('Common.elastic_utils.get_ingest_pipeline', return_value=None)
+    def test_missing_pipeline(self, mock_get, authenticated_client, test_connection):
+        response = authenticated_client.get(self.URL, {'es_id': test_connection.id, 'pipeline': 'gone'})
+
+        assert response.status_code == 200
+        assert b"doesn&#x27;t exist" in response.content
+        assert b'ingestPipelineTextEditor' not in response.content
+
+    @patch('Common.elastic_utils.get_ingest_pipeline', side_effect=Exception('Connection failed'))
+    def test_elasticsearch_error(self, mock_get, authenticated_client, test_connection):
+        response = authenticated_client.get(self.URL, {'es_id': test_connection.id, 'pipeline': 'logs-app'})
+
+        assert response.status_code == 200
+        assert b'Connection failed' in response.content
+
+    def test_requires_centralized_connection(self, authenticated_client, test_agent_connection):
+        response = authenticated_client.get(
+            '/ConnectionManager/IngestPipelines/Editor/', {'es_id': test_agent_connection.id, 'pipeline': 'x'}
+        )
+
+        assert response.status_code == 400
 
 
 # ============================================================================

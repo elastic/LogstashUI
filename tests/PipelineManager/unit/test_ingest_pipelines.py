@@ -7,7 +7,7 @@ from pathlib import Path
 from django.conf import settings
 
 from PipelineManager.ingest_pipelines import (
-    _integrations, build_groups, group_key, integration_display, pipeline_calls, pipeline_kind,
+    _integrations, build_groups, build_rows, group_key, integration_display, pipeline_calls, pipeline_kind,
 )
 
 
@@ -27,7 +27,7 @@ class TestGroupKey:
 
     def test_fallbacks(self):
         assert group_key('.fleet_final_pipeline-1', {'_meta': {'managed': True}}) == 'Elastic built-in'
-        assert group_key('my-pipeline', {}) == 'Custom'
+        assert group_key('my-pipeline', {}) == 'User-created'
 
 
 class TestIntegrationDisplay:
@@ -41,7 +41,7 @@ class TestIntegrationDisplay:
 
     def test_fallbacks(self):
         assert integration_display('Elastic built-in') == ('Elastic built-in', 'images/integrations/elasticsearch.svg')
-        assert integration_display('Custom') == ('Custom', None)
+        assert integration_display('User-created') == ('User-created', None)
         assert integration_display('not_a_package') == ('not_a_package', None)
 
     def test_every_bundled_icon_exists(self):
@@ -86,10 +86,46 @@ class TestBuildGroups:
         assert duo['pipeline_count'] == 2
         assert duo['versions'] == ['1.0.0']
         [root] = duo['roots']
-        geo, hook, required = root['children']
+        geo, required = root['children']
         assert geo['name'] == 'logs-duo.auth-1.0.0-geo' and geo['exists']
-        assert not hook['exists'] and hook['optional']
+        assert geo['short_name'] == '…-geo'
         assert not required['exists'] and not required['optional']
+        assert root['hooks'] == ['logs-duo@custom']
+
+    def test_existing_hook_is_a_child_marked_as_hook(self):
+        cards = build_groups({
+            'logs-duo.auth-1.0.0': {'processors': [
+                {'pipeline': {'name': 'global@custom', 'ignore_missing_pipeline': True}},
+                {'pipeline': {'name': 'logs@custom', 'ignore_missing_pipeline': True}},
+            ]},
+            'global@custom': {'processors': []},
+        })
+
+        [root] = card(cards, 'duo')['roots']
+        [hook] = root['children']
+        assert hook['name'] == 'global@custom' and hook['is_hook']
+        assert root['hooks'] == ['logs@custom']
+
+    def test_branching_roots_first(self):
+        cards = build_groups({
+            'logs-duo.a-1.0.0': {},
+            'logs-duo.z-1.0.0': {'processors': [{'pipeline': {'name': 'logs-duo.z-1.0.0-child'}}]},
+            'logs-duo.z-1.0.0-child': {},
+        })
+
+        assert [r['name'] for r in card(cards, 'duo')['roots']] == ['logs-duo.z-1.0.0', 'logs-duo.a-1.0.0']
+
+    def test_version_groups_newest_first_only_with_several_versions(self):
+        cards = build_groups({
+            'logs-duo.a-1.9.0': {},
+            'logs-duo.a-1.10.0': {},
+            'logs-duo.unversioned': {},
+            'logs-solo.a-2.0.0': {},
+        })
+
+        duo = card(cards, 'duo')
+        assert [g['version'] for g in duo['version_groups']] == ['1.10.0', '1.9.0', None]
+        assert [g['version'] for g in card(cards, 'solo')['version_groups']] == [None]
 
     def test_reference_into_other_card_is_a_leaf_with_called_by(self):
         cards = build_groups({
@@ -100,8 +136,8 @@ class TestBuildGroups:
 
         [root] = card(cards, 'duo')['roots']
         [shared] = root['children']
-        assert shared['other_group'] == 'Custom' and shared['children'] == []
-        custom_root = card(cards, 'Custom')['roots'][0]
+        assert shared['other_group'] == 'User-created' and shared['children'] == []
+        custom_root = card(cards, 'User-created')['roots'][0]
         assert custom_root['name'] == 'shared'
         assert custom_root['called_by'] == ['logs-duo.auth-1.0.0']
 
@@ -111,7 +147,7 @@ class TestBuildGroups:
             'b': {'processors': [{'pipeline': {'name': 'a'}}]},
         })
 
-        [root] = card(cards, 'Custom')['roots']
+        [root] = card(cards, 'User-created')['roots']
         assert root['name'] == 'a'
         assert root['children'][0]['children'][0]['cycle']
 
@@ -139,4 +175,24 @@ class TestBuildGroups:
             'logs-zeta.x-1.0.0': {},
         })
 
-        assert [c['title'] for c in cards] == ['zeta', 'Elastic built-in', 'Custom']
+        assert [c['title'] for c in cards] == ['zeta', 'Elastic built-in', 'User-created']
+
+
+class TestBuildRows:
+    def test_one_row_per_pipeline_with_callers(self):
+        rows = build_rows({
+            'logs-cisco_duo.auth-2.15.1': {
+                'description': 'Duo auth',
+                'processors': [{'set': {}}, {'pipeline': {'name': 'shared'}}],
+                '_meta': {'managed': True, 'package': {'name': 'cisco_duo'}},
+            },
+            'shared': {'deprecated': True},
+        })
+
+        auth, shared = rows
+        assert auth['name'] == 'logs-cisco_duo.auth-2.15.1'
+        assert auth['label'] == 'Cisco Duo' and auth['icon'].endswith('cisco_duo.svg')
+        assert auth['processor_count'] == 2 and auth['kind'] == 'managed'
+        assert 'duo auth' in auth['search_text']
+        assert shared['called_by'] == ['logs-cisco_duo.auth-2.15.1']
+        assert shared['kind'] == 'deprecated' and shared['label'] == 'User-created'

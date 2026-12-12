@@ -7,6 +7,9 @@
 from django.http import JsonResponse, HttpResponse
 from django.conf import settings
 from django.template.loader import get_template
+from django.templatetags.static import static
+from django.utils.html import escape
+from django.core.cache import cache
 from django.db import transaction
 
 from PipelineManager.models import Connection as ConnectionTable, Policy, Pipeline
@@ -14,7 +17,13 @@ from PipelineManager.models import Connection as ConnectionTable, Policy, Pipeli
 from .forms import ConnectionForm
 
 from Common.decorators import require_admin_role
-from Common.elastic_utils import get_elastic_connection
+from Common.elastic_utils import (
+    IngestPipelineError,
+    delete_ingest_pipeline,
+    duplicate_ingest_pipeline,
+    get_elastic_connection,
+    rename_ingest_pipeline,
+)
 
 from . import manager_views
 from .manager_views import (
@@ -26,7 +35,7 @@ from .manager_views import (
 from datetime import datetime, timezone
 
 from PipelineManager.agent_modes import is_embedded_connection
-from PipelineManager.ingest_pipelines import build_groups
+from PipelineManager.ingest_pipelines import build_groups, build_rows
 from PipelineManager.agent_versions import (
     agent_version_relation as compute_version_relation,
     resolve_running_logstash_version,
@@ -734,16 +743,193 @@ def GetIngestPipelines(request, connection_id):
 
     context = {'es_id': connection.id, 'groups': [], 'pipeline_count': 0, 'error': None}
     try:
-        es = get_elastic_connection(connection.id)
-        pipelines = dict(es.ingest.get_pipeline())
-        context['groups'] = build_groups(pipelines)
-        context['pipeline_count'] = len(pipelines)
+        # Opening the tab always refetches, so it never shows a stale cache.
+        index = _ingest_index(connection.id, refresh=True)
+        context['groups'] = index['cards']
+        context['pipeline_count'] = index['pipeline_count']
     except Exception as e:
         logger.exception(f"Couldn't fetch ingest pipelines for connection {connection_id}")
         context['error'] = str(e)
 
     html = get_template("components/pipeline_manager/ingest_pipeline_list.html").render(context)
     return HttpResponse(html)
+
+
+INGEST_CACHE_SECONDS = 300
+
+
+def _ingest_cache_key(connection_id):
+    return f'ingest_pipelines:{connection_id}'
+
+
+def _ingest_index(connection_id, refresh=False):
+    """Return the grouped cards and list rows for a connection's ingest pipelines.
+
+    Cached per connection for five minutes so expanding a card or switching to
+    list mode doesn't refetch every pipeline. No ``CACHES`` backend is
+    configured, so this is Django's per-process cache; a miss just refetches.
+
+    Args:
+        connection_id: ``Connection`` primary key.
+        refresh: Refetch from Elasticsearch even when cached.
+
+    Returns:
+        dict: ``cards`` (:func:`build_groups`), ``rows`` (:func:`build_rows`)
+        and ``pipeline_count``.
+
+    Example:
+        >>> _ingest_index(3)['pipeline_count']
+        2229
+    """
+    key = _ingest_cache_key(connection_id)
+    index = None if refresh else cache.get(key)
+    if index is None:
+        pipelines = dict(get_elastic_connection(connection_id).ingest.get_pipeline())
+        index = {
+            'cards': build_groups(pipelines),
+            'rows': build_rows(pipelines),
+            'pipeline_count': len(pipelines),
+        }
+        cache.set(key, index, INGEST_CACHE_SECONDS)
+    return index
+
+
+def _centralized_connection(connection_id):
+    return ConnectionTable.objects.filter(
+        pk=connection_id, connection_type=ConnectionTable.ConnectionType.CENTRALIZED
+    ).first()
+
+
+def _error_snippet(message, status):
+    return HttpResponse(
+        f'<div class="p-4 text-sm text-red-300 bg-red-900/30 border border-red-500/40 rounded-lg">{escape(message)}</div>',
+        status=status,
+    )
+
+
+def GetIngestPipelineCard(request, connection_id):
+    """Render one card's call tree, loaded when the card is first expanded.
+
+    Args:
+        connection_id: ``Connection`` primary key.
+        card: Query parameter, the card ``title`` from :func:`build_groups`.
+
+    Example:
+        ``GET /ConnectionManager/GetIngestPipelineCard/3/?card=panw``
+    """
+    if not _centralized_connection(connection_id):
+        return _error_snippet('Connection not found', 404)
+    try:
+        cards = _ingest_index(connection_id)['cards']
+    except Exception as e:
+        logger.exception(f"Couldn't fetch ingest pipelines for connection {connection_id}")
+        return _error_snippet(f"Couldn't load ingest pipelines: {e}", 200)
+    group = next((c for c in cards if c['title'] == request.GET.get('card')), None)
+    if group is None:
+        return _error_snippet('This group no longer exists. Reopen the tab to refresh.', 200)
+    html = get_template("components/pipeline_manager/ingest_pipeline_card_detail.html").render(
+        {'group': group, 'es_id': connection_id}
+    )
+    return HttpResponse(html)
+
+
+def GetIngestPipelineList(request, connection_id):
+    """Render list mode: a Kibana-style table of every ingest pipeline.
+
+    Rows ship as JSON and the table is sorted, filtered and paged in the
+    browser by ``ingest_pipelines.js``.
+
+    Args:
+        connection_id: ``Connection`` primary key.
+
+    Example:
+        ``GET /ConnectionManager/GetIngestPipelineList/3/``
+    """
+    if not _centralized_connection(connection_id):
+        return _error_snippet('Connection not found', 404)
+    try:
+        rows = _ingest_index(connection_id)['rows']
+    except Exception as e:
+        logger.exception(f"Couldn't fetch ingest pipelines for connection {connection_id}")
+        return _error_snippet(f"Couldn't load ingest pipelines: {e}", 200)
+    rows = [{**row, 'icon': row['icon'] and static(row['icon'])} for row in rows]
+    html = get_template("components/pipeline_manager/ingest_pipeline_list_table.html").render({
+        'es_id': connection_id,
+        'rows': rows,
+        'rows_id': f'ingestRows-{connection_id}',
+    })
+    return HttpResponse(html)
+
+
+def _ingest_action(request, connection_id, action):
+    """Run a write action on one ingest pipeline and report it as JSON.
+
+    Args:
+        request: POST with ``pipeline`` (and ``new_name`` for rename).
+        connection_id: ``Connection`` primary key.
+        action: Callable ``(request) -> success message``.
+
+    Returns:
+        JsonResponse: ``{"success": true, "message": ...}`` or
+        ``{"success": false, "error": ...}``.
+    """
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'error': 'Method not allowed'}, status=405)
+    if not _centralized_connection(connection_id):
+        return JsonResponse({'success': False, 'error': 'Connection not found'}, status=404)
+    if not request.POST.get('pipeline'):
+        return JsonResponse({'success': False, 'error': 'Pipeline name is required'}, status=400)
+    try:
+        message = action(request)
+    except IngestPipelineError as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=400)
+    except Exception as e:
+        logger.exception(f"Ingest pipeline action failed on connection {connection_id}")
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+    finally:
+        cache.delete(_ingest_cache_key(connection_id))
+    logger.info(f"User '{request.user.username}': {message} (connection {connection_id})")
+    return JsonResponse({'success': True, 'message': message})
+
+
+@require_admin_role
+def DuplicateIngestPipeline(request, connection_id):
+    """Copy an ingest pipeline to ``"<name> (duplicate)"``.
+
+    Example:
+        ``POST /ConnectionManager/DuplicateIngestPipeline/3/`` with ``pipeline=logs-app``
+    """
+    def action(request):
+        new_name = duplicate_ingest_pipeline(connection_id, request.POST['pipeline'])
+        return f"Duplicated as '{new_name}'"
+    return _ingest_action(request, connection_id, action)
+
+
+@require_admin_role
+def RenameIngestPipeline(request, connection_id):
+    """Rename an ingest pipeline (copy to ``new_name``, then delete the original).
+
+    Example:
+        ``POST /ConnectionManager/RenameIngestPipeline/3/`` with ``pipeline=a&new_name=b``
+    """
+    def action(request):
+        old_name, new_name = request.POST['pipeline'], request.POST.get('new_name', '').strip()
+        rename_ingest_pipeline(connection_id, old_name, new_name)
+        return f"Renamed '{old_name}' to '{new_name}'"
+    return _ingest_action(request, connection_id, action)
+
+
+@require_admin_role
+def DeleteIngestPipeline(request, connection_id):
+    """Delete an ingest pipeline.
+
+    Example:
+        ``POST /ConnectionManager/DeleteIngestPipeline/3/`` with ``pipeline=logs-app``
+    """
+    def action(request):
+        delete_ingest_pipeline(connection_id, request.POST['pipeline'])
+        return f"Deleted '{request.POST['pipeline']}'"
+    return _ingest_action(request, connection_id, action)
 
 @require_admin_role
 def GetPolicyPipelines(request):

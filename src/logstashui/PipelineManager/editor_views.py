@@ -59,6 +59,43 @@ def _parse_queue_max_bytes(queue_max_bytes_str):
     return (1, 'gb')
 
 
+def IngestPipelineEditor(request):
+    """Render the editor for an Elasticsearch ingest pipeline (Text mode only for now).
+
+    The pipeline's current definition is fetched from Elasticsearch and shown
+    as pretty-printed JSON. If it can't be loaded, the page shows why instead.
+
+    Args:
+        es_id: CENTRALIZED connection pk.
+        pipeline: Ingest pipeline id.
+
+    Example:
+        ``GET /ConnectionManager/IngestPipelines/Editor/?es_id=3&pipeline=logs-app``
+    """
+    from PipelineManager.models import Connection
+    from Common.elastic_utils import get_ingest_pipeline
+
+    connection = Connection.objects.filter(
+        pk=request.GET.get('es_id') or None, connection_type=Connection.ConnectionType.CENTRALIZED
+    ).first()
+    pipeline = request.GET.get('pipeline', '')
+    if connection is None or not pipeline:
+        return HttpResponseBadRequest('A valid es_id and pipeline are required')
+
+    context = {'connection': connection, 'pipeline': pipeline, 'pipeline_json': None, 'error': None}
+    try:
+        definition = get_ingest_pipeline(connection.id, pipeline)
+    except Exception as e:
+        logger.exception(f"Couldn't load ingest pipeline '{pipeline}' from connection {connection.id}")
+        context['error'] = f"Couldn't load this pipeline from Elasticsearch: {e}"
+    else:
+        if definition is None:
+            context['error'] = f"Ingest pipeline '{pipeline}' doesn't exist on {connection.name}."
+        else:
+            context['pipeline_json'] = json.dumps(definition, indent=2)
+    return render(request, 'ingest_pipeline_editor.html', context)
+
+
 def PipelineEditor(request):
     """Render the pipeline editor for an agent policy or ES pipeline.
 
