@@ -60,10 +60,11 @@ def _parse_queue_max_bytes(queue_max_bytes_str):
 
 
 def IngestPipelineEditor(request):
-    """Render the editor for an Elasticsearch ingest pipeline (Text mode only for now).
+    """Render the editor for an Elasticsearch ingest pipeline (UI and Text modes).
 
-    The pipeline's current definition is fetched from Elasticsearch and shown
-    as pretty-printed JSON. If it can't be loaded, the page shows why instead.
+    The pipeline's current definition is fetched from Elasticsearch. If it
+    can't be loaded, the page shows why instead. A missing ``@custom``
+    pipeline opens empty, and saving creates it.
 
     Args:
         es_id: CENTRALIZED connection pk.
@@ -82,18 +83,144 @@ def IngestPipelineEditor(request):
     if connection is None or not pipeline:
         return HttpResponseBadRequest('A valid es_id and pipeline are required')
 
-    context = {'connection': connection, 'pipeline': pipeline, 'pipeline_json': None, 'error': None}
+    from PipelineManager.ingest_processors import processor_catalog
+
+    context = {
+        'connection': connection, 'pipeline': pipeline, 'pipeline_json': None, 'error': None,
+        'managed': False, 'catalog': processor_catalog(), 'is_new': False,
+        'custom_pipeline': None,
+    }
     try:
         definition = get_ingest_pipeline(connection.id, pipeline)
     except Exception as e:
         logger.exception(f"Couldn't load ingest pipeline '{pipeline}' from connection {connection.id}")
         context['error'] = f"Couldn't load this pipeline from Elasticsearch: {e}"
     else:
-        if definition is None:
+        if definition is None and pipeline.endswith('@custom'):
+            # Managed pipelines call their @custom hooks with ignore_missing_pipeline, so most don't exist yet.
+            context['pipeline_json'] = json.dumps({'processors': []}, indent=2)
+            context['is_new'] = True
+        elif definition is None:
             context['error'] = f"Ingest pipeline '{pipeline}' doesn't exist on {connection.name}."
         else:
             context['pipeline_json'] = json.dumps(definition, indent=2)
+            context['managed'] = bool((definition.get('_meta') or {}).get('managed'))
+            if context['managed']:
+                context.update(_custom_pipeline_context(connection, definition))
     return render(request, 'ingest_pipeline_editor.html', context)
+
+
+def _custom_pipeline_context(connection, definition):
+    """Point a managed pipeline's editor at the ``@custom`` pipeline it calls.
+
+    Fleet calls several (``global@custom`` … ``logs-ping_one.audit@custom``),
+    broadest first; the last one is specific to this pipeline's dataset.
+
+    Args:
+        connection: CENTRALIZED ``Connection``.
+        definition: The managed pipeline's definition.
+
+    Returns:
+        dict: ``custom_pipeline`` (``name``, ``url``, ``exists``, which is None
+        when Elasticsearch couldn't say), or {} when it calls none.
+
+    Example:
+        >>> _custom_pipeline_context(conn, {'processors': [{'pipeline': {'name': 'logs@custom'}}]})['custom_pipeline']['name']
+        'logs@custom'
+    """
+    from urllib.parse import urlencode
+    from django.urls import reverse
+    from Common.elastic_utils import get_ingest_pipeline
+    from PipelineManager.ingest_pipelines import pipeline_calls
+
+    names = list(dict.fromkeys(
+        name for name, _ in pipeline_calls(definition.get('processors')) if name.endswith('@custom')
+    ))
+    if not names:
+        return {}
+    target = names[-1]
+    try:
+        exists = get_ingest_pipeline(connection.id, target) is not None
+    except Exception:
+        exists = None
+    return {
+        'custom_pipeline': {
+            'name': target,
+            'exists': exists,
+            'url': f"{reverse('IngestPipelineEditor')}?{urlencode({'es_id': connection.id, 'pipeline': target})}",
+        },
+    }
+
+
+def _ingest_request(request):
+    """Return ``(connection, payload)`` for an ingest editor JSON POST, or ``(None, error response)``."""
+    from PipelineManager.models import Connection
+
+    if request.method != 'POST':
+        return None, JsonResponse({'success': False, 'error': 'Method not allowed'}, status=405)
+    try:
+        payload = json.loads(request.body or b'{}')
+    except ValueError:
+        return None, JsonResponse({'success': False, 'error': 'Request body must be JSON'}, status=400)
+    connection = Connection.objects.filter(
+        pk=payload.get('es_id') or None, connection_type=Connection.ConnectionType.CENTRALIZED
+    ).first()
+    if connection is None:
+        return None, JsonResponse({'success': False, 'error': 'Connection not found'}, status=404)
+    if not isinstance(payload.get('pipeline'), dict):
+        return None, JsonResponse({'success': False, 'error': 'pipeline must be a JSON object'}, status=400)
+    return connection, payload
+
+
+@require_admin_role
+def SaveIngestPipeline(request):
+    """Write an ingest pipeline from the editor (``PUT _ingest/pipeline/<name>``).
+
+    Body (JSON): ``es_id``, ``name`` and ``pipeline`` (the definition).
+    Timestamps Elasticsearch manages itself are dropped before writing.
+
+    Example:
+        ``POST /ConnectionManager/SaveIngestPipeline/`` with
+        ``{"es_id": 3, "name": "logs-app", "pipeline": {"processors": []}}``
+    """
+    from Common.elastic_utils import create_ingest_pipeline, elasticsearch_error_message, writable_pipeline
+
+    connection, payload = _ingest_request(request)
+    if connection is None:
+        return payload
+    name = payload.get('name') or ''
+    if not name:
+        return JsonResponse({'success': False, 'error': 'Pipeline name is required'}, status=400)
+    try:
+        create_ingest_pipeline(connection.id, name, writable_pipeline(payload['pipeline']))
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': elasticsearch_error_message(e)}, status=400)
+    logger.info(f"User '{request.user.username}' saved ingest pipeline '{name}' on connection {connection.id}")
+    return JsonResponse({'success': True, 'message': f"Saved '{name}'"})
+
+
+def SimulateIngestPipeline(request):
+    """Run the editor's current pipeline against test documents with per-processor results.
+
+    Body (JSON): ``es_id``, ``pipeline`` and ``docs`` (Elasticsearch simulate documents).
+
+    Example:
+        ``POST /ConnectionManager/SimulateIngestPipeline/`` with
+        ``{"es_id": 3, "pipeline": {...}, "docs": [{"_source": {"message": "hi"}}]}``
+    """
+    from Common.elastic_utils import elasticsearch_error_message, simulate_ingest_pipeline_verbose, writable_pipeline
+
+    connection, payload = _ingest_request(request)
+    if connection is None:
+        return payload
+    docs = payload.get('docs')
+    if not isinstance(docs, list) or not docs:
+        return JsonResponse({'success': False, 'error': 'Add at least one document'}, status=400)
+    try:
+        result = simulate_ingest_pipeline_verbose(connection.id, writable_pipeline(payload['pipeline']), docs)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': elasticsearch_error_message(e)}, status=400)
+    return JsonResponse({'success': True, 'result': result})
 
 
 def PipelineEditor(request):

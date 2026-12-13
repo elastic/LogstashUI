@@ -530,6 +530,50 @@ def simulate_ingest_pipeline(connection_id, pipeline_definition, documents):
         raise
 
 
+def simulate_ingest_pipeline_verbose(connection_id, pipeline_definition, docs):
+    """Run ``_ingest/pipeline/_simulate?verbose`` and return per-processor results.
+
+    Args:
+        connection_id: Primary key of a CENTRALIZED ``Connection``.
+        pipeline_definition: Pipeline body (``processors``, optional ``on_failure``).
+        docs: Documents as Elasticsearch expects them, e.g.
+            ``[{"_index": "logs", "_source": {"message": "hi"}}]``.
+
+    Returns:
+        dict: ``{"docs": [{"processor_results": [...]}, ...]}``.
+
+    Example:
+        >>> simulate_ingest_pipeline_verbose(3, {'processors': [{'lowercase': {'field': 'm'}}]},
+        ...                                  [{'_source': {'m': 'HI'}}])['docs'][0]['processor_results'][0]['status']
+        'success'
+    """
+    es_client = get_elastic_connection(connection_id)
+    return dict(es_client.ingest.simulate(pipeline=pipeline_definition, docs=docs, verbose=True))
+
+
+def elasticsearch_error_message(exc):
+    """Return the readable reason from an Elasticsearch client error.
+
+    Args:
+        exc: Any exception; ``ApiError`` bodies carry ``error.root_cause[0].reason``.
+
+    Returns:
+        str: The root cause reason, else the top-level reason, else ``str(exc)``.
+
+    Example:
+        >>> elasticsearch_error_message(ValueError('boom'))
+        'boom'
+    """
+    body = getattr(exc, 'body', None)
+    error = body.get('error') if isinstance(body, dict) else None
+    if isinstance(error, dict):
+        causes = error.get('root_cause') or [{}]
+        reason = causes[0].get('reason') or error.get('reason')
+        if reason:
+            return reason
+    return str(exc)
+
+
 def create_index_template(connection_id, template_name, template_definition):
     """Put an index template.
 
@@ -1174,7 +1218,7 @@ def get_ingest_pipeline(connection_id, pipeline_id):
 SYSTEM_PIPELINE_FIELDS = ('created_date', 'created_date_millis', 'modified_date', 'modified_date_millis')
 
 
-def _writable_pipeline(definition):
+def writable_pipeline(definition):
     """Drop fields Elasticsearch sets itself and refuses on ``PUT _ingest/pipeline``."""
     return {key: value for key, value in definition.items() if key not in SYSTEM_PIPELINE_FIELDS}
 
@@ -1209,7 +1253,7 @@ def duplicate_ingest_pipeline(connection_id, pipeline_id):
     while get_ingest_pipeline(connection_id, new_id) is not None:
         new_id = f'{pipeline_id} (duplicate {copy_number})'
         copy_number += 1
-    create_ingest_pipeline(connection_id, new_id, _writable_pipeline(definition))
+    create_ingest_pipeline(connection_id, new_id, writable_pipeline(definition))
     logger.info(f"Duplicated ingest pipeline '{pipeline_id}' as '{new_id}'")
     return new_id
 
@@ -1241,7 +1285,7 @@ def rename_ingest_pipeline(connection_id, pipeline_id, new_id):
         raise IngestPipelineError(f"Ingest pipeline '{pipeline_id}' does not exist")
     if get_ingest_pipeline(connection_id, new_id) is not None:
         raise IngestPipelineError(f"An ingest pipeline named '{new_id}' already exists")
-    create_ingest_pipeline(connection_id, new_id, _writable_pipeline(definition))
+    create_ingest_pipeline(connection_id, new_id, writable_pipeline(definition))
     try:
         delete_ingest_pipeline(connection_id, pipeline_id)
     except Exception as e:

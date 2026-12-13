@@ -1,0 +1,1822 @@
+{
+  "source": {
+    "repository": "elastic/elasticsearch-specification",
+    "branch": "main",
+    "generated": "2026-12-12T16:36:00Z"
+  },
+  "common": [
+    {
+      "name": "description",
+      "widget": "text",
+      "required": false,
+      "description": "Description of the processor.\nUseful for describing the purpose of the processor or its configuration."
+    },
+    {
+      "name": "if",
+      "widget": "painless",
+      "required": false,
+      "description": "Conditionally execute the processor."
+    },
+    {
+      "name": "ignore_failure",
+      "widget": "boolean",
+      "required": false,
+      "description": "Ignore failures for the processor."
+    },
+    {
+      "name": "tag",
+      "widget": "text",
+      "required": false,
+      "description": "Identifier for the processor.\nUseful for debugging and metrics."
+    }
+  ],
+  "processors": {
+    "append": {
+      "description": "Appends one or more values to an existing array if the field already exists and it is an array.\nConverts a scalar to an array and appends one or more values to it if the field exists and it is a scalar.\nCreates an array containing the provided values if the field doesn’t exist.\nAccepts a single value or an array of values.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/append-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to be appended to.\nSupports template snippets."
+        },
+        {
+          "name": "value",
+          "widget": "value",
+          "required": false,
+          "description": "The value to be appended. Supports template snippets. May specify only one of `value` or `copy_from`."
+        },
+        {
+          "name": "media_type",
+          "widget": "text",
+          "required": false,
+          "description": "The media type for encoding `value`.\nApplies only when value is a template snippet.\nMust be one of `application/json`, `text/plain`, or `application/x-www-form-urlencoded`.",
+          "default": "application/json"
+        },
+        {
+          "name": "copy_from",
+          "widget": "field",
+          "required": false,
+          "description": "The origin field which will be appended to `field`, cannot set `value` simultaneously."
+        },
+        {
+          "name": "allow_duplicates",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `false`, the processor does not append values already present in the field.",
+          "default": true
+        },
+        {
+          "name": "ignore_empty_values",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true`, the processor will skip empty values from the source (e.g. empty strings, and null values),\nrather than appending them to the field.",
+          "default": false
+        }
+      ]
+    },
+    "attachment": {
+      "description": "The attachment processor lets Elasticsearch extract file attachments in common formats (such as PPT, XLS, and PDF) by using the Apache text extraction library Tika.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/attachment",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to get the base64 encoded field from."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and field does not exist, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "indexed_chars",
+          "widget": "number",
+          "required": false,
+          "description": "The number of chars being used for extraction to prevent huge fields.\nUse `-1` for no limit.",
+          "default": 100000
+        },
+        {
+          "name": "indexed_chars_field",
+          "widget": "field",
+          "required": false,
+          "description": "Field name from which you can overwrite the number of chars being used for extraction.",
+          "default": null
+        },
+        {
+          "name": "max_field_bytes",
+          "widget": "text",
+          "required": false,
+          "description": "Maximum allowed size of the attachment `field` value in bytes: length of a string (if base64 in JSON,\nchecked before base64 decoding) or byte array length for binary (for example, CBOR).\nIf set to `-1`, there is no per-processor limit.\nThe node setting `ingest.attachment.max_field_size` also applies.",
+          "default": -1
+        },
+        {
+          "name": "properties",
+          "widget": "list",
+          "required": false,
+          "description": "Array of properties to select to be stored.\nCan be `content`, `title`, `name`, `author`, `keywords`, `date`, `content_type`, `content_length`, `language`."
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field that will hold the attachment information.",
+          "default": "attachment"
+        },
+        {
+          "name": "remove_binary",
+          "widget": "boolean",
+          "required": false,
+          "description": "If true, the binary field will be removed from the document",
+          "default": false
+        },
+        {
+          "name": "resource_name",
+          "widget": "text",
+          "required": false,
+          "description": "Field containing the name of the resource to decode.\nIf specified, the processor passes this resource name to the underlying Tika library to enable Resource Name Based Detection."
+        }
+      ]
+    },
+    "bytes": {
+      "description": "Converts a human readable byte value (for example `1kb`) to its value in bytes (for example `1024`).\nIf the field is an array of strings, all members of the array will be converted.\nSupported human readable units are \"b\", \"kb\", \"mb\", \"gb\", \"tb\", \"pb\" case insensitive.\nAn error will occur if the field is not a supported format or resultant value exceeds 2^63.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/bytes-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to convert."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist or is `null`, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field to assign the converted value to.\nBy default, the field is updated in-place.",
+          "default": "field"
+        }
+      ]
+    },
+    "cef": {
+      "description": "Converts a CEF message into a structured format.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/cef-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field containing the CEF message."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist or is `null`, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field to assign the converted value to.\nBy default, the `target_field` is 'cef'",
+          "default": "'cef'"
+        },
+        {
+          "name": "ignore_empty_values",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and value is anempty string in extensions, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "timezone",
+          "widget": "text",
+          "required": false,
+          "description": "The timezone to use when parsing the date and when date math index supports resolves expressions into concrete index names.",
+          "default": "UTC"
+        }
+      ]
+    },
+    "circle": {
+      "description": "Converts circle definitions of shapes to regular polygons which approximate them.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/ingest-circle-processor",
+      "fields": [
+        {
+          "name": "error_distance",
+          "widget": "number",
+          "required": true,
+          "description": "The difference between the resulting inscribed distance from center to side and the circle’s radius (measured in meters for `geo_shape`, unit-less for `shape`)."
+        },
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to interpret as a circle. Either a string in WKT format or a map for GeoJSON."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "shape_type",
+          "widget": "select",
+          "required": true,
+          "description": "Which field mapping type is to be used when processing the circle: `geo_shape` or `shape`.",
+          "options": [
+            "geo_shape",
+            "shape"
+          ]
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field to assign the polygon shape to\nBy default, the field is updated in-place."
+        }
+      ]
+    },
+    "community_id": {
+      "description": "Computes the Community ID for network flow data as defined in the\nCommunity ID Specification. You can use a community ID to correlate network\nevents related to a single flow.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/community-id-processor",
+      "fields": [
+        {
+          "name": "source_ip",
+          "widget": "field",
+          "required": false,
+          "description": "Field containing the source IP address.",
+          "default": "source.ip"
+        },
+        {
+          "name": "source_port",
+          "widget": "field",
+          "required": false,
+          "description": "Field containing the source port.",
+          "default": "source.port"
+        },
+        {
+          "name": "destination_ip",
+          "widget": "field",
+          "required": false,
+          "description": "Field containing the destination IP address.",
+          "default": "destination.ip"
+        },
+        {
+          "name": "destination_port",
+          "widget": "field",
+          "required": false,
+          "description": "Field containing the destination port.",
+          "default": "destination.port"
+        },
+        {
+          "name": "iana_number",
+          "widget": "field",
+          "required": false,
+          "description": "Field containing the IANA number.",
+          "default": "network.iana_number"
+        },
+        {
+          "name": "icmp_type",
+          "widget": "field",
+          "required": false,
+          "description": "Field containing the ICMP type.",
+          "default": "icmp.type"
+        },
+        {
+          "name": "icmp_code",
+          "widget": "field",
+          "required": false,
+          "description": "Field containing the ICMP code.",
+          "default": "icmp.code"
+        },
+        {
+          "name": "transport",
+          "widget": "field",
+          "required": false,
+          "description": "Field containing the transport protocol name or number. Used only when the\niana_number field is not present. The following protocol names are currently\nsupported: eigrp, gre, icmp, icmpv6, igmp, ipv6-icmp, ospf, pim, sctp, tcp, udp",
+          "default": "network.transport"
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "Output field for the community ID.",
+          "default": "network.community_id"
+        },
+        {
+          "name": "seed",
+          "widget": "number",
+          "required": false,
+          "description": "Seed for the community ID hash. Must be between 0 and 65535 (inclusive). The\nseed can prevent hash collisions between network domains, such as a staging\nand production network that use the same addressing scheme.",
+          "default": 0
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If true and any required fields are missing, the processor quietly exits\nwithout modifying the document.",
+          "default": true
+        }
+      ]
+    },
+    "convert": {
+      "description": "Converts a field in the currently ingested document to a different type, such as converting a string to an integer.\nIf the field value is an array, all members will be converted.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/convert-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field whose value is to be converted."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist or is `null`, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field to assign the converted value to.\nBy default, the `field` is updated in-place.",
+          "default": "field"
+        },
+        {
+          "name": "type",
+          "widget": "select",
+          "required": true,
+          "description": "The type to convert the existing value to.",
+          "options": [
+            "integer",
+            "long",
+            "double",
+            "float",
+            "boolean",
+            "ip",
+            "string",
+            "auto"
+          ]
+        }
+      ]
+    },
+    "csv": {
+      "description": "Extracts fields from CSV line out of a single text field within a document.\nAny empty field in CSV will be skipped.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/csv-processor",
+      "fields": [
+        {
+          "name": "empty_value",
+          "widget": "value",
+          "required": false,
+          "description": "Value used to fill empty fields.\nEmpty fields are skipped if this is not provided.\nAn empty field is one with no value (2 consecutive separators) or empty quotes (`\"\"`)."
+        },
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to extract data from."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist, the processor quietly exits without modifying the document."
+        },
+        {
+          "name": "quote",
+          "widget": "text",
+          "required": false,
+          "description": "Quote used in CSV, has to be single character string.",
+          "default": "\""
+        },
+        {
+          "name": "separator",
+          "widget": "text",
+          "required": false,
+          "description": "Separator used in CSV, has to be single character string.",
+          "default": ","
+        },
+        {
+          "name": "target_fields",
+          "widget": "fields",
+          "required": true,
+          "description": "The array of fields to assign extracted values to."
+        },
+        {
+          "name": "trim",
+          "widget": "boolean",
+          "required": false,
+          "description": "Trim whitespaces in unquoted fields."
+        }
+      ]
+    },
+    "date": {
+      "description": "Parses dates from fields, and then uses the date or timestamp as the timestamp for the document.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/date-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to get the date from."
+        },
+        {
+          "name": "formats",
+          "widget": "list",
+          "required": true,
+          "description": "An array of the expected date formats.\nCan be a java time pattern or one of the following formats: ISO8601, UNIX, UNIX_MS, or TAI64N."
+        },
+        {
+          "name": "locale",
+          "widget": "text",
+          "required": false,
+          "description": "The locale to use when parsing the date, relevant when parsing month names or week days.\nSupports template snippets.",
+          "default": "ENGLISH"
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field that will hold the parsed date.",
+          "default": "@timestamp"
+        },
+        {
+          "name": "timezone",
+          "widget": "text",
+          "required": false,
+          "description": "The timezone to use when parsing the date.\nSupports template snippets.",
+          "default": "UTC"
+        },
+        {
+          "name": "output_format",
+          "widget": "text",
+          "required": false,
+          "description": "The format to use when writing the date to target_field. Must be a valid\njava time pattern.",
+          "default": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX"
+        }
+      ]
+    },
+    "date_index_name": {
+      "description": "The purpose of this processor is to point documents to the right time based index based on a date or timestamp field in a document by using the date math index name support.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/date-index-name-processor",
+      "fields": [
+        {
+          "name": "date_formats",
+          "widget": "list",
+          "required": false,
+          "description": "An array of the expected date formats for parsing dates / timestamps in the document being preprocessed.\nCan be a java time pattern or one of the following formats: ISO8601, UNIX, UNIX_MS, or TAI64N."
+        },
+        {
+          "name": "date_rounding",
+          "widget": "text",
+          "required": true,
+          "description": "How to round the date when formatting the date into the index name. Valid values are:\n`y` (year), `M` (month), `w` (week), `d` (day), `h` (hour), `m` (minute) and `s` (second).\nSupports template snippets."
+        },
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to get the date or timestamp from."
+        },
+        {
+          "name": "index_name_format",
+          "widget": "text",
+          "required": false,
+          "description": "The format to be used when printing the parsed date into the index name.\nA valid java time pattern is expected here.\nSupports template snippets.",
+          "default": "yyyy-MM-dd"
+        },
+        {
+          "name": "index_name_prefix",
+          "widget": "text",
+          "required": false,
+          "description": "A prefix of the index name to be prepended before the printed date.\nSupports template snippets."
+        },
+        {
+          "name": "locale",
+          "widget": "text",
+          "required": false,
+          "description": "The locale to use when parsing the date from the document being preprocessed, relevant when parsing month names or week days.",
+          "default": "ENGLISH"
+        },
+        {
+          "name": "timezone",
+          "widget": "text",
+          "required": false,
+          "description": "The timezone to use when parsing the date and when date math index supports resolves expressions into concrete index names.",
+          "default": "UTC"
+        }
+      ]
+    },
+    "dissect": {
+      "description": "Extracts structured fields out of a single text field by matching the text field against a delimiter-based pattern.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/dissect-processor",
+      "fields": [
+        {
+          "name": "append_separator",
+          "widget": "text",
+          "required": false,
+          "description": "The character(s) that separate the appended fields.",
+          "default": ""
+        },
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to dissect."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist or is `null`, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "pattern",
+          "widget": "text",
+          "required": true,
+          "description": "The pattern to apply to the field."
+        }
+      ]
+    },
+    "dot_expander": {
+      "description": "Expands a field with dots into an object field.\nThis processor allows fields with dots in the name to be accessible by other processors in the pipeline.\nOtherwise these fields can’t be accessed by any processor.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/dot-expand-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to expand into an object field.\nIf set to `*`, all top-level fields will be expanded."
+        },
+        {
+          "name": "override",
+          "widget": "boolean",
+          "required": false,
+          "description": "Controls the behavior when there is already an existing nested object that conflicts with the expanded field.\nWhen `false`, the processor will merge conflicts by combining the old and the new values into an array.\nWhen `true`, the value from the expanded field will overwrite the existing value.",
+          "default": false
+        },
+        {
+          "name": "path",
+          "widget": "text",
+          "required": false,
+          "description": "The field that contains the field to expand.\nOnly required if the field to expand is part another object field, because the `field` option can only understand leaf fields."
+        }
+      ]
+    },
+    "drop": {
+      "description": "Drops the document without raising any errors.\nThis is useful to prevent the document from getting indexed based on some condition.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/drop-processor",
+      "fields": []
+    },
+    "enrich": {
+      "description": "The `enrich` processor can enrich documents with data from another index.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/enrich-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field in the input document that matches the policies match_field used to retrieve the enrichment data.\nSupports template snippets."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "max_matches",
+          "widget": "number",
+          "required": false,
+          "description": "The maximum number of matched documents to include under the configured target field.\nThe `target_field` will be turned into a json array if `max_matches` is higher than 1, otherwise `target_field` will become a json object.\nIn order to avoid documents getting too large, the maximum allowed value is 128.",
+          "default": 1
+        },
+        {
+          "name": "override",
+          "widget": "boolean",
+          "required": false,
+          "description": "If processor will update fields with pre-existing non-null-valued field.\nWhen set to `false`, such fields will not be touched.",
+          "default": true
+        },
+        {
+          "name": "policy_name",
+          "widget": "text",
+          "required": true,
+          "description": "The name of the enrich policy to use."
+        },
+        {
+          "name": "shape_relation",
+          "widget": "select",
+          "required": false,
+          "description": "A spatial relation operator used to match the geoshape of incoming documents to documents in the enrich index.\nThis option is only used for `geo_match` enrich policy types.",
+          "options": [
+            "intersects",
+            "disjoint",
+            "within",
+            "contains"
+          ],
+          "default": "intersects"
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": true,
+          "description": "Field added to incoming documents to contain enrich data. This field contains both the `match_field` and `enrich_fields` specified in the enrich policy.\nSupports template snippets."
+        }
+      ]
+    },
+    "fail": {
+      "description": "Raises an exception.\nThis is useful for when you expect a pipeline to fail and want to relay a specific message to the requester.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/fail-processor",
+      "fields": [
+        {
+          "name": "message",
+          "widget": "text",
+          "required": true,
+          "description": "The error message thrown by the processor.\nSupports template snippets."
+        }
+      ]
+    },
+    "fingerprint": {
+      "description": "Computes a hash of the document’s content. You can use this hash for\ncontent fingerprinting.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/fingerprint-processor",
+      "fields": [
+        {
+          "name": "fields",
+          "widget": "fields",
+          "required": true,
+          "description": "Array of fields to include in the fingerprint. For objects, the processor\nhashes both the field key and value. For other fields, the processor hashes\nonly the field value."
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "Output field for the fingerprint.",
+          "default": "fingerprint"
+        },
+        {
+          "name": "salt",
+          "widget": "text",
+          "required": false,
+          "description": "Salt value for the hash function."
+        },
+        {
+          "name": "method",
+          "widget": "select",
+          "required": false,
+          "description": "The hash method used to compute the fingerprint. Must be one of MD5, SHA-1,\nSHA-256, SHA-512, or MurmurHash3.",
+          "options": [
+            "MD5",
+            "SHA-1",
+            "SHA-256",
+            "SHA-512",
+            "MurmurHash3"
+          ],
+          "default": "SHA-1"
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If true, the processor ignores any missing fields. If all fields are\nmissing, the processor silently exits without modifying the document.",
+          "default": false
+        }
+      ]
+    },
+    "foreach": {
+      "description": "Runs an ingest processor on each element of an array or object.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/foreach-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "Field containing array or object values."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true`, the processor silently exits without changing the document if the `field` is `null` or missing.",
+          "default": false
+        },
+        {
+          "name": "processor",
+          "widget": "processor",
+          "required": true,
+          "description": "Ingest processor to run on each element."
+        }
+      ]
+    },
+    "geo_grid": {
+      "description": "Converts geo-grid definitions of grid tiles or cells to regular bounding boxes or polygons which describe their shape.\nThis is useful if there is a need to interact with the tile shapes as spatially indexable fields.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/ingest-geo-grid-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "text",
+          "required": true,
+          "description": "The field to interpret as a geo-tile.=\nThe field format is determined by the `tile_type`."
+        },
+        {
+          "name": "tile_type",
+          "widget": "select",
+          "required": true,
+          "description": "Three tile formats are understood: geohash, geotile and geohex.",
+          "options": [
+            "geotile",
+            "geohex",
+            "geohash"
+          ]
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field to assign the polygon shape to, by default, the `field` is updated in-place.",
+          "default": "field"
+        },
+        {
+          "name": "parent_field",
+          "widget": "field",
+          "required": false,
+          "description": "If specified and a parent tile exists, save that tile address to this field."
+        },
+        {
+          "name": "children_field",
+          "widget": "field",
+          "required": false,
+          "description": "If specified and children tiles exist, save those tile addresses to this field as an array of strings."
+        },
+        {
+          "name": "non_children_field",
+          "widget": "field",
+          "required": false,
+          "description": "If specified and intersecting non-child tiles exist, save their addresses to this field as an array of strings."
+        },
+        {
+          "name": "precision_field",
+          "widget": "field",
+          "required": false,
+          "description": "If specified, save the tile precision (zoom) as an integer to this field."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "target_format",
+          "widget": "select",
+          "required": false,
+          "description": "Which format to save the generated polygon in.",
+          "options": [
+            "geojson",
+            "wkt"
+          ],
+          "default": "geojson"
+        }
+      ]
+    },
+    "geoip": {
+      "description": "The `geoip` processor adds information about the geographical location of an IPv4 or IPv6 address.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/geoip-processor",
+      "fields": [
+        {
+          "name": "database_file",
+          "widget": "text",
+          "required": false,
+          "description": "The database filename referring to a database the module ships with (GeoLite2-City.mmdb, GeoLite2-Country.mmdb, or GeoLite2-ASN.mmdb) or a custom database in the ingest-geoip config directory.",
+          "default": "GeoLite2-City.mmdb"
+        },
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to get the ip address from for the geographical lookup."
+        },
+        {
+          "name": "first_only",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true`, only the first found geoip data will be returned, even if the field contains an array.",
+          "default": true
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "properties",
+          "widget": "list",
+          "required": false,
+          "description": "Controls what properties are added to the `target_field` based on the geoip lookup."
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field that will hold the geographical information looked up from the MaxMind database.",
+          "default": "geoip"
+        },
+        {
+          "name": "download_database_on_pipeline_creation",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` (and if `ingest.geoip.downloader.eager.download` is `false`), the missing database is downloaded when the pipeline is created.\nElse, the download is triggered by when the pipeline is used as the `default_pipeline` or `final_pipeline` in an index."
+        }
+      ]
+    },
+    "grok": {
+      "description": "Extracts structured fields out of a single text field within a document.\nYou choose which field to extract matched fields from, as well as the grok pattern you expect will match.\nA grok pattern is like a regular expression that supports aliased expressions that can be reused.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/grok-processor",
+      "fields": [
+        {
+          "name": "ecs_compatibility",
+          "widget": "text",
+          "required": false,
+          "description": "Must be disabled or v1. If v1, the processor uses patterns with Elastic\nCommon Schema (ECS) field names.",
+          "default": "disabled"
+        },
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to use for grok expression parsing."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist or is `null`, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "pattern_definitions",
+          "widget": "json",
+          "required": false,
+          "description": "A map of pattern-name and pattern tuples defining custom patterns to be used by the current processor.\nPatterns matching existing names will override the pre-existing definition."
+        },
+        {
+          "name": "patterns",
+          "widget": "list",
+          "required": true,
+          "description": "An ordered list of grok expression to match and extract named captures with.\nReturns on the first expression in the list that matches."
+        },
+        {
+          "name": "trace_match",
+          "widget": "boolean",
+          "required": false,
+          "description": "When `true`, `_ingest._grok_match_index` will be inserted into your matched document’s metadata with the index into the pattern found in `patterns` that matched.",
+          "default": false
+        },
+        {
+          "name": "validate_only",
+          "widget": "boolean",
+          "required": false,
+          "description": "When `true`, the processor does matching but does not extract structured fields",
+          "default": false
+        }
+      ]
+    },
+    "gsub": {
+      "description": "Converts a string field by applying a regular expression and a replacement.\nIf the field is an array of string, all members of the array will be converted.\nIf any non-string values are encountered, the processor will throw an exception.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/gsub-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to apply the replacement to."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist or is `null`, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "pattern",
+          "widget": "text",
+          "required": true,
+          "description": "The pattern to be replaced."
+        },
+        {
+          "name": "replacement",
+          "widget": "text",
+          "required": true,
+          "description": "The string to replace the matching patterns with."
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field to assign the converted value to\nBy default, the `field` is updated in-place.",
+          "default": "field"
+        }
+      ]
+    },
+    "html_strip": {
+      "description": "Removes HTML tags from the field.\nIf the field is an array of strings, HTML tags will be removed from all members of the array.",
+      "doc_url": "https://www.elastic.co/docs/reference/ingest-processor/htmlstrip-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The string-valued field to remove HTML tags from."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist or is `null`, the processor quietly exits without modifying the document,",
+          "default": false
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field to assign the converted value to\nBy default, the `field` is updated in-place.",
+          "default": "field"
+        }
+      ]
+    },
+    "inference": {
+      "description": "Uses a pre-trained data frame analytics model or a model deployed for natural language processing tasks to infer against the data that is being ingested in the pipeline.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/inference-processor",
+      "fields": [
+        {
+          "name": "model_id",
+          "widget": "text",
+          "required": true,
+          "description": "The ID or alias for the trained model, or the ID of the deployment."
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "Field added to incoming documents to contain results objects.",
+          "default": "ml.inference.<processor_tag>"
+        },
+        {
+          "name": "field_map",
+          "widget": "json",
+          "required": false,
+          "description": "Maps the document field names to the known field names of the model.\nThis mapping takes precedence over any default mappings provided in the model configuration."
+        },
+        {
+          "name": "inference_config",
+          "widget": "json",
+          "required": false,
+          "description": "Contains the inference type and its options."
+        },
+        {
+          "name": "input_output",
+          "widget": "text",
+          "required": false,
+          "description": "Input fields for inference and output (destination) fields for the inference results.\nThis option is incompatible with the target_field and field_map options."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If true and any of the input fields defined in input_ouput are missing\nthen those missing fields are quietly ignored, otherwise a missing field causes a failure.\nOnly applies when using input_output configurations to explicitly list the input fields."
+        }
+      ]
+    },
+    "ip_location": {
+      "description": "Currently an undocumented alias for GeoIP Processor.",
+      "doc_url": "",
+      "fields": [
+        {
+          "name": "database_file",
+          "widget": "text",
+          "required": false,
+          "description": "The database filename referring to a database the module ships with (GeoLite2-City.mmdb, GeoLite2-Country.mmdb, or GeoLite2-ASN.mmdb) or a custom database in the ingest-geoip config directory.",
+          "default": "GeoLite2-City.mmdb"
+        },
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to get the ip address from for the geographical lookup."
+        },
+        {
+          "name": "first_only",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true`, only the first found IP location data will be returned, even if the field contains an array.",
+          "default": true
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "properties",
+          "widget": "list",
+          "required": false,
+          "description": "Controls what properties are added to the `target_field` based on the IP location lookup."
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field that will hold the geographical information looked up from the MaxMind database.",
+          "default": "geoip"
+        },
+        {
+          "name": "download_database_on_pipeline_creation",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` (and if `ingest.geoip.downloader.eager.download` is `false`), the missing database is downloaded when the pipeline is created.\nElse, the download is triggered by when the pipeline is used as the `default_pipeline` or `final_pipeline` in an index."
+        }
+      ]
+    },
+    "join": {
+      "description": "Joins each element of an array into a single string using a separator character between each element.\nThrows an error when the field is not an array.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/join-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "Field containing array values to join."
+        },
+        {
+          "name": "separator",
+          "widget": "text",
+          "required": true,
+          "description": "The separator character."
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field to assign the joined value to.\nBy default, the field is updated in-place.",
+          "default": "field"
+        }
+      ]
+    },
+    "json": {
+      "description": "Parses a string containing JSON data into a structured object, string, or other value.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/json-processor",
+      "fields": [
+        {
+          "name": "add_to_root",
+          "widget": "boolean",
+          "required": false,
+          "description": "Flag that forces the parsed JSON to be added at the top level of the document.\n`target_field` must not be set when this option is chosen.",
+          "default": false
+        },
+        {
+          "name": "add_to_root_conflict_strategy",
+          "widget": "select",
+          "required": false,
+          "description": "When set to `replace`, root fields that conflict with fields from the parsed JSON will be overridden.\nWhen set to `merge`, conflicting fields will be merged.\nOnly applicable `if add_to_root` is set to true.",
+          "options": [
+            "replace",
+            "merge"
+          ]
+        },
+        {
+          "name": "allow_duplicate_keys",
+          "widget": "boolean",
+          "required": false,
+          "description": "When set to `true`, the JSON parser will not fail if the JSON contains duplicate keys.\nInstead, the last encountered value for any duplicate key wins.",
+          "default": false
+        },
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to be parsed."
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field that the converted structured object will be written into.\nAny existing content in this field will be overwritten.",
+          "default": "field"
+        }
+      ]
+    },
+    "kv": {
+      "description": "This processor helps automatically parse messages (or specific event fields) which are of the `foo=bar` variety.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/kv-processor",
+      "fields": [
+        {
+          "name": "exclude_keys",
+          "widget": "list",
+          "required": false,
+          "description": "List of keys to exclude from document."
+        },
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to be parsed.\nSupports template snippets."
+        },
+        {
+          "name": "field_split",
+          "widget": "text",
+          "required": true,
+          "description": "Regex pattern to use for splitting key-value pairs."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist or is `null`, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "include_keys",
+          "widget": "list",
+          "required": false,
+          "description": "List of keys to filter and insert into document.\nDefaults to including all keys."
+        },
+        {
+          "name": "prefix",
+          "widget": "text",
+          "required": false,
+          "description": "Prefix to be added to extracted keys.",
+          "default": null
+        },
+        {
+          "name": "strip_brackets",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true`. strip brackets `()`, `<>`, `[]` as well as quotes `'` and `\"` from extracted values.",
+          "default": false
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field to insert the extracted keys into.\nDefaults to the root of the document.\nSupports template snippets."
+        },
+        {
+          "name": "trim_key",
+          "widget": "text",
+          "required": false,
+          "description": "String of characters to trim from extracted keys."
+        },
+        {
+          "name": "trim_value",
+          "widget": "text",
+          "required": false,
+          "description": "String of characters to trim from extracted values."
+        },
+        {
+          "name": "value_split",
+          "widget": "text",
+          "required": true,
+          "description": "Regex pattern to use for splitting the key from the value within a key-value pair."
+        }
+      ]
+    },
+    "lowercase": {
+      "description": "Converts a string to its lowercase equivalent.\nIf the field is an array of strings, all members of the array will be converted.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/lowercase-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to make lowercase."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist or is `null`, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field to assign the converted value to.\nBy default, the field is updated in-place.",
+          "default": "field"
+        }
+      ]
+    },
+    "network_direction": {
+      "description": "Calculates the network direction given a source IP address, destination IP\naddress, and a list of internal networks.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/network-direction-processor",
+      "fields": [
+        {
+          "name": "source_ip",
+          "widget": "field",
+          "required": false,
+          "description": "Field containing the source IP address.",
+          "default": "source.ip"
+        },
+        {
+          "name": "destination_ip",
+          "widget": "field",
+          "required": false,
+          "description": "Field containing the destination IP address.",
+          "default": "destination.ip"
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "Output field for the network direction.",
+          "default": "network.direction"
+        },
+        {
+          "name": "internal_networks",
+          "widget": "list",
+          "required": false,
+          "description": "List of internal networks. Supports IPv4 and IPv6 addresses and ranges in\nCIDR notation. Also supports the named ranges listed below. These may be\nconstructed with template snippets. Must specify only one of\ninternal_networks or internal_networks_field."
+        },
+        {
+          "name": "internal_networks_field",
+          "widget": "field",
+          "required": false,
+          "description": "A field on the given document to read the internal_networks configuration\nfrom."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If true and any required fields are missing, the processor quietly exits\nwithout modifying the document.",
+          "default": true
+        }
+      ]
+    },
+    "normalize_for_stream": {
+      "description": "Detects whether a document is OpenTelemetry-compliant and, if not, normalizes it so that it can be queried by clients that expect either ECS or OpenTelemetry Semantic Conventions formats.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/normalize-for-stream",
+      "fields": []
+    },
+    "pipeline": {
+      "description": "Executes another pipeline.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/pipeline-processor",
+      "fields": [
+        {
+          "name": "name",
+          "widget": "text",
+          "required": true,
+          "description": "The name of the pipeline to execute.\nSupports template snippets."
+        },
+        {
+          "name": "ignore_missing_pipeline",
+          "widget": "boolean",
+          "required": false,
+          "description": "Whether to ignore missing pipelines instead of failing.",
+          "default": false
+        }
+      ]
+    },
+    "recover_failure_document": {
+      "description": "Recovers documents that have been stored in a data stream's failure store by restoring them to their original format.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/recover-failure-document-processor",
+      "fields": []
+    },
+    "redact": {
+      "description": "The Redact processor uses the Grok rules engine to obscure text in the input document matching the given Grok patterns.\nThe processor can be used to obscure Personal Identifying Information (PII) by configuring it to detect known patterns such as email or IP addresses.\nText that matches a Grok pattern is replaced with a configurable string such as `<EMAIL>` where an email address is matched or simply replace all matches with the text `<REDACTED>` if preferred.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/redact-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to be redacted"
+        },
+        {
+          "name": "patterns",
+          "widget": "list",
+          "required": true,
+          "description": "A list of grok expressions to match and redact named captures with"
+        },
+        {
+          "name": "pattern_definitions",
+          "widget": "json",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "prefix",
+          "widget": "text",
+          "required": false,
+          "description": "Start a redacted section with this token",
+          "default": "<"
+        },
+        {
+          "name": "suffix",
+          "widget": "text",
+          "required": false,
+          "description": "End a redacted section with this token",
+          "default": ">"
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist or is `null`, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "skip_if_unlicensed",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and the current license does not support running redact processors, then the processor quietly exits without modifying the document",
+          "default": false
+        },
+        {
+          "name": "trace_redact",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` then ingest metadata `_ingest._redact._is_redacted` is set to `true` if the document has been redacted",
+          "default": false
+        }
+      ]
+    },
+    "registered_domain": {
+      "description": "Extracts the registered domain (also known as the effective top-level\ndomain or eTLD), sub-domain, and top-level domain from a fully qualified\ndomain name (FQDN). Uses the registered domains defined in the Mozilla\nPublic Suffix List.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/registered-domain-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "Field containing the source FQDN."
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "Object field containing extracted domain components. If an empty string,\nthe processor adds components to the document’s root."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If true and any required fields are missing, the processor quietly exits\nwithout modifying the document.",
+          "default": true
+        }
+      ]
+    },
+    "remove": {
+      "description": "Removes existing fields.\nIf one field doesn’t exist, an exception will be thrown.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/remove-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "fields",
+          "required": true,
+          "description": "Fields to be removed. Supports template snippets."
+        },
+        {
+          "name": "keep",
+          "widget": "fields",
+          "required": false,
+          "description": "Fields to be kept. When set, all fields other than those specified are removed."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist or is `null`, the processor quietly exits without modifying the document.",
+          "default": false
+        }
+      ]
+    },
+    "rename": {
+      "description": "Renames an existing field.\nIf the field doesn’t exist or the new name is already used, an exception will be thrown.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/rename-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to be renamed.\nSupports template snippets."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "override",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true`, the processor overwrites `target_field` if it already exists.\nIf `false`, the processor fails when `target_field` already exists.",
+          "default": false
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": true,
+          "description": "The new name of the field.\nSupports template snippets."
+        }
+      ]
+    },
+    "reroute": {
+      "description": "Routes a document to another target index or data stream.\nWhen setting the `destination` option, the target is explicitly specified and the dataset and namespace options can’t be set.\nWhen the `destination` option is not set, this processor is in a data stream mode. Note that in this mode, the reroute processor can only be used on data streams that follow the data stream naming scheme.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/reroute-processor",
+      "fields": [
+        {
+          "name": "destination",
+          "widget": "text",
+          "required": false,
+          "description": "A static value for the target. Can’t be set when the dataset or namespace option is set."
+        },
+        {
+          "name": "dataset",
+          "widget": "list",
+          "required": false,
+          "description": "Field references or a static value for the dataset part of the data stream name.\nIn addition to the criteria for index names, cannot contain - and must be no longer than 100 characters.\nExample values are nginx.access and nginx.error.\n\nSupports field references with a mustache-like syntax (denoted as {{double}} or {{{triple}}} curly braces).\nWhen resolving field references, the processor replaces invalid characters with _. Uses the <dataset> part\nof the index name as a fallback if all field references resolve to a null, missing, or non-string value.\n\ndefault {{data_stream.dataset}}"
+        },
+        {
+          "name": "namespace",
+          "widget": "list",
+          "required": false,
+          "description": "Field references or a static value for the namespace part of the data stream name. See the criteria for\nindex names for allowed characters. Must be no longer than 100 characters.\n\nSupports field references with a mustache-like syntax (denoted as {{double}} or {{{triple}}} curly braces).\nWhen resolving field references, the processor replaces invalid characters with _. Uses the <namespace> part\nof the index name as a fallback if all field references resolve to a null, missing, or non-string value.\n\ndefault {{data_stream.namespace}}"
+        }
+      ]
+    },
+    "script": {
+      "description": "Runs an inline or stored script on incoming documents.\nThe script runs in the `ingest` context.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/script-processor",
+      "fields": [
+        {
+          "name": "id",
+          "widget": "text",
+          "required": false,
+          "description": "ID of a stored script.\nIf no `source` is specified, this parameter is required."
+        },
+        {
+          "name": "lang",
+          "widget": "select",
+          "required": false,
+          "description": "Script language.",
+          "options": [
+            "painless",
+            "expression",
+            "mustache",
+            "java"
+          ],
+          "default": "painless"
+        },
+        {
+          "name": "params",
+          "widget": "json",
+          "required": false,
+          "description": "Object containing parameters for the script."
+        },
+        {
+          "name": "source",
+          "widget": "painless",
+          "required": false,
+          "description": "Inline script.\nIf no `id` is specified, this parameter is required."
+        }
+      ]
+    },
+    "set": {
+      "description": "Adds a field with the specified value.\nIf the field already exists, its value will be replaced with the provided one.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/set-processor",
+      "fields": [
+        {
+          "name": "copy_from",
+          "widget": "field",
+          "required": false,
+          "description": "The origin field which will be copied to `field`, cannot set `value` simultaneously.\nSupported data types are `boolean`, `number`, `array`, `object`, `string`, `date`, etc."
+        },
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to insert, upsert, or update.\nSupports template snippets."
+        },
+        {
+          "name": "ignore_empty_value",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `value` is a template snippet that evaluates to `null` or the empty string, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "media_type",
+          "widget": "text",
+          "required": false,
+          "description": "The media type for encoding `value`.\nApplies only when value is a template snippet.\nMust be one of `application/json`, `text/plain`, or `application/x-www-form-urlencoded`.",
+          "default": "application/json"
+        },
+        {
+          "name": "override",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` processor will update fields with pre-existing non-null-valued field.\nWhen set to `false`, such fields will not be touched.",
+          "default": true
+        },
+        {
+          "name": "value",
+          "widget": "value",
+          "required": false,
+          "description": "The value to be set for the field.\nSupports template snippets.\nMay specify only one of `value` or `copy_from`."
+        }
+      ]
+    },
+    "set_security_user": {
+      "description": "Sets user-related details (such as `username`, `roles`, `email`, `full_name`, `metadata`, `api_key`, `realm` and `authentication_type`) from the current authenticated user to the current document by pre-processing the ingest.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/ingest-node-set-security-user-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to store the user information into."
+        },
+        {
+          "name": "properties",
+          "widget": "list",
+          "required": false,
+          "description": "Controls what user related properties are added to the field."
+        }
+      ]
+    },
+    "sort": {
+      "description": "Sorts the elements of an array ascending or descending.\nHomogeneous arrays of numbers will be sorted numerically, while arrays of strings or heterogeneous arrays of strings + numbers will be sorted lexicographically.\nThrows an error when the field is not an array.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/sort-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to be sorted."
+        },
+        {
+          "name": "order",
+          "widget": "select",
+          "required": false,
+          "description": "The sort order to use.\nAccepts `\"asc\"` or `\"desc\"`.",
+          "options": [
+            "asc",
+            "desc"
+          ],
+          "default": "asc"
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field to assign the sorted value to.\nBy default, the field is updated in-place."
+        }
+      ]
+    },
+    "split": {
+      "description": "Splits a field into an array using a separator character.\nOnly works on string fields.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/split-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to split."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "preserve_trailing",
+          "widget": "boolean",
+          "required": false,
+          "description": "Preserves empty trailing fields, if any.",
+          "default": false
+        },
+        {
+          "name": "separator",
+          "widget": "text",
+          "required": true,
+          "description": "A regex which matches the separator, for example, `,` or `\\s+`."
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field to assign the split value to.\nBy default, the field is updated in-place.",
+          "default": "field"
+        }
+      ]
+    },
+    "terminate": {
+      "description": "Terminates the current ingest pipeline, causing no further processors to be run.\nThis will normally be executed conditionally, using the `if` option.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/terminate-processor",
+      "fields": []
+    },
+    "trim": {
+      "description": "Trims whitespace from a field.\nIf the field is an array of strings, all members of the array will be trimmed.\nThis only works on leading and trailing whitespace.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/trim-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The string-valued field to trim whitespace from."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field to assign the trimmed value to.\nBy default, the field is updated in-place.",
+          "default": "field"
+        }
+      ]
+    },
+    "uppercase": {
+      "description": "Converts a string to its uppercase equivalent.\nIf the field is an array of strings, all members of the array will be converted.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/uppercase-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to make uppercase."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist or is `null`, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field to assign the converted value to.\nBy default, the field is updated in-place.",
+          "default": "field"
+        }
+      ]
+    },
+    "uri_parts": {
+      "description": "Parses a Uniform Resource Identifier (URI) string and extracts its components as an object.\nThis URI object includes properties for the URI’s domain, path, fragment, port, query, scheme, user info, username, and password.",
+      "doc_url": "https://www.elastic.co/docs/reference/ingest-processor/uri-parts-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "Field containing the URI string."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "keep_original",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true`, the processor copies the unparsed URI to `<target_field>.original`.",
+          "default": true
+        },
+        {
+          "name": "remove_if_successful",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true`, the processor removes the `field` after parsing the URI string.\nIf parsing fails, the processor does not remove the `field`.",
+          "default": false
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "Output field for the URI object.",
+          "default": "url"
+        }
+      ]
+    },
+    "urldecode": {
+      "description": "URL-decodes a string.\nIf the field is an array of strings, all members of the array will be decoded.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/urldecode-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field to decode."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist or is `null`, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field to assign the converted value to.\nBy default, the field is updated in-place.",
+          "default": "field"
+        }
+      ]
+    },
+    "user_agent": {
+      "description": "The `user_agent` processor extracts details from the user agent string a browser sends with its web requests.\nThis processor adds this information by default under the `user_agent` field.",
+      "doc_url": "https://www.elastic.co/docs/reference/enrich-processor/user-agent-processor",
+      "fields": [
+        {
+          "name": "field",
+          "widget": "field",
+          "required": true,
+          "description": "The field containing the user agent string."
+        },
+        {
+          "name": "ignore_missing",
+          "widget": "boolean",
+          "required": false,
+          "description": "If `true` and `field` does not exist, the processor quietly exits without modifying the document.",
+          "default": false
+        },
+        {
+          "name": "regex_file",
+          "widget": "text",
+          "required": false,
+          "description": "The name of the file in the `config/ingest-user-agent` directory containing the regular expressions for parsing the user agent string. Both the directory and the file have to be created before starting Elasticsearch. If not specified, ingest-user-agent will use the `regexes.yaml` from uap-core it ships with."
+        },
+        {
+          "name": "target_field",
+          "widget": "field",
+          "required": false,
+          "description": "The field that will be filled with the user agent details.",
+          "default": "user_agent"
+        },
+        {
+          "name": "properties",
+          "widget": "multiselect",
+          "required": false,
+          "description": "Controls what properties are added to `target_field`.",
+          "options": [
+            "name",
+            "os",
+            "device",
+            "original",
+            "version"
+          ],
+          "default": [
+            "name",
+            "os",
+            "device",
+            "original",
+            "version"
+          ]
+        },
+        {
+          "name": "extract_device_type",
+          "widget": "boolean",
+          "required": false,
+          "description": "Extracts device type from the user agent string on a best-effort basis.",
+          "default": false
+        }
+      ]
+    }
+  }
+}

@@ -43,6 +43,8 @@ urlpatterns = [
     path("RenameIngestPipeline/<int:connection_id>/", connections_crud.RenameIngestPipeline, name="RenameIngestPipeline"),
     path("DeleteIngestPipeline/<int:connection_id>/", connections_crud.DeleteIngestPipeline, name="DeleteIngestPipeline"),
     path("IngestPipelines/Editor/", editor_views.IngestPipelineEditor, name="IngestPipelineEditor"),
+    path("SaveIngestPipeline/", editor_views.SaveIngestPipeline, name="SaveIngestPipeline"),
+    path("SimulateIngestPipeline/", editor_views.SimulateIngestPipeline, name="SimulateIngestPipeline"),
     path("GetPolicyPipelines/", connections_crud.GetPolicyPipelines, name="GetPolicyPipelines"),
     
     path("GetPolicies/", policies_crud.get_policies, name="GetPolicies"),

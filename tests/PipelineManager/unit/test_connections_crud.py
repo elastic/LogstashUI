@@ -814,6 +814,112 @@ class TestIngestPipelineEditor:
 
         assert response.status_code == 400
 
+    @patch('Common.elastic_utils.get_ingest_pipeline', return_value={'processors': []})
+    def test_embeds_processor_catalog(self, mock_get, authenticated_client, test_connection):
+        response = authenticated_client.get(self.URL, {'es_id': test_connection.id, 'pipeline': 'logs-app'})
+
+        assert b'id="ingest-processor-catalog"' in response.content
+        assert b'Managed by Elastic' not in response.content
+
+    @patch('Common.elastic_utils.get_ingest_pipeline', return_value={'processors': [], '_meta': {'managed': True}})
+    def test_warns_on_managed_pipeline(self, mock_get, authenticated_client, test_connection):
+        response = authenticated_client.get(self.URL, {'es_id': test_connection.id, 'pipeline': 'logs-app'})
+
+        assert b'Managed by Elastic' in response.content
+
+    @patch('Common.elastic_utils.get_ingest_pipeline')
+    def test_managed_pipeline_suggests_most_specific_custom(self, mock_get, authenticated_client, test_connection):
+        managed = {'_meta': {'managed': True}, 'processors': [
+            {'pipeline': {'name': 'global@custom', 'ignore_missing_pipeline': True}},
+            {'pipeline': {'name': 'logs-app.audit@custom', 'ignore_missing_pipeline': True}},
+        ]}
+        mock_get.side_effect = lambda connection_id, name: managed if name == 'logs-app.audit-1.0.0' else None
+
+        response = authenticated_client.get(self.URL, {'es_id': test_connection.id, 'pipeline': 'logs-app.audit-1.0.0'})
+
+        content = response.content.decode()
+        assert f'pipeline=logs-app.audit%40custom' in content
+        assert '(not created yet)' in content
+
+    @patch('Common.elastic_utils.get_ingest_pipeline', return_value=None)
+    def test_missing_custom_pipeline_opens_empty(self, mock_get, authenticated_client, test_connection):
+        response = authenticated_client.get(self.URL, {'es_id': test_connection.id, 'pipeline': 'logs-app@custom'})
+
+        content = response.content.decode()
+        assert 'ingestPipelineTextEditor' in content
+        assert 'Add processors and save to create it' in content
+        assert '\\"processors\\": []' in content
+
+
+@pytest.mark.django_db
+class TestSaveIngestPipeline:
+    URL = '/ConnectionManager/SaveIngestPipeline/'
+
+    def post(self, client, body):
+        return client.post(self.URL, json.dumps(body), content_type='application/json')
+
+    @patch('Common.elastic_utils.create_ingest_pipeline')
+    def test_saves_without_system_timestamps(self, mock_create, authenticated_client, test_connection):
+        pipeline = {'processors': [{'set': {'field': 'a', 'value': 1}}], 'modified_date_millis': 1}
+
+        response = self.post(authenticated_client, {'es_id': test_connection.id, 'name': 'logs-app', 'pipeline': pipeline})
+
+        assert response.status_code == 200
+        assert response.json()['success'] is True
+        mock_create.assert_called_once_with(test_connection.id, 'logs-app', {'processors': [{'set': {'field': 'a', 'value': 1}}]})
+
+    @patch('Common.elastic_utils.create_ingest_pipeline')
+    def test_reports_elasticsearch_reason(self, mock_create, authenticated_client, test_connection):
+        error = Exception('BadRequestError(400)')
+        error.body = {'error': {'root_cause': [{'reason': '[field] required property is missing'}]}}
+        mock_create.side_effect = error
+
+        response = self.post(authenticated_client, {'es_id': test_connection.id, 'name': 'x', 'pipeline': {'processors': []}})
+
+        assert response.status_code == 400
+        assert response.json()['error'] == '[field] required property is missing'
+
+    def test_rejects_missing_name_and_bad_pipeline(self, authenticated_client, test_connection):
+        assert self.post(authenticated_client, {'es_id': test_connection.id, 'pipeline': {}}).status_code == 400
+        assert self.post(authenticated_client, {'es_id': test_connection.id, 'name': 'x', 'pipeline': []}).status_code == 400
+
+    def test_rejects_agent_connection(self, authenticated_client, test_agent_connection):
+        response = self.post(authenticated_client, {'es_id': test_agent_connection.id, 'name': 'x', 'pipeline': {}})
+
+        assert response.status_code == 404
+
+    @patch('Common.elastic_utils.create_ingest_pipeline')
+    def test_readonly_denied(self, mock_create, readonly_client, test_connection):
+        response = self.post(readonly_client, {'es_id': test_connection.id, 'name': 'x', 'pipeline': {}})
+
+        assert response.status_code == 403
+        mock_create.assert_not_called()
+
+
+@pytest.mark.django_db
+class TestSimulateIngestPipeline:
+    URL = '/ConnectionManager/SimulateIngestPipeline/'
+
+    @patch('Common.elastic_utils.simulate_ingest_pipeline_verbose')
+    def test_returns_verbose_result(self, mock_simulate, authenticated_client, test_connection):
+        mock_simulate.return_value = {'docs': [{'processor_results': [{'status': 'success'}]}]}
+        docs = [{'_source': {'message': 'HI'}}]
+
+        response = authenticated_client.post(self.URL, json.dumps(
+            {'es_id': test_connection.id, 'pipeline': {'processors': [], 'created_date': 'x'}, 'docs': docs}
+        ), content_type='application/json')
+
+        assert response.status_code == 200
+        assert response.json()['result']['docs'][0]['processor_results'][0]['status'] == 'success'
+        mock_simulate.assert_called_once_with(test_connection.id, {'processors': []}, docs)
+
+    def test_requires_documents(self, authenticated_client, test_connection):
+        response = authenticated_client.post(self.URL, json.dumps(
+            {'es_id': test_connection.id, 'pipeline': {'processors': []}, 'docs': []}
+        ), content_type='application/json')
+
+        assert response.status_code == 400
+
 
 # ============================================================================
 # GetPolicyPipelines Tests

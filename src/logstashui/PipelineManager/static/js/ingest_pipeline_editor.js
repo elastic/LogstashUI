@@ -102,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let pending = null;
   ingestEditor.on('change', () => {
     clearTimeout(pending);
-    pending = setTimeout(validateIngestJson, 250);
+    pending = setTimeout(() => window.onIngestTextChange?.(validateIngestJson()), 250);
   });
   validateIngestJson();
 });
