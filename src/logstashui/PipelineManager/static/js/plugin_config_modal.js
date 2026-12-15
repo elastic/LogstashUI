@@ -1422,6 +1422,17 @@ window.PluginConfigModal = (function () {
         const formData = new FormData(form);
         const config = {};
 
+        // Keep settings the form has no field for (custom plugins, or options
+        // missing from plugins.json); otherwise saving would silently drop them.
+        const renderedKeys = new Set(
+            Array.from(form.querySelectorAll('[name]'), el => el.getAttribute('name'))
+        );
+        for (const [key, value] of Object.entries(currentComponent.config || {})) {
+            if (!renderedKeys.has(key)) {
+                config[key] = value;
+            }
+        }
+
         // Process form data
         for (const [key, value] of formData.entries()) {
             const input = form.querySelector(`[name="${key}"]`);
