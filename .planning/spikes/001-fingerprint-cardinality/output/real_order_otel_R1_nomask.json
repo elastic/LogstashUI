@@ -1,0 +1,81 @@
+{
+ "inputs": [
+  "otel_A.jsonl.gz",
+  "otel_B.jsonl.gz",
+  "otel_C.jsonl.gz",
+  "otel_D.jsonl.gz"
+ ],
+ "masking": false,
+ "release_hours": 1.0,
+ "warmup_hours": 24.0,
+ "events": 14647488,
+ "span_days": 14.0,
+ "sources": 1,
+ "top_sources_by_events": [
+  [
+   "otel:unknown",
+   14647488
+  ]
+ ],
+ "distinct_fingerprints": 766,
+ "fingerprints_per_source": [
+  [
+   "otel:unknown",
+   766
+  ]
+ ],
+ "template_generalizations": 630,
+ "post_warmup_hit_rate_pct": 99.986,
+ "max_new_fp_one_source_one_hour_post_warmup": [
+  "otel:unknown",
+  93
+ ],
+ "heaps_slope_second_half": 0.354,
+ "heaps_slope_all": 0.314,
+ "curve_points": 2931,
+ "new_fp_per_day": [
+  492,
+  26,
+  6,
+  27,
+  10,
+  4,
+  12,
+  62,
+  102,
+  3,
+  11,
+  3,
+  3,
+  5
+ ],
+ "template_generalizations_per_day": [
+  269,
+  65,
+  9,
+  44,
+  11,
+  12,
+  24,
+  76,
+  51,
+  6,
+  24,
+  11,
+  15,
+  13
+ ],
+ "established_hours": 72.0,
+ "established_sources_hit_rate_pct": 99.985,
+ "established_sources_new_fp_total": 242,
+ "established_source_days": 11.0,
+ "established_sources_new_fp_per_source_day": 22.0,
+ "established_sources_new_fp_per_day": 22.0,
+ "established_sources_max_new_fp_one_source_one_hour": [
+  "otel:unknown",
+  93
+ ],
+ "H1_hit_rate_pass(>=99%)": true,
+ "H1_new_fp_rate_pass(<=20/h/source)": false,
+ "H1": "FAIL"
+}

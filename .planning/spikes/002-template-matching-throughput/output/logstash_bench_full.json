@@ -1,0 +1,270 @@
+{
+ "total_events": 2000000,
+ "image": "docker.elastic.co/logstash/logstash:9.5.2",
+ "runs": [
+  {
+   "status": "OK",
+   "eps": 171535.5,
+   "events_out": 2000000,
+   "filters": {},
+   "worker_utilization": 1.37,
+   "seconds": 17.4,
+   "conf": "baseline.conf",
+   "workers": 1,
+   "rep": 0
+  },
+  {
+   "status": "OK",
+   "eps": 121225.4,
+   "events_out": 2000000,
+   "filters": {
+    "rule_lookup": {
+     "events_in": 2000000,
+     "duration_ms": 2339,
+     "us_per_event": 1.169
+    },
+    "action_tail": {
+     "events_in": 0,
+     "duration_ms": 276,
+     "us_per_event": null
+    },
+    "template_match": {
+     "events_in": 2000000,
+     "duration_ms": 13693,
+     "us_per_event": 6.846
+    }
+   },
+   "worker_utilization": 94.99,
+   "seconds": 22.5,
+   "conf": "matcher.conf",
+   "workers": 1,
+   "rep": 0
+  },
+  {
+   "status": "OK",
+   "eps": 178718.2,
+   "events_out": 2000000,
+   "filters": {},
+   "worker_utilization": 1.32,
+   "seconds": 17.4,
+   "conf": "baseline.conf",
+   "workers": 1,
+   "rep": 1
+  },
+  {
+   "status": "OK",
+   "eps": 115160.9,
+   "events_out": 2000000,
+   "filters": {
+    "action_tail": {
+     "events_in": 0,
+     "duration_ms": 281,
+     "us_per_event": null
+    },
+    "template_match": {
+     "events_in": 2000000,
+     "duration_ms": 14372,
+     "us_per_event": 7.186
+    },
+    "rule_lookup": {
+     "events_in": 2000000,
+     "duration_ms": 2299,
+     "us_per_event": 1.149
+    }
+   },
+   "worker_utilization": 93.39,
+   "seconds": 23.5,
+   "conf": "matcher.conf",
+   "workers": 1,
+   "rep": 1
+  },
+  {
+   "status": "OK",
+   "eps": 166341.1,
+   "events_out": 2000000,
+   "filters": {},
+   "worker_utilization": 1.292,
+   "seconds": 17.5,
+   "conf": "baseline.conf",
+   "workers": 1,
+   "rep": 2
+  },
+  {
+   "status": "OK",
+   "eps": 113183.8,
+   "events_out": 2000000,
+   "filters": {
+    "template_match": {
+     "events_in": 2000000,
+     "duration_ms": 14849,
+     "us_per_event": 7.425
+    },
+    "action_tail": {
+     "events_in": 0,
+     "duration_ms": 293,
+     "us_per_event": null
+    },
+    "rule_lookup": {
+     "events_in": 2000000,
+     "duration_ms": 2199,
+     "us_per_event": 1.099
+    }
+   },
+   "worker_utilization": 94.93,
+   "seconds": 23.6,
+   "conf": "matcher.conf",
+   "workers": 1,
+   "rep": 2
+  },
+  {
+   "status": "OK",
+   "eps": 174959.7,
+   "events_out": 2000000,
+   "filters": {},
+   "worker_utilization": 0.1593,
+   "seconds": 17.4,
+   "conf": "baseline.conf",
+   "workers": 8,
+   "rep": 0
+  },
+  {
+   "status": "OK",
+   "eps": 191791.3,
+   "events_out": 2000000,
+   "filters": {
+    "template_match": {
+     "events_in": 2000000,
+     "duration_ms": 18188,
+     "us_per_event": 9.094
+    },
+    "rule_lookup": {
+     "events_in": 2000000,
+     "duration_ms": 2774,
+     "us_per_event": 1.387
+    },
+    "action_tail": {
+     "events_in": 0,
+     "duration_ms": 11,
+     "us_per_event": null
+    }
+   },
+   "worker_utilization": 21.96,
+   "seconds": 16.3,
+   "conf": "matcher.conf",
+   "workers": 8,
+   "rep": 0
+  },
+  {
+   "status": "OK",
+   "eps": 168055.3,
+   "events_out": 2000000,
+   "filters": {},
+   "worker_utilization": 0.164,
+   "seconds": 17.3,
+   "conf": "baseline.conf",
+   "workers": 8,
+   "rep": 1
+  },
+  {
+   "status": "OK",
+   "eps": 175594.5,
+   "events_out": 2000000,
+   "filters": {
+    "rule_lookup": {
+     "events_in": 2000000,
+     "duration_ms": 2816,
+     "us_per_event": 1.408
+    },
+    "action_tail": {
+     "events_in": 0,
+     "duration_ms": 9,
+     "us_per_event": null
+    },
+    "template_match": {
+     "events_in": 2000000,
+     "duration_ms": 18389,
+     "us_per_event": 9.194
+    }
+   },
+   "worker_utilization": 20.58,
+   "seconds": 17.4,
+   "conf": "matcher.conf",
+   "workers": 8,
+   "rep": 1
+  },
+  {
+   "status": "OK",
+   "eps": 162247.7,
+   "events_out": 2000000,
+   "filters": {},
+   "worker_utilization": 0.1672,
+   "seconds": 17.4,
+   "conf": "baseline.conf",
+   "workers": 8,
+   "rep": 2
+  },
+  {
+   "status": "OK",
+   "eps": 188293.9,
+   "events_out": 2000000,
+   "filters": {
+    "action_tail": {
+     "events_in": 0,
+     "duration_ms": 9,
+     "us_per_event": null
+    },
+    "template_match": {
+     "events_in": 2000000,
+     "duration_ms": 18264,
+     "us_per_event": 9.132
+    },
+    "rule_lookup": {
+     "events_in": 2000000,
+     "duration_ms": 3205,
+     "us_per_event": 1.603
+    }
+   },
+   "worker_utilization": 20.88,
+   "seconds": 17.4,
+   "conf": "matcher.conf",
+   "workers": 8,
+   "rep": 2
+  }
+ ],
+ "summary": {
+  "1": {
+   "status": "OK",
+   "failed_runs": 0,
+   "baseline_eps_median": 171535.5,
+   "matcher_eps_median": 115160.9,
+   "loss_pct": 32.86,
+   "baseline_eps_all": [
+    171535.5,
+    178718.2,
+    166341.1
+   ],
+   "matcher_eps_all": [
+    121225.4,
+    115160.9,
+    113183.8
+   ]
+  },
+  "8": {
+   "status": "OK",
+   "failed_runs": 0,
+   "baseline_eps_median": 168055.3,
+   "matcher_eps_median": 188293.9,
+   "loss_pct": -12.04,
+   "baseline_eps_all": [
+    174959.7,
+    168055.3,
+    162247.7
+   ],
+   "matcher_eps_all": [
+    191791.3,
+    175594.5,
+    188293.9
+   ]
+  }
+ }
+}

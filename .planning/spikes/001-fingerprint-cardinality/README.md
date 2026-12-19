@@ -4,7 +4,7 @@ idea: intent-decision-layer
 name: fingerprint-cardinality
 type: standard
 validates: "Given multi-source unstructured log streams over time, when mined centrally for templates and fingerprinted (source identity + field-set hash + message template id), then after 24h warm-up cache hit rate is >= 99% and new fingerprints per hour per source remain <= 20/h"
-verdict: VALIDATED
+verdict: INCONCLUSIVE
 related: []
 tags: [intent-layer, fingerprint, cardinality, drain, caching, h1]
 ---
@@ -88,3 +88,101 @@ In design doc §4.1:
   - Masking is essential: Without timestamp and PID masking, Drain still groups events but incurs a 2.5–3.0% hit-rate penalty during early clustering.
   - Novel perturbations (software deployments) produce small, discrete step increases in fingerprints (+2 to +3 FPs) that immediately stabilize into new high-hit-rate templates.
   - Human approval bandwidth: At 0.03 new fingerprints/hour in steady state, a human operator in LogstashUI will review fewer than 1 rule/day for approval.
+
+## Review 2026-12-18 (Claude) — verdict changed to INCONCLUSIVE
+
+**Why the VALIDATED above does not hold.** `simulate.py` draws each event *with replacement* from a fixed pool of
+7,997 Loghub lines for 168 simulated hours. The templates it can ever see are bounded by that pool, so a plateau
+is guaranteed by construction. The only new content is 5 hand-written lines. A test that cannot fail is not
+evidence for H1. Its masking rules and Drain settings are kept as they were.
+
+**Real-order replay (`replay_real_order.py`).** Real logs replayed in their own time order, no resampling. A central
+miner learns only from misses. Nodes match a frozen snapshot released every hour (`--release-hours 1`). Inputs:
+this Mac's `/var/log/install.log` (133,541 events, 52.6 days, 27 sources) and `/var/log/jamf.log` (74,065 events,
+13 months, 28 sources). Source = file + process. Outputs (counts only, no log text):
+`output/real_order_*_R1.json`.
+
+| Input | Hit rate after 24 h | Hit rate, established sources (> 7 days old) | New FPs/day, established | Worst burst (one source, one hour) | H1 as written |
+|---|---|---|---|---|---|
+| install.log | 98.61% | 98.12% | 12.24 | 46 (package_script_service, established) | FAIL |
+| jamf.log | 99.05% | 99.47% | 1.07 | 54 (a script's first run); 16 once established | FAIL (burst only) |
+| both | 98.14% | 98.70% | 4.79 | 66 | FAIL |
+| **control:** 3 days of install.log repeated 6× | 99.99% | 100.00% | 0 | 5 | **PASS** |
+| **mutation:** both, masking off | 97.86% | 98.40% | 6.11 | 66 | FAIL |
+
+- **The harness can pass and fail.** The control gives PASS on repeated data. The same harness gives FAIL on real data.
+- **Masking barely matters** (98.14% → 97.86%). Drain's similarity threshold absorbs most variable values.
+  The masking mutation is a weak test of the metric. The control is the strong one.
+- **Two different causes of failure:**
+  1. **New sources arrive in bursts.** A script's first run gave 54 new templates in one hour. That is a
+     source being onboarded, not churn. It is better handled as one batch decision when the source appears,
+     which fits the LogstashUI onboarding flow, than as a per-hour budget.
+  2. **Some sources never level off.** `package_script_service` relays arbitrary script output. It added templates
+     for its whole life (Heaps slope 0.75 over the second half of install.log). Per-template decisions can't
+     work for such a source. It needs a source-level policy.
+- **Decision volume is not the constraint.** 4.8 new fingerprints/day across 55 sources is far under the EIS limit
+  (600/min). The constraint is the **1–2% of established-source events that keep missing** and go to holding
+  permanently, not just during warm-up.
+
+**Limits of this evidence.** n = 1 machine. These are OS and device-management logs, not application or server
+logs. The Drain settings are untuned (sim_th 0.5, depth 4). The H1 thresholds are the proposed ones from design
+§8. This is a first reading, not a verdict on real customer data.
+
+**Rung:** EXERCISED (real input, outputs above). The harness was shown able to pass (control) and to fail (real
+data). No `/code-review` yet.
+
+## Review 2026-12-18 (Claude), part 2 — RCA lab application logs: H1 PASSES
+
+Same harness (`replay_real_order.py`, hourly frozen release, established = 72 h). Exported read-only from the lab
+cluster (cloud) in `@timestamp` order with `lab_export/`. The data itself stays outside the repo.
+
+| Input (14 days) | Events | Sources | Fingerprints | Hit rate, established | New FPs/day, established | Worst hour, one source | H1 |
+|---|---|---|---|---|---|---|---|
+| OTel demo, text bodies (`logs-generic.otel`) | 14,647,488 | 18 services (see note) | 436 | **99.999%** | 2.45 | 7 (per-file sources) / 10 (single bucket) | **PASS** |
+| **mutation:** OTel demo, masking off | 14,647,488 | — | 766 | 99.985% | 22.0 | 93 | **FAIL** |
+| Lab network syslog (`logs-udp.generic`) | 723,724 | 23 daemons | 82 | 99.86% | 1.80 | 14 | **PASS** |
+
+- **Note on sources:** the exporter first misread `resource.attributes.service.name` (a dotted key), so all OTel
+  rows landed in one source. Rerunning with each export file as its own source (A = cart; B = product-catalog +
+  kafka; C = frontend-proxy + load-generator + product-reviews; D = the rest) gave identical fingerprint and hit
+  totals, so the result doesn't depend on source grouping. The exporter is fixed for future runs.
+- **Coverage:** 14.6M of 29.7M OTel records have `body.text`. The rest have structured or empty bodies, which are
+  the easier case (§4.1) and were not replayed.
+- **The masking mutation discriminates on OTel** (IDs, URLs and trace IDs are in the text) but not on syslog or the
+  Mac logs. There, Drain's threshold absorbs the variables.
+- **Warm-up:** OTel had 403 new fingerprints on day 1, then 0–13 a day. Syslog had 31 on day 1, then 0–7 a day,
+  plus 30 on the last day (a change in the lab on 12-18, not yet explained).
+
+**Across all three datasets:** application and service logs (OTel demo) and device syslog level off quickly and
+pass H1 with a wide margin. OS and device-management logs fail. That failure comes from sources that relay
+arbitrary text (`package_script_service`) and from new sources being onboarded in bursts, which is design R8 and
+H1b, not steady-state churn.
+
+**Bias to state:** the OTel demo runs a fixed synthetic workload (load-generator plus chaos flags), and the syslog
+is mostly automated NETCONF/SSH polling. Both lean toward passing. Real customer production logs are still the
+missing test.
+
+**Rung:** EXERCISED on three real datasets. The harness passes the positive control and fails both the real Mac
+logs and the OTel masking mutation. Reviewed in part 3.
+
+## Review 2026-12-18 (Claude), part 3 — after `/code-review`: reran every replay
+
+Fixes in `replay_real_order.py`, then all 9 replays rerun. The figures in the tables above are the rerun values:
+- **The established new-FP rate now divides by each source's own established time.** It used one global window,
+  which understated churn for sources that appeared late. Mac figures rose: install 9.74 → 12.24, jamf 0.70 →
+  1.07, both 1.82 → 4.79, masking off 2.32 → 6.11. Syslog went 1.45 → 1.80. OTel stayed at 2.45. The new figure
+  `established_sources_new_fp_per_source_day` is also written.
+- **The Heaps slope is sampled on every event,** not only on misses. "Unknown" is now null, not 0. install.log's
+  second-half slope is 0.75 (was 0.70). OTel's is 0.042 over 2,931 curve points.
+- **Masking:**
+  - the masks are written with ASCII lookarounds;
+  - whitespace is folded with the same class the node uses;
+  - ISO timestamps keep their UTC offset;
+  - BSD year rollover fires only on a Dec→Jan wrap.
+
+  None of these changed a fingerprint count, hit rate or worst burst on any dataset.
+- **Exporter:** it now prints `skipped_no_message`. A one-day check came out at written + skipped = the ES|QL
+  count exactly (4,937 + 4,453 = 9,390). The ES client refuses anything that isn't a search, ES|QL or PIT call.
+
+No verdict changed: OTel and syslog PASS, Mac logs FAIL, control PASS, mutations FAIL. **Rung:** PROVEN for the
+harness (the control passes, mutations fail) and REVIEWED.

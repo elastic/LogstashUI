@@ -1,0 +1,122 @@
+{
+ "inputs": [
+  "netsyslog_14d.jsonl.gz"
+ ],
+ "masking": true,
+ "release_hours": 1.0,
+ "warmup_hours": 24.0,
+ "events": 723724,
+ "span_days": 14.0,
+ "sources": 23,
+ "top_sources_by_events": [
+  [
+   "syslog:mgd",
+   605618
+  ],
+  [
+   "syslog:sshd",
+   73508
+  ],
+  [
+   "syslog:inetd",
+   32700
+  ],
+  [
+   "syslog:/usr/sbin/cron",
+   9322
+  ],
+  [
+   "syslog:xntpd",
+   872
+  ]
+ ],
+ "distinct_fingerprints": 82,
+ "fingerprints_per_source": [
+  [
+   "syslog:mgd",
+   30
+  ],
+  [
+   "syslog:agentd",
+   7
+  ],
+  [
+   "syslog:rpd",
+   5
+  ],
+  [
+   "syslog:sshd",
+   4
+  ],
+  [
+   "syslog:grpc-tunnel",
+   4
+  ],
+  [
+   "syslog:mosquitto",
+   4
+  ],
+  [
+   "syslog:/usr/sbin/cron",
+   3
+  ],
+  [
+   "syslog:Ospf",
+   3
+  ]
+ ],
+ "template_generalizations": 27,
+ "post_warmup_hit_rate_pct": 99.85,
+ "max_new_fp_one_source_one_hour_post_warmup": [
+  "syslog:mgd",
+  14
+ ],
+ "heaps_slope_second_half": 0.141,
+ "heaps_slope_all": 0.21,
+ "curve_points": 146,
+ "new_fp_per_day": [
+  31,
+  7,
+  2,
+  0,
+  5,
+  6,
+  1,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  30
+ ],
+ "template_generalizations_per_day": [
+  7,
+  2,
+  0,
+  0,
+  1,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  17
+ ],
+ "established_hours": 72.0,
+ "established_sources_hit_rate_pct": 99.86,
+ "established_sources_new_fp_total": 16,
+ "established_source_days": 168.75,
+ "established_sources_new_fp_per_source_day": 0.095,
+ "established_sources_new_fp_per_day": 1.8,
+ "established_sources_max_new_fp_one_source_one_hour": [
+  "syslog:mgd",
+  14
+ ],
+ "H1_hit_rate_pass(>=99%)": true,
+ "H1_new_fp_rate_pass(<=20/h/source)": true,
+ "H1": "PASS"
+}

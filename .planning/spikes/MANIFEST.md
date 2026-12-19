@@ -15,5 +15,5 @@ Cached model decisions using frozen message templates and deterministic enforcem
 
 | # | Idea | Name | Type | Validates | Verdict | Tags |
 |---|------|------|------|-----------|---------|------|
-| 001 | intent-decision-layer | fingerprint-cardinality | standard | Given multi-source logs, when mined centrally, hit rate >= 99% and new FPs <= 20/h | VALIDATED | intent-layer, cardinality, drain, h1 |
-| 002 | intent-decision-layer | template-matching-throughput | comparison | Given frozen template set (100 to 5,000), template matching throughput loss <= 10% vs passthrough | VALIDATED | intent-layer, template-matching, throughput, latency, drain, h2 |
+| 001 | intent-decision-layer | fingerprint-cardinality | standard | Given multi-source logs, when mined centrally, hit rate >= 99% and new FPs <= 20/h | INCONCLUSIVE as simulated. Real-order replay: lab OTel + syslog PASS, Mac OS/MDM logs FAIL (relay sources, onboarding bursts); see README § Review | intent-layer, cardinality, drain, h1 |
+| 002 | intent-decision-layer | template-matching-throughput | comparison | Given frozen template set (100 to 5,000), template matching throughput loss <= 10% vs passthrough | INCONCLUSIVE as simulated. Measured in Logstash 9.5.2: no loss for input-bound pipelines; ~8.5 µs/event worker cost (after review fixes); release must ship drain3 routing tree; see README § Review | intent-layer, template-matching, throughput, latency, drain, h2 |

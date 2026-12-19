@@ -1,0 +1,200 @@
+{
+ "inputs": [
+  "install.log"
+ ],
+ "masking": true,
+ "release_hours": 1.0,
+ "warmup_hours": 24.0,
+ "events": 133552,
+ "span_days": 52.7,
+ "sources": 27,
+ "top_sources_by_events": [
+  [
+   "install.log:softwareupdated",
+   101171
+  ],
+  [
+   "install.log:SoftwareUpdateSettingsExtension",
+   9842
+  ],
+  [
+   "install.log:softwareupdate",
+   5701
+  ],
+  [
+   "install.log:installd",
+   4883
+  ],
+  [
+   "install.log:package_script_service",
+   4206
+  ]
+ ],
+ "distinct_fingerprints": 1008,
+ "fingerprints_per_source": [
+  [
+   "install.log:softwareupdated",
+   271
+  ],
+  [
+   "install.log:package_script_service",
+   243
+  ],
+  [
+   "install.log:installd",
+   109
+  ],
+  [
+   "install.log:SoftwareUpdateSettingsExtension",
+   108
+  ],
+  [
+   "install.log:installer",
+   57
+  ],
+  [
+   "install.log:system_installd",
+   53
+  ],
+  [
+   "install.log:suhelperd",
+   32
+  ],
+  [
+   "install.log:softwareupdate",
+   28
+  ]
+ ],
+ "template_generalizations": 259,
+ "post_warmup_hit_rate_pct": 98.607,
+ "max_new_fp_one_source_one_hour_post_warmup": [
+  "install.log:package_script_service",
+  46
+ ],
+ "heaps_slope_second_half": 0.745,
+ "heaps_slope_all": 0.397,
+ "curve_points": 28,
+ "new_fp_per_day": [
+  434,
+  12,
+  4,
+  34,
+  43,
+  0,
+  4,
+  19,
+  14,
+  58,
+  16,
+  1,
+  1,
+  9,
+  1,
+  0,
+  32,
+  36,
+  6,
+  0,
+  20,
+  15,
+  12,
+  8,
+  28,
+  0,
+  1,
+  93,
+  7,
+  1,
+  0,
+  0,
+  0,
+  0,
+  1,
+  2,
+  4,
+  2,
+  6,
+  0,
+  0,
+  3,
+  0,
+  11,
+  20,
+  3,
+  0,
+  0,
+  12,
+  8,
+  8,
+  6,
+  13
+ ],
+ "template_generalizations_per_day": [
+  81,
+  7,
+  1,
+  7,
+  11,
+  1,
+  1,
+  18,
+  0,
+  20,
+  1,
+  1,
+  2,
+  12,
+  9,
+  0,
+  18,
+  3,
+  0,
+  0,
+  5,
+  5,
+  9,
+  0,
+  3,
+  0,
+  1,
+  13,
+  6,
+  1,
+  0,
+  0,
+  0,
+  2,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  6,
+  7,
+  4,
+  1,
+  2
+ ],
+ "established_hours": 168.0,
+ "established_sources_hit_rate_pct": 98.12,
+ "established_sources_new_fp_total": 444,
+ "established_source_days": 979.78,
+ "established_sources_new_fp_per_source_day": 0.453,
+ "established_sources_new_fp_per_day": 12.24,
+ "established_sources_max_new_fp_one_source_one_hour": [
+  "install.log:package_script_service",
+  46
+ ],
+ "H1_hit_rate_pass(>=99%)": false,
+ "H1_new_fp_rate_pass(<=20/h/source)": false,
+ "H1": "FAIL"
+}

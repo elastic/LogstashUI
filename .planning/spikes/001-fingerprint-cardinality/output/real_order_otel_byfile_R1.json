@@ -1,0 +1,105 @@
+{
+ "inputs": [
+  "otel_A.jsonl.gz",
+  "otel_B.jsonl.gz",
+  "otel_C.jsonl.gz",
+  "otel_D.jsonl.gz"
+ ],
+ "masking": true,
+ "release_hours": 1.0,
+ "warmup_hours": 24.0,
+ "events": 14647488,
+ "span_days": 14.0,
+ "sources": 4,
+ "top_sources_by_events": [
+  [
+   "file:otel_C",
+   6300884
+  ],
+  [
+   "file:otel_B",
+   4463166
+  ],
+  [
+   "file:otel_D",
+   2583195
+  ],
+  [
+   "file:otel_A",
+   1300243
+  ]
+ ],
+ "distinct_fingerprints": 436,
+ "fingerprints_per_source": [
+  [
+   "file:otel_B",
+   174
+  ],
+  [
+   "file:otel_C",
+   162
+  ],
+  [
+   "file:otel_D",
+   84
+  ],
+  [
+   "file:otel_A",
+   16
+  ]
+ ],
+ "template_generalizations": 205,
+ "post_warmup_hit_rate_pct": 99.999,
+ "max_new_fp_one_source_one_hour_post_warmup": [
+  "file:otel_A",
+  7
+ ],
+ "heaps_slope_second_half": 0.042,
+ "heaps_slope_all": 0.179,
+ "curve_points": 2931,
+ "new_fp_per_day": [
+  403,
+  5,
+  1,
+  13,
+  0,
+  0,
+  1,
+  3,
+  5,
+  1,
+  1,
+  0,
+  1,
+  2
+ ],
+ "template_generalizations_per_day": [
+  148,
+  17,
+  2,
+  8,
+  1,
+  2,
+  11,
+  6,
+  3,
+  2,
+  4,
+  1,
+  0,
+  0
+ ],
+ "established_hours": 72.0,
+ "established_sources_hit_rate_pct": 99.999,
+ "established_sources_new_fp_total": 27,
+ "established_source_days": 44.0,
+ "established_sources_new_fp_per_source_day": 0.614,
+ "established_sources_new_fp_per_day": 2.45,
+ "established_sources_max_new_fp_one_source_one_hour": [
+  "file:otel_A",
+  7
+ ],
+ "H1_hit_rate_pass(>=99%)": true,
+ "H1_new_fp_rate_pass(<=20/h/source)": true,
+ "H1": "PASS"
+}

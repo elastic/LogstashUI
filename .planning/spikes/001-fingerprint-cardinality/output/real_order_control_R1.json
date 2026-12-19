@@ -1,0 +1,130 @@
+{
+ "inputs": [
+  "control_repeat.log"
+ ],
+ "masking": true,
+ "release_hours": 1.0,
+ "warmup_hours": 24.0,
+ "events": 254868,
+ "span_days": 18.0,
+ "sources": 15,
+ "top_sources_by_events": [
+  [
+   "control_repeat.log:softwareupdated",
+   239862
+  ],
+  [
+   "control_repeat.log:SoftwareUpdateSettingsExtension",
+   6204
+  ],
+  [
+   "control_repeat.log:package_script_service",
+   1926
+  ],
+  [
+   "control_repeat.log:softwareupdate",
+   1920
+  ],
+  [
+   "control_repeat.log:installd",
+   1536
+  ]
+ ],
+ "distinct_fingerprints": 450,
+ "fingerprints_per_source": [
+  [
+   "control_repeat.log:softwareupdated",
+   116
+  ],
+  [
+   "control_repeat.log:package_script_service",
+   103
+  ],
+  [
+   "control_repeat.log:SoftwareUpdateSettingsExtension",
+   81
+  ],
+  [
+   "control_repeat.log:installd",
+   37
+  ],
+  [
+   "control_repeat.log:installer",
+   35
+  ],
+  [
+   "control_repeat.log:system_installd",
+   34
+  ],
+  [
+   "control_repeat.log:softwareupdate",
+   20
+  ],
+  [
+   "control_repeat.log:install_monitor",
+   4
+  ]
+ ],
+ "template_generalizations": 89,
+ "post_warmup_hit_rate_pct": 99.989,
+ "max_new_fp_one_source_one_hour_post_warmup": [
+  "control_repeat.log:softwareupdated",
+  5
+ ],
+ "heaps_slope_second_half": -0.0,
+ "heaps_slope_all": 0.05,
+ "curve_points": 52,
+ "new_fp_per_day": [
+  434,
+  12,
+  4,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "template_generalizations_per_day": [
+  81,
+  7,
+  1,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "established_hours": 168.0,
+ "established_sources_hit_rate_pct": 100.0,
+ "established_sources_new_fp_total": 0,
+ "established_source_days": 161.19,
+ "established_sources_new_fp_per_source_day": 0.0,
+ "established_sources_new_fp_per_day": 0.0,
+ "established_sources_max_new_fp_one_source_one_hour": [
+  null,
+  0
+ ],
+ "H1_hit_rate_pass(>=99%)": true,
+ "H1_new_fp_rate_pass(<=20/h/source)": true,
+ "H1": "PASS"
+}
