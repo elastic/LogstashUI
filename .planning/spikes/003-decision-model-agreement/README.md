@@ -130,9 +130,59 @@ Outputs are in `output/`: answers hold fingerprint ids and probabilities only, a
 - So repeat-run instability is real exactly where answers are borderline. The design's re-decide and UNKNOWN
   handling has to expect it.
 
+## Second model, 2026-12-19: typesafe-jev-1.14 on the same set (same draft labels)
+
+Same request format, 576 calls in 50 s. Outputs: `output/typesafe-jev-1.14_*`.
+
+| Measure | jina yes/no | jina choice | typesafe yes/no | typesafe choice |
+|---|---|---|---|---|
+| Noise vs signal | 74% | 77% | 74% | 78% |
+| Security recall | 90% | 90% | **100%** (2 false alarms) | 90% |
+| Flows, per flow (with alternatives) | 77% (82%) | 77% (83%) | 69% (72%) | **80% (83%)** |
+| Sensitive recall | 25% | 25% | **67%** | 67% |
+| Stability | 80% | 91% | 78% | 88% |
+| Group consistency | 3/6 | 4/6 | 4/6 | 4/6 |
+
+**Taking security from either question style gives 10/10 on both models.** False alarms: jina 1, typesafe 2.
+
+**Sensitive data: the models fail in opposite directions.**
+
+| Model | Rows with sensitive data (yes / unsure / no) | Rows without (yes / unsure / no) |
+|---|---|---|
+| jina | 6 / 2 / **16** | **0** / 0 / 40 |
+| typesafe | 15 / 9 / **0** | 1 / **26** / 13 |
+
+- **jina's "yes" is reliable, its "no" is not.** It under-calls.
+- **typesafe's "no" is reliable,** in 13 cases with none wrong. It also infers personal data from placeholder names,
+  e.g. `userId={userId}`. But it is unsure on 26 of 40 rows with nothing sensitive. Under the design, unsure means
+  redact by default, so it would be safe but over-redact.
+- On this small set, "yes if jina says yes, no only if typesafe says no" would combine their strengths. That is
+  untested and not a result.
+
+**Misses shared by both models, both styles, with alternatives accepted** (5):
+- `kafka:108`: "Unable to read the broker epoch" at normal startup;
+- `product-reviews:8`: `llmRateLimitError feature flag: False`;
+- two review-row dumps;
+- one LLM-response line.
+
+These point at the **labels or flow descriptions**, not at either model: error words without a failure, and what
+"debug" means. Correct those before comparing models further.
+
+**Model-specific:**
+- typesafe's yes/no style puts access logs with a `python-requests` user agent into `synthetic`. That's arguably
+  true of the demo, whose traffic all comes from the load generator, but it breaks the "label as a real deployment"
+  convention.
+- jina leaves the recommendation requests UNKNOWN.
+
+**Repeat-call variation on the same input:**
+- typesafe: median 0.01, max 0.15;
+- jina: median 0.00, max 0.54.
+
+So typesafe varies a little everywhere, while jina is exact on confident inputs and jumps on borderline ones.
+
 ## Not done
 
-- **Only jina-decision-v1 has been tried.** `typesafe-jev-1.14` is untested.
+- `typesafe-jev-1.13` and chat models are untested.
 - **`sensitive_where` and the access-log status field are not scored yet.** Both need candidate locations listed
   per fingerprint, and the export has no attribute names.
 - **Labels are Claude's draft.** 23 of 64 rows are marked unsure.
