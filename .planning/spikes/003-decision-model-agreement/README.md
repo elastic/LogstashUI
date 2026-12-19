@@ -199,9 +199,61 @@ So typesafe varies a little everywhere, while jina is exact on confident inputs 
   review-row dumps. These are now the strongest signal that those labels or the "debug" description need
   correcting.
 
+## Chat models, 2026-12-19 (same set, same draft labels)
+
+**Chat models can't take decision questions.** `run_eis.py` asks a `*-completion` endpoint for the same answers as
+JSON (`chat_body`, `parse_chat`). A malformed reply is retried, then the run fails; nothing is filled in.
+- **Their probabilities are self-reported estimates,** not computed scores. Thresholds don't mean the same thing as
+  for the decision models.
+- **Their prompt also differs.** It lists the flows with their descriptions in one block, where the decision models
+  get each as a separate question.
+
+`compare.py --rows` prints one row per model. Flows are shown from the model's better question style (`c` choice,
+`p` yes/no). Security counts a row if either style says security. The sensitive columns are median answers:
+yes ≥ 0.8, unsure, no ≤ 0.2.
+
+**Production candidates** (p50 latency per call):
+
+| Model | p50 | Flows + alt | Noise/signal | Security (either) | False alarms | Sensitive rows y/?/n | Clean rows y/?/n | Stable |
+|---|---|---|---|---|---|---|---|---|
+| jina-decision-v1 | 0.26 s | 83% c | 77% | 10/10 | 1 | 6/2/16 | 0/0/40 | 91% |
+| typesafe-jev-1.14 | 0.25 s | 83% c | 78% | 10/10 | 2 | 15/9/0 | 1/26/13 | 88% |
+| typesafe-jev-1.13 | 0.26 s | 80% c | 76% | 10/10 | 1 | 14/10/0 | 0/23/17 | 86% |
+| Claude Sonnet 5.5 | 1.2 s | 91% p | 81% | 10/10 | 0 | 6/14/4 | 0/2/38 | 84% |
+| gpt-oss-120b | 2.0 s | 85% c | 80% | 9/10 | 0 | 5/18/1 | 0/2/38 | 86% |
+| GPT-6.2 sol | 2.0 s | 88% c | 81% | 9/10 | 1 | **24/0/0** | **0/3/37** | **98%** |
+| Claude Haiku 5.5 | 2.8 s | 88% p | 80% | 9/10 | 0 | 15/9/0 | 0/7/33 | 89% |
+| GPT-5.4 mini | 3.1 s | 91% p | 83% | 9/10 | 1 | 22/2/0 | 5/11/24 | 88% |
+| Gemini 3.8 Flash | 7.7 s | 91% p | 83% | 10/10 | 0 | 23/1/0 | 1/1/38 | 89% |
+
+**Ceiling:** expensive models, run once to see whether capability is the limit:
+
+| Model | p50 | Flows + alt | Noise/signal | Security | False alarms | Sensitive rows | Clean rows | Stable |
+|---|---|---|---|---|---|---|---|---|
+| GPT-5.4 | 5.4 s | 88% c | 83% | 9/10 | 0 | 22/2/0 | 0/8/32 | 92% |
+| Claude Opus 5.5 | 2.3 s | 86% c | 83% | 10/10 | 0 | 7/17/0 | 0/2/38 | 84% |
+
+Gemini 3.1 Pro and GPT-6.2 sol pro were **stopped part-way** (471 and 441 of 576 calls) and are not scored: too slow
+and costly to be candidates. No local models were run.
+
+What the eleven runs show:
+- **Capability is not the limit.** The expensive models don't beat the fast ones: flows plateau at 86–91% on every
+  chat model. Two rows are wrong in all 11 runs, in both styles, even with alternatives accepted: `kafka:108` and
+  one review-row dump. The remaining gap is the labels and flow descriptions.
+- **Security has one hard row.** Every model that misses security misses the same row, `frontend-proxy:24` (internet
+  scanner probes), which it calls access. All three decision models, Sonnet, Gemini Flash and Opus catch it.
+- **Sensitive data is where models differ most.**
+  - GPT-6.2 sol is the only model that is both complete and clean: 24/24 yes, no wrong yes on clean rows, and 98%
+    stable.
+  - Claude models and gpt-oss lean towards unsure on sensitive rows; jina leans towards a wrong "no".
+- **Speed versus quality.** The decision models are 5–30× faster and match chat models on security. They trail by
+  5–8 points on flows, and on sensitive data they are either unsure (typesafe) or under-call (jina).
+- **A per-question split looks plausible but is untested:** security from a decision model, sensitive data from a
+  fast chat model. Every claim here needs a held-out set and corrected labels first.
+
 ## Not done
 
-- Chat models are untested as deciders.
+- Chat-model prompts were written once and not tuned; decision-model questions likewise.
 - **`sensitive_where` and the access-log status field are not scored yet.** Both need candidate locations listed
   per fingerprint, and the export has no attribute names.
 - **Labels are Claude's draft.** 23 of 64 rows are marked unsure.

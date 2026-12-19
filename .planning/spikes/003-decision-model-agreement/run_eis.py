@@ -49,10 +49,47 @@ def request_body(item, draw):
     return {'input': text, 'task_settings': {'questions': qs}}
 
 
+def chat_body(item, draw):
+    """Chat models can't take decision questions: ask for the same answers as JSON. Their probabilities are the
+    model's own estimate, not computed scores; say so wherever results are compared."""
+    d = request_body(item, draw)['input']
+    flows = '\n'.join(f'- {f}: {desc}' for f, desc in FLOWS.items())
+    prompt = f"""You classify kinds of log events for a log pipeline. Answer only from the information given.
+
+{d}
+Processing flows (name: the data each is for):
+{flows}
+
+Questions:
+1. For EACH flow, the probability (0 to 1) that this kind of log event fits that flow's description. Several can fit.
+2. The single best flow, and your confidence (0 to 1).
+3. The probability (0 to 1) for: {SENSITIVE}
+
+Reply with JSON only, no prose and no code fences, exactly in this shape:
+{{"flows": {{{', '.join(f'"{f}": 0.0' for f in FLOWS)}}}, "flow": "<one flow name>", "flow_confidence": 0.0, "sensitive": 0.0}}"""
+    return {'input': prompt}
+
+
+def parse_chat(text):
+    t = text.strip()
+    if t.startswith('```'):
+        t = t.strip('`').split('\n', 1)[1] if '\n' in t else t
+    j = json.loads(t[t.index('{'): t.rindex('}') + 1])
+    flows = {f: float(j['flows'][f]) for f in FLOWS}            # KeyError if a flow is missing: never fill one in
+    if j['flow'] not in FLOWS:
+        raise ValueError(f"unknown flow {j['flow']!r}")
+    return {'decision': {'answers': {
+        **{f'flow_{f}': {'probability': p} for f, p in flows.items()},
+        'flow': {'choice': j['flow'], 'confidence': float(j['flow_confidence']),
+                 'probabilities': [{'value': f, 'probability': flows[f]} for f in FLOWS]},
+        'sensitive': {'probability': float(j['sensitive'])}}}, 'chat_text': text}
+
+
 def post(endpoint, body, tries=6):
     data = json.dumps(body).encode()
     for t in range(tries):
-        req = urllib.request.Request(f'{es.ES}/_inference/decision/{endpoint}', method='POST', data=data,
+        task = 'completion' if endpoint.endswith('-completion') else 'decision'
+        req = urllib.request.Request(f'{es.ES}/_inference/{task}/{endpoint}', method='POST', data=data,
                                      headers={'Authorization': 'ApiKey ' + es.KEY, 'Content-Type': 'application/json'})
         try:
             with urllib.request.urlopen(req, timeout=120) as r:
@@ -81,7 +118,8 @@ def to_answer(fp, draw, run, resp):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('fixture'); ap.add_argument('out')
-    ap.add_argument('--endpoint', default='.jina-decision-v1_decision')
+    ap.add_argument('--endpoint', default='.jina-decision-v1_decision',
+                    help='a *_decision endpoint, or a *-completion chat endpoint (asked for JSON)')
     ap.add_argument('--raw', help='also write raw responses (JSONL) here')
     ap.add_argument('--limit', type=int, help='only the first N fingerprints (smoke test)')
     ap.add_argument('--workers', type=int, default=3, help='parallel calls; the model allows 600 a minute')
@@ -92,7 +130,17 @@ def main():
     def one(job):
         it, d, r = job
         t0 = time.time()
-        resp = post(a.endpoint, request_body(it, d))
+        if a.endpoint.endswith('-completion'):
+            for attempt in range(3):                            # a malformed reply is retried, never filled in
+                raw = post(a.endpoint, chat_body(it, d))
+                try:
+                    resp = parse_chat(raw['completion'][0]['result'])
+                    break
+                except (ValueError, KeyError, TypeError) as e:
+                    if attempt == 2:
+                        raise RuntimeError(f"{it['fingerprint']}: unparseable chat reply: {e}") from None
+        else:
+            resp = post(a.endpoint, request_body(it, d))
         return to_answer(it['fingerprint'], d, r, resp), resp, time.time() - t0
 
     t0 = time.time()
