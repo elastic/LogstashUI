@@ -1,0 +1,169 @@
+{
+ "mode": "predicate",
+ "threshold": 0.5,
+ "accept_alt": false,
+ "items": 64,
+ "measures": {
+  "flow_agreement_balanced": 0.6978,
+  "security_recall": 1.0,
+  "sensitive_recall": 0.625,
+  "stability": 0.75,
+  "group_consistency": 0.5
+ },
+ "bars": {
+  "flow_agreement_balanced": 0.9,
+  "security_recall": 1.0,
+  "sensitive_recall": 0.95,
+  "stability": 0.95,
+  "group_consistency": 1.0
+ },
+ "verdicts": {
+  "flow_agreement_balanced": "FAIL",
+  "security_recall": "PASS",
+  "sensitive_recall": "FAIL",
+  "stability": "FAIL",
+  "group_consistency": "FAIL"
+ },
+ "H3": "FAIL",
+ "rungs": {
+  "r1_noise_vs_signal_balanced": 0.7042,
+  "r2_security_recall": 1.0,
+  "r2_security_false_alarms": 1,
+  "r3_flow_balanced": 0.6978,
+  "r4_sensitive_balanced": 0.4792,
+  "r4_sensitive_false_alarms": 0,
+  "r7_flow_balanced_otel": 0.7019,
+  "r7_flow_balanced_syslog": 0.7778
+ },
+ "recall_by_flow": {
+  "access": 0.3333,
+  "business": 0.8182,
+  "debug": 0.3333,
+  "ops": 1.0,
+  "platform": 0.4,
+  "security": 1.0,
+  "synthetic": 1.0
+ },
+ "unknown_rate": 0.1562,
+ "groups": {
+  "P2": false,
+  "S1": false,
+  "S2": true,
+  "S3": false,
+  "S4": true,
+  "S5": true
+ },
+ "disagreements": [
+  [
+   "otel:cart:1",
+   "access",
+   "UNKNOWN"
+  ],
+  [
+   "otel:cart:6",
+   "platform",
+   "UNKNOWN"
+  ],
+  [
+   "otel:currency:1",
+   "access",
+   "UNKNOWN"
+  ],
+  [
+   "otel:fraud-detection:1",
+   "business",
+   "UNKNOWN"
+  ],
+  [
+   "otel:frontend-proxy:1",
+   "access",
+   "synthetic"
+  ],
+  [
+   "otel:frontend-proxy:15",
+   "access",
+   "synthetic"
+  ],
+  [
+   "otel:frontend-proxy:22",
+   "access",
+   "security"
+  ],
+  [
+   "otel:frontend-proxy:7",
+   "access",
+   "UNKNOWN"
+  ],
+  [
+   "otel:kafka:108",
+   "platform",
+   "ops"
+  ],
+  [
+   "otel:kafka:17",
+   "platform",
+   "ops"
+  ],
+  [
+   "otel:kafka:23",
+   "platform",
+   "ops"
+  ],
+  [
+   "otel:product-catalog:1",
+   "debug",
+   "UNKNOWN"
+  ],
+  [
+   "otel:product-reviews:14",
+   "debug",
+   "UNKNOWN"
+  ],
+  [
+   "otel:product-reviews:16",
+   "debug",
+   "synthetic"
+  ],
+  [
+   "otel:product-reviews:21",
+   "debug",
+   "synthetic"
+  ],
+  [
+   "otel:product-reviews:47",
+   "debug",
+   "UNKNOWN"
+  ],
+  [
+   "otel:product-reviews:8",
+   "debug",
+   "ops"
+  ],
+  [
+   "otel:shipping:3",
+   "business",
+   "UNKNOWN"
+  ],
+  [
+   "syslog:inetd:1",
+   "platform",
+   "ops"
+  ],
+  [
+   "syslog:xntpd:1",
+   "platform",
+   "UNKNOWN"
+  ]
+ ],
+ "sensitive_misses": [
+  "otel:accounting:1",
+  "otel:product-reviews:16",
+  "otel:product-reviews:21",
+  "otel:product-reviews:47",
+  "syslog:ConfigAgent:2",
+  "syslog:mgd:1",
+  "syslog:mgd:12",
+  "syslog:mgd:17",
+  "syslog:mgd:20"
+ ]
+}

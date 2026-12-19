@@ -180,9 +180,28 @@ These point at the **labels or flow descriptions**, not at either model: error w
 
 So typesafe varies a little everywhere, while jina is exact on confident inputs and jumps on borderline ones.
 
+## Third model, 2026-12-19: typesafe-jev-1.13 (same set, same draft labels)
+
+576 calls in 51 s. Outputs: `output/typesafe-jev-1.13_*`. It behaves like 1.14 and is slightly weaker on flows.
+
+| Measure | 1.13 yes/no | 1.13 choice | (1.14 choice) | (jina choice) |
+|---|---|---|---|---|
+| Noise vs signal | 70% | 76% | 78% | 77% |
+| Security recall | 100% (1 false alarm) | 90% | 90% | 90% |
+| Flows, alternatives accepted | 71% | 80% | 83% | 83% |
+| Sensitive recall | 63% | 63% | 67% | 25% |
+| Stability | 75% | 86% | 88% | 91% |
+
+- **Security from either question style: 10/10** on all three models.
+- **Sensitive data:** the same pattern as 1.14. It never wrongly says no (14 yes, 10 unsure, 0 no on rows with
+  sensitive data), and never says yes on clean rows, but is unsure on 23 of 40 clean rows.
+- **4 misses are shared by all six model × question-style runs:** `kafka:108`, `product-reviews:8` and two
+  review-row dumps. These are now the strongest signal that those labels or the "debug" description need
+  correcting.
+
 ## Not done
 
-- `typesafe-jev-1.13` and chat models are untested.
+- Chat models are untested as deciders.
 - **`sensitive_where` and the access-log status field are not scored yet.** Both need candidate locations listed
   per fingerprint, and the export has no attribute names.
 - **Labels are Claude's draft.** 23 of 64 rows are marked unsure.
