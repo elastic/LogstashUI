@@ -98,7 +98,7 @@ evidence for H1. Its masking rules and Drain settings are kept as they were.
 
 **Real-order replay (`replay_real_order.py`).** Real logs replayed in their own time order, no resampling. A central
 miner learns only from misses. Nodes match a frozen snapshot released every hour (`--release-hours 1`). Inputs:
-this Mac's `/var/log/install.log` (133,541 events, 52.6 days, 27 sources) and `/var/log/jamf.log` (74,065 events,
+this Mac's `/var/log/install.log` (133,552 events, 52.7 days, 27 sources) and `/var/log/jamf.log` (74,081 events,
 13 months, 28 sources). Source = file + process. Outputs (counts only, no log text):
 `output/real_order_*_R1.json`.
 
@@ -120,7 +120,7 @@ this Mac's `/var/log/install.log` (133,541 events, 52.6 days, 27 sources) and `/
   2. **Some sources never level off.** `package_script_service` relays arbitrary script output. It added templates
      for its whole life (Heaps slope 0.75 over the second half of install.log). Per-template decisions can't
      work for such a source. It needs a source-level policy.
-- **Decision volume is not the constraint.** 4.8 new fingerprints/day across 55 sources is far under the EIS limit
+- **Decision volume is not the constraint.** 12.24 (install.log) and 1.07 (jamf.log) new fingerprints/day on established sources are far under the EIS limit
   (600/min). The constraint is the **1–2% of established-source events that keep missing** and go to holding
   permanently, not just during warm-up.
 

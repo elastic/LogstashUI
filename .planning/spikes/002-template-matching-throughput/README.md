@@ -191,3 +191,18 @@ code review found this exactness check was in-sample and the matcher mis-tokenis
 **Rung:** PROVEN. Conformance fails at the right assertion under three mutants. The benchmark fails under the
 sensitivity run, and returns `FAILED`, not a number, on a broken config (exercised). REVIEWED: `/code-review`
 high, findings fixed; see the design doc §12 r3.1.
+
+## Review 2026-12-18 (Claude), part 4 — goldfish review: corrections
+
+- **Conformance is now reproducible from the repo.** `logstash/conformance.py DATA_DIR output/conformance.json` runs
+  the real matcher and three one-line mutants in Logstash 9.5.2. Rerunning it gave the part 3 numbers exactly.
+  The third mutant is now "no whitespace fold", the minimal form of the part 2 tokenising bug: NBSP lines 0%.
+- **The 200,000 real held-out lines produced 0 misses.** All 2,741 misses are synthetic (shuffled lines). So the miss
+  path is tested only by synthetic data, and the sample must keep it.
+- **Worker cost depends on worker count:** match + lookup is 8.0–8.5 µs per event at 1 worker and 10.5–10.7 µs at
+  8. Break-even for ≤ 10% loss on a CPU-bound pipeline: T ≥ ~75 µs (1 worker), ~95 µs (8). Eight workers showed no
+  loss here only because the input was the bottleneck.
+- **Part 3 misattributed the extra cost.** Of the ~2 µs added by the review fixes, ~0.8 µs is the lookaround masks;
+  the rest is unattributed.
+- **Not measured, and not in the 8–11 µs:** the key's source identity and field-set hash. Matching is on the message
+  only, against one global tree.

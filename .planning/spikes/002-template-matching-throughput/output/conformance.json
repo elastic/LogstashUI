@@ -1,0 +1,165 @@
+{
+ "image": "docker.elastic.co/logstash/logstash:9.5.2",
+ "ref_lines": 204000,
+ "real_lines": 200000,
+ "mutants": {
+  "no_routing_fallback": {
+   "from": "ids = node['children'][toks[0]] || node['children'][@wild]",
+   "to": "ids = node['children'][toks[0]]"
+  },
+  "miss_gets_nearest_fp": {
+   "from": "  best\nend",
+   "to": "  best || ids.first\nend"
+  },
+  "ascii_only_split": {
+   "from": "  m = msg.match?(@not_plain) ? msg.gsub(@ws, ' ') : msg\n",
+   "to": "  m = msg\n"
+  }
+ },
+ "results": {
+  "real": {
+   "status": "OK",
+   "all": {
+    "n": 204000,
+    "agree_pct": 100.0
+   },
+   "hits": {
+    "n": 201259,
+    "agree_pct": 100.0
+   },
+   "misses": {
+    "n": 2741,
+    "agree_pct": 100.0
+   },
+   "real_lines": {
+    "n": 200000,
+    "agree_pct": 100.0
+   },
+   "real_line_misses": 0,
+   "synthetic_shuffled": {
+    "n": 1000,
+    "agree_pct": 100.0
+   },
+   "synthetic_nbsp": {
+    "n": 1000,
+    "agree_pct": 100.0
+   },
+   "synthetic_accent": {
+    "n": 1000,
+    "agree_pct": 100.0
+   },
+   "synthetic_ideographic": {
+    "n": 1000,
+    "agree_pct": 100.0
+   }
+  },
+  "no_routing_fallback": {
+   "status": "OK",
+   "all": {
+    "n": 204000,
+    "agree_pct": 81.227
+   },
+   "hits": {
+    "n": 201259,
+    "agree_pct": 80.971
+   },
+   "misses": {
+    "n": 2741,
+    "agree_pct": 100.0
+   },
+   "real_lines": {
+    "n": 200000,
+    "agree_pct": 81.088
+   },
+   "real_line_misses": 0,
+   "synthetic_shuffled": {
+    "n": 1000,
+    "agree_pct": 100.0
+   },
+   "synthetic_nbsp": {
+    "n": 1000,
+    "agree_pct": 76.5
+   },
+   "synthetic_accent": {
+    "n": 1000,
+    "agree_pct": 76.3
+   },
+   "synthetic_ideographic": {
+    "n": 1000,
+    "agree_pct": 100.0
+   }
+  },
+  "miss_gets_nearest_fp": {
+   "status": "OK",
+   "all": {
+    "n": 204000,
+    "agree_pct": 99.568
+   },
+   "hits": {
+    "n": 201259,
+    "agree_pct": 100.0
+   },
+   "misses": {
+    "n": 2741,
+    "agree_pct": 67.822
+   },
+   "real_lines": {
+    "n": 200000,
+    "agree_pct": 100.0
+   },
+   "real_line_misses": 0,
+   "synthetic_shuffled": {
+    "n": 1000,
+    "agree_pct": 57.9
+   },
+   "synthetic_nbsp": {
+    "n": 1000,
+    "agree_pct": 100.0
+   },
+   "synthetic_accent": {
+    "n": 1000,
+    "agree_pct": 93.3
+   },
+   "synthetic_ideographic": {
+    "n": 1000,
+    "agree_pct": 60.6
+   }
+  },
+  "ascii_only_split": {
+   "status": "OK",
+   "all": {
+    "n": 204000,
+    "agree_pct": 99.51
+   },
+   "hits": {
+    "n": 201259,
+    "agree_pct": 99.503
+   },
+   "misses": {
+    "n": 2741,
+    "agree_pct": 100.0
+   },
+   "real_lines": {
+    "n": 200000,
+    "agree_pct": 100.0
+   },
+   "real_line_misses": 0,
+   "synthetic_shuffled": {
+    "n": 1000,
+    "agree_pct": 100.0
+   },
+   "synthetic_nbsp": {
+    "n": 1000,
+    "agree_pct": 0.0
+   },
+   "synthetic_accent": {
+    "n": 1000,
+    "agree_pct": 100.0
+   },
+   "synthetic_ideographic": {
+    "n": 1000,
+    "agree_pct": 100.0
+   }
+  }
+ }
+}
