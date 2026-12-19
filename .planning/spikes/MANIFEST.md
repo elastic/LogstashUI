@@ -16,3 +16,4 @@ Cached model decisions using frozen message templates and deterministic enforcem
 | # | Idea | Name | Type | Validates | Verdict | Tags |
 |---|------|------|------|-----------|---------|------|
 | 001 | intent-decision-layer | fingerprint-cardinality | standard | Given multi-source logs, when mined centrally, hit rate >= 99% and new FPs <= 20/h | VALIDATED | intent-layer, cardinality, drain, h1 |
+| 002 | intent-decision-layer | template-matching-throughput | comparison | Given frozen template set (100 to 5,000), template matching throughput loss <= 10% vs passthrough | VALIDATED | intent-layer, template-matching, throughput, latency, drain, h2 |
