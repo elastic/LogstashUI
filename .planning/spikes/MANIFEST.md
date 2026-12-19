@@ -1,0 +1,18 @@
+# Spike Manifest
+
+## Ideas
+
+### intent-decision-layer
+Cached model decisions using frozen message templates and deterministic enforcement on the Logstash event path (design 2026-12-18). Validates fingerprint cardinality level-off (H1) and local template-matching throughput (H2) before building the central resolver and rule store.
+
+**Requirements:**
+- Fingerprints identify event kinds: `source identity + field-set hash + message template id` (§4.1)
+- Templates are learned centrally from holding; local nodes match against a frozen template set (§4.1)
+- Fingerprint cardinality must level off after warm-up: >= 99% hit rate, <= 20 new fingerprints/hour per source (§8 H1)
+- Local frozen-template matching must sustain pipeline throughput: <= 10% throughput degradation vs baseline passthrough (§8 H2)
+
+## Spikes
+
+| # | Idea | Name | Type | Validates | Verdict | Tags |
+|---|------|------|------|-----------|---------|------|
+| 001 | intent-decision-layer | fingerprint-cardinality | standard | Given multi-source logs, when mined centrally, hit rate >= 99% and new FPs <= 20/h | VALIDATED | intent-layer, cardinality, drain, h1 |
