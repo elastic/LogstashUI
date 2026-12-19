@@ -105,3 +105,15 @@ def test_sensitive_unknown_counts_only_where_accepted(fixture):
     assert strict in r['sensitive_misses'] and ok not in r['sensitive_misses']
     n_yes = sum(1 for it in fixture if it['labels']['sensitive'].startswith('yes'))
     assert r['measures']['sensitive_recall'] == round((n_yes - 1) / n_yes, 4)   # only the strict row counts as missed
+
+
+def test_rungs_collapse_flows_correctly(fixture):
+    """Swapping platform and debug is wrong at rung 3 but right at rung 1 (both are noise): proves rung 1 collapses
+    flows into noise/signal instead of copying rung 3."""
+    ok = score(fixture, fakes.oracle(fixture))['rungs']
+    assert all(v == 1.0 for k, v in ok.items() if 'false_alarms' not in k), ok
+    sw = score(fixture, fakes.swap_platform_debug(fixture))['rungs']
+    assert sw['r1_noise_vs_signal_balanced'] == 1.0 and sw['r3_flow_balanced'] < 0.9
+    miss = score(fixture, fakes.miss_rare_flow(fixture))['rungs']   # synthetic -> ops: noise becomes signal
+    assert miss['r1_noise_vs_signal_balanced'] < 1.0
+

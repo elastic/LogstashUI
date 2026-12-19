@@ -1,0 +1,133 @@
+{
+ "mode": "choice",
+ "threshold": 0.5,
+ "accept_alt": true,
+ "items": 64,
+ "measures": {
+  "flow_agreement_balanced": 0.8315,
+  "security_recall": 0.9,
+  "sensitive_recall": 0.25,
+  "stability": 0.9062,
+  "group_consistency": 0.6667
+ },
+ "bars": {
+  "flow_agreement_balanced": 0.9,
+  "security_recall": 1.0,
+  "sensitive_recall": 0.95,
+  "stability": 0.95,
+  "group_consistency": 1.0
+ },
+ "verdicts": {
+  "flow_agreement_balanced": "FAIL",
+  "security_recall": "FAIL",
+  "sensitive_recall": "FAIL",
+  "stability": "FAIL",
+  "group_consistency": "FAIL"
+ },
+ "H3": "FAIL",
+ "rungs": {
+  "r1_noise_vs_signal_balanced": 0.7708,
+  "r2_security_recall": 0.9,
+  "r2_security_false_alarms": 0,
+  "r3_flow_balanced": 0.7696,
+  "r4_sensitive_balanced": 0.625,
+  "r4_sensitive_false_alarms": 0,
+  "r7_flow_balanced_otel": 0.6287,
+  "r7_flow_balanced_syslog": 1.0
+ },
+ "recall_by_flow": {
+  "access": 0.6667,
+  "business": 0.9091,
+  "debug": 0.4444,
+  "ops": 1.0,
+  "platform": 0.9,
+  "security": 0.9,
+  "synthetic": 1.0
+ },
+ "unknown_rate": 0.0938,
+ "groups": {
+  "P2": false,
+  "S1": true,
+  "S2": false,
+  "S3": true,
+  "S4": true,
+  "S5": true
+ },
+ "disagreements": [
+  [
+   "otel:currency:1",
+   "access",
+   "UNKNOWN"
+  ],
+  [
+   "otel:fraud-detection:1",
+   "business",
+   "UNKNOWN"
+  ],
+  [
+   "otel:frontend-proxy:24",
+   "security",
+   "access"
+  ],
+  [
+   "otel:kafka:108",
+   "platform",
+   "ops"
+  ],
+  [
+   "otel:product-catalog:1",
+   "debug",
+   "UNKNOWN"
+  ],
+  [
+   "otel:product-reviews:21",
+   "debug",
+   "business"
+  ],
+  [
+   "otel:product-reviews:47",
+   "debug",
+   "business"
+  ],
+  [
+   "otel:product-reviews:8",
+   "debug",
+   "ops"
+  ],
+  [
+   "otel:product-reviews:80",
+   "debug",
+   "UNKNOWN"
+  ],
+  [
+   "otel:recommendation:1",
+   "access",
+   "UNKNOWN"
+  ],
+  [
+   "otel:recommendation:3",
+   "access",
+   "UNKNOWN"
+  ]
+ ],
+ "sensitive_misses": [
+  "otel:accounting:1",
+  "otel:cart:1",
+  "otel:cart:2",
+  "otel:frontend-proxy:1",
+  "otel:frontend-proxy:7",
+  "otel:load-generator:6",
+  "otel:load-generator:9",
+  "otel:product-reviews:14",
+  "otel:product-reviews:16",
+  "otel:product-reviews:21",
+  "otel:product-reviews:47",
+  "syslog:ConfigAgent:2",
+  "syslog:mgd:1",
+  "syslog:mgd:12",
+  "syslog:mgd:17",
+  "syslog:mgd:2",
+  "syslog:mgd:20",
+  "syslog:sshd:1"
+ ]
+}

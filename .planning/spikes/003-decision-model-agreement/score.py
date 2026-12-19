@@ -81,6 +81,37 @@ def majority(values):
     return v if n * 2 > len(values) else UNKNOWN
 
 
+NOISE = {'debug', 'platform', 'synthetic'}   # rung 1: flows that would leave Elasticsearch
+
+
+def _balanced(pairs):
+    """pairs: (label_class, predicted_class). Recall per label class, averaged. Wrong or UNKNOWN = miss."""
+    by = defaultdict(list)
+    for lab, pred in pairs:
+        by[lab].append(lab == pred)
+    return round(sum(sum(v) / len(v) for v in by.values()) / len(by), 4) if by else None
+
+
+def _rungs(per_item):
+    """Exploratory: how far up the ladder the answers hold. Not pass/fail bars; the H3 verdict is unchanged."""
+    def cls(f):
+        return UNKNOWN if f == UNKNOWN else ('noise' if f in NOISE else 'signal')
+    rows = list(per_item.items())
+    sec_called = [fp for fp, r in rows if r['final'] == 'security']
+    sens_called = [fp for fp, r in rows if r['sensitive_final'] is True]
+    out = {
+        'r1_noise_vs_signal_balanced': _balanced((cls(r['label']), cls(r['final'])) for _, r in rows),
+        'r2_security_recall': _balanced(('security', r['final']) for _, r in rows if r['label'] == 'security'),
+        'r2_security_false_alarms': sum(per_item[fp]['label'] != 'security' for fp in sec_called),
+        'r3_flow_balanced': _balanced((r['label'], r['final']) for _, r in rows),
+        'r4_sensitive_balanced': _balanced((r['sensitive_label'], r['sensitive_final']) for _, r in rows),
+        'r4_sensitive_false_alarms': sum(not per_item[fp]['sensitive_label'] for fp in sens_called),
+    }
+    for src in sorted({fp.split(':')[0] for fp, _ in rows}):   # rung 7: does it hold per input type?
+        out[f'r7_flow_balanced_{src}'] = _balanced((r['label'], r['final']) for fp, r in rows if fp.startswith(src + ':'))
+    return out
+
+
 def score(fixture, answers, mode='predicate', thr=0.5, sens_thr=0.8, accept_alt=False, expected_calls=9):
     labels = {it['fingerprint']: parse_label(it) for it in fixture}
     calls = defaultdict(list)
@@ -126,6 +157,7 @@ def score(fixture, answers, mode='predicate', thr=0.5, sens_thr=0.8, accept_alt=
         'group_consistency': sum(consistent.values()) / len(consistent) if consistent else None,
     }
     verdicts = {}
+    rungs = _rungs(per_item)
     for k, bar in BARS.items():
         v = measures[k]
         verdicts[k] = 'UNKNOWN' if v is None else ('PASS' if v >= bar - 1e-12 else 'FAIL')
@@ -134,6 +166,7 @@ def score(fixture, answers, mode='predicate', thr=0.5, sens_thr=0.8, accept_alt=
         'measures': {k: (round(v, 4) if v is not None else None) for k, v in measures.items()},
         'bars': BARS, 'verdicts': verdicts,
         'H3': 'PASS' if all(v == 'PASS' for v in verdicts.values()) else 'FAIL',
+        'rungs': rungs,
         'recall_by_flow': {f: round(v, 4) for f, v in sorted(recall.items())},
         'unknown_rate': round(sum(r['final'] == UNKNOWN for r in per_item.values()) / len(per_item), 4),
         'groups': consistent,
