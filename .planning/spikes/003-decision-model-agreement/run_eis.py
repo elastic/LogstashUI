@@ -11,14 +11,14 @@ The request format was found by probing the API (vault: elastic/eis-decision-mod
 The key comes from lab_export/es.py's config and is never printed. Raw responses go to --raw for debugging.
 EIS runs in AWS us-east-1: the fixture's example lines (lab demo data) are sent there.
 """
-import argparse, json, sys, time, urllib.error, urllib.request
+import argparse, json, math, os, sys, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / '001-fingerprint-cardinality' / 'lab_export')]   # -I drops HERE
 import es  # noqa: E402  (reads the key; never prints it)
-from score import FLOW_ORDER  # noqa: E402
+from score import FLOW_ORDER, DRAWS, draw_examples  # noqa: E402
 
 FLOWS = {   # the stand-in flow descriptions from the H3 draft (vault), in precedence order
     'security': 'Authentication, authorization, sessions, privileged commands, configuration changes, certificate '
@@ -34,11 +34,11 @@ FLOWS = {   # the stand-in flow descriptions from the H3 draft (vault), in prece
 assert list(FLOWS) == FLOW_ORDER
 SENSITIVE = ('Can log events of this kind carry personal or payment data: an email address, card number, person\'s '
              'name, postal address, user or session ID, or an end user\'s IP address?')
-DRAWS, RUNS = 3, 3
+RUNS = 3
 
 
 def request_body(item, draw):
-    ex = item['examples'][2 * draw: 2 * draw + 2] or item['examples'][:2]
+    ex = draw_examples(item, draw)   # fewer than 6 examples: draws repeat (score.py reports which rows)
     text = (f"Log source: {item['source']}\nMessage template (variables masked): {item['template']}\n"
             + ''.join(f'Example line {i + 1}: {e}\n' for i, e in enumerate(ex)))
     qs = {f'flow_{f}': {'type': 'predicate', 'instructions': f'Is this kind of log event the following: {d}?'}
@@ -70,30 +70,39 @@ Reply with JSON only, no prose and no code fences, exactly in this shape:
     return {'input': prompt}
 
 
+def _prob(x):
+    p = float(x)
+    if not (math.isfinite(p) and 0.0 <= p <= 1.0):
+        raise ValueError(f'probability out of range: {x!r}')
+    return p
+
+
 def parse_chat(text):
     t = text.strip()
     if t.startswith('```'):
         t = t.strip('`').split('\n', 1)[1] if '\n' in t else t
     j = json.loads(t[t.index('{'): t.rindex('}') + 1])
-    flows = {f: float(j['flows'][f]) for f in FLOWS}            # KeyError if a flow is missing: never fill one in
+    flows = {f: _prob(j['flows'][f]) for f in FLOWS}            # KeyError if a flow is missing: never fill one in
     if j['flow'] not in FLOWS:
         raise ValueError(f"unknown flow {j['flow']!r}")
     return {'decision': {'answers': {
         **{f'flow_{f}': {'probability': p} for f, p in flows.items()},
-        'flow': {'choice': j['flow'], 'confidence': float(j['flow_confidence']),
-                 'probabilities': [{'value': f, 'probability': flows[f]} for f in FLOWS]},
-        'sensitive': {'probability': float(j['sensitive'])}}}, 'chat_text': text}
+        # a chat model gives no distribution over the choice: its per-flow numbers are the predicates above
+        'flow': {'choice': j['flow'], 'confidence': _prob(j['flow_confidence']), 'probabilities': None},
+        'sensitive': {'probability': _prob(j['sensitive'])}}}, 'chat_text': text}
 
 
 def post(endpoint, body, tries=6):
+    """Returns (response, seconds for the successful request only, number of backoffs before it)."""
     data = json.dumps(body).encode()
     for t in range(tries):
         task = 'completion' if endpoint.endswith('-completion') else 'decision'
         req = urllib.request.Request(f'{es.ES}/_inference/{task}/{endpoint}', method='POST', data=data,
                                      headers={'Authorization': 'ApiKey ' + es.KEY, 'Content-Type': 'application/json'})
         try:
+            t0 = time.time()
             with urllib.request.urlopen(req, timeout=120) as r:
-                return json.load(r)
+                return json.load(r), time.time() - t0, t
         except urllib.error.HTTPError as e:
             if e.code in (429, 502, 503, 504) and t < tries - 1:
                 time.sleep(2 ** t)
@@ -111,7 +120,8 @@ def to_answer(fp, draw, run, resp):
     return {'fingerprint': fp, 'draw': draw, 'run': run,
             'flow_predicates': {f: a[f'flow_{f}']['probability'] for f in FLOWS},
             'flow_choice': {'choice': a['flow']['choice'], 'confidence': a['flow']['confidence']},
-            'flow_choice_probabilities': {p['value']: p['probability'] for p in a['flow']['probabilities']},
+            'flow_choice_probabilities': ({p['value']: p['probability'] for p in a['flow']['probabilities']}
+                                          if a['flow']['probabilities'] is not None else None),
             'sensitive': a['sensitive']['probability'], 'sensitive_where': None}
 
 
@@ -128,31 +138,46 @@ def main():
     jobs = [(it, d, r) for it in fixture for d in range(DRAWS) for r in range(RUNS)]
 
     def one(job):
+        """-> (answer, response, model latency of the request used, backoffs, parse errors before it)."""
         it, d, r = job
-        t0 = time.time()
+        backoffs, errors = 0, []
         if a.endpoint.endswith('-completion'):
             for attempt in range(3):                            # a malformed reply is retried, never filled in
-                raw = post(a.endpoint, chat_body(it, d))
+                raw, dt, b = post(a.endpoint, chat_body(it, d))
+                backoffs += b
                 try:
                     resp = parse_chat(raw['completion'][0]['result'])
                     break
                 except (ValueError, KeyError, TypeError) as e:
+                    errors.append(f'{type(e).__name__}: {e}'[:200])   # the error, never the reply text
                     if attempt == 2:
-                        raise RuntimeError(f"{it['fingerprint']}: unparseable chat reply: {e}") from None
+                        raise RuntimeError(f"{it['fingerprint']}: unparseable chat reply: {errors}") from None
         else:
-            resp = post(a.endpoint, request_body(it, d))
-        return to_answer(it['fingerprint'], d, r, resp), resp, time.time() - t0
+            resp, dt, backoffs = post(a.endpoint, request_body(it, d))
+        return to_answer(it['fingerprint'], d, r, resp), resp, dt, backoffs, errors
 
     t0 = time.time()
-    with ThreadPoolExecutor(a.workers) as pool, open(a.out, 'w') as out, \
-            (open(a.raw, 'w') if a.raw else open('/dev/null', 'w')) as raw:
-        lat = []
-        for ans, resp, dt in pool.map(one, jobs):   # map keeps order and re-raises the first failure
-            out.write(json.dumps(ans) + '\n'); raw.write(json.dumps({'fingerprint': ans['fingerprint'], **resp}) + '\n')
-            lat.append(dt)
+    tmp_out, tmp_raw = a.out + '.part', (a.raw + '.part' if a.raw else os.devnull)
+    pool = ThreadPoolExecutor(a.workers)
+    lat, backoffs, retried = [], 0, 0
+    try:
+        with open(tmp_out, 'w') as out, open(tmp_raw, 'w') as raw:
+            for ans, resp, dt, b, errs in pool.map(one, jobs):   # keeps order; re-raises the first failure
+                for e in errs:
+                    raw.write(json.dumps({'fingerprint': ans['fingerprint'], 'parse_error': e}) + '\n')
+                out.write(json.dumps(ans) + '\n'); raw.write(json.dumps({'fingerprint': ans['fingerprint'], **resp}) + '\n')
+                lat.append(dt); backoffs += b; retried += len(errs)
+    except BaseException:
+        pool.shutdown(wait=False, cancel_futures=True)   # stop queued calls; a failed run is not billed in full
+        raise
+    pool.shutdown()
+    os.replace(tmp_out, a.out)                           # an earlier complete run survives a failed one
+    if a.raw:
+        os.replace(tmp_raw, a.raw)
     lat.sort()
-    print(f'{len(jobs)} calls to {a.endpoint} in {time.time() - t0:.1f}s; latency p50 {lat[len(lat) // 2]:.2f}s '
-          f'p95 {lat[int(len(lat) * .95)]:.2f}s', file=sys.stderr)
+    print(f'{len(jobs)} calls to {a.endpoint} in {time.time() - t0:.1f}s; model latency (successful request '
+          f'only) p50 {lat[len(lat) // 2]:.2f}s p95 {lat[int(len(lat) * .95)]:.2f}s; rate-limit/5xx backoffs '
+          f'{backoffs}; malformed replies retried {retried}', file=sys.stderr)
 
 
 if __name__ == '__main__':

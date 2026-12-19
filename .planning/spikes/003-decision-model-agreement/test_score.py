@@ -117,3 +117,45 @@ def test_rungs_collapse_flows_correctly(fixture):
     miss = score(fixture, fakes.miss_rare_flow(fixture))['rungs']   # synthetic -> ops: noise becomes signal
     assert miss['r1_noise_vs_signal_balanced'] < 1.0
 
+
+
+def test_sensitive_band_is_symmetric():
+    """0.8 is yes and 0.2 is no at the default threshold; floating point once made 0.2 unsure."""
+    from score import call_sensitive
+    assert call_sensitive({'sensitive': 0.8}, 0.8) is True
+    assert call_sensitive({'sensitive': 0.2}, 0.8) is False
+    assert call_sensitive({'sensitive': 0.5}, 0.8) == 'UNKNOWN'
+
+
+def _alt_row(fixture, alt):
+    from score import parse_label
+    return next(it['fingerprint'] for it in fixture if alt in parse_label(it)['alts'])
+
+
+def test_rungs_honour_alternatives(fixture):
+    """A row answered with its allowed alternative is a false alarm only when alternatives are not accepted."""
+    fp = _alt_row(fixture, 'security')
+    ans = fakes._answer(fixture, lambda f, lab, i: 'security' if f == fp else lab['flow'])
+    assert score(fixture, ans)['rungs']['r2_security_false_alarms'] == 1
+    assert score(fixture, ans, accept_alt=True)['rungs']['r2_security_false_alarms'] == 0
+
+
+def test_rungs_honour_unknown_ok_sensitive(fixture):
+    """An unsure sensitive answer on a row that accepts UNKNOWN counts as a hit at rung 4, as in sensitive_recall."""
+    from score import parse_label
+    fp = next(it['fingerprint'] for it in fixture if parse_label(it)['sensitive_unknown_ok'])
+    ans = fakes.oracle(fixture)
+    for r in ans:
+        if r['fingerprint'] == fp:
+            r['sensitive'] = 0.5
+    res = score(fixture, ans)
+    assert res['sensitive_by_item'][fp] == 'UNKNOWN'
+    assert res['rungs']['r4_sensitive_balanced'] == 1.0 and res['measures']['sensitive_recall'] == 1.0
+
+
+def test_repeated_draws_are_reported():
+    from score import distinct_draws, draw_examples
+    assert distinct_draws({'examples': list('abcdef')}) == 3
+    assert distinct_draws({'examples': ['x'] * 6}) == 1                 # identical lines are one input
+    assert distinct_draws({'examples': list('abc')}) == 2               # draw 2 falls back to draw 0
+    assert draw_examples({'examples': list('abc')}, 2) == ['a', 'b']

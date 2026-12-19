@@ -56,6 +56,19 @@ def parse_label(item):
     }
 
 
+DRAWS = 3
+
+
+def draw_examples(item, draw):
+    """The example lines sent for one draw (run_eis.py uses this). Fewer than 6 examples means draws repeat."""
+    ex = item.get('examples') or []
+    return ex[2 * draw: 2 * draw + 2] or ex[:2]
+
+
+def distinct_draws(item):
+    return len({tuple(draw_examples(item, d)) for d in range(DRAWS)})
+
+
 def call_flow(rec, mode, thr):
     if mode == 'predicate':
         preds = rec['flow_predicates']
@@ -71,7 +84,7 @@ def call_sensitive(rec, thr):
     p = rec['sensitive']
     if p >= thr:
         return True
-    if p <= 1 - thr:
+    if p <= round(1 - thr, 9):        # 1 - 0.8 is 0.19999999999999996: without rounding, 0.2 would be unsure
         return False
     return UNKNOWN
 
@@ -93,22 +106,27 @@ def _balanced(pairs):
 
 
 def _rungs(per_item):
-    """Exploratory: how far up the ladder the answers hold. Not pass/fail bars; the H3 verdict is unchanged."""
+    """Exploratory: how far up the ladder the answers hold. Not pass/fail bars; the H3 verdict is unchanged.
+    The same row rules as the measures apply: an accepted alternative counts as the label (only with accept_alt),
+    and UNKNOWN counts as a hit where the row accepts it for sensitive data."""
     def cls(f):
         return UNKNOWN if f == UNKNOWN else ('noise' if f in NOISE else 'signal')
+    def eff(r):                       # the flow as scored: an accepted answer counts as the label
+        return r['label'] if r['correct'] else r['final']
+    def eff_sens(r):
+        ok = r['sensitive_final'] == UNKNOWN and r['sensitive_unknown_ok'] and r['sensitive_label']
+        return True if ok else r['sensitive_final']
     rows = list(per_item.items())
-    sec_called = [fp for fp, r in rows if r['final'] == 'security']
-    sens_called = [fp for fp, r in rows if r['sensitive_final'] is True]
     out = {
-        'r1_noise_vs_signal_balanced': _balanced((cls(r['label']), cls(r['final'])) for _, r in rows),
-        'r2_security_recall': _balanced(('security', r['final']) for _, r in rows if r['label'] == 'security'),
-        'r2_security_false_alarms': sum(per_item[fp]['label'] != 'security' for fp in sec_called),
-        'r3_flow_balanced': _balanced((r['label'], r['final']) for _, r in rows),
-        'r4_sensitive_balanced': _balanced((r['sensitive_label'], r['sensitive_final']) for _, r in rows),
-        'r4_sensitive_false_alarms': sum(not per_item[fp]['sensitive_label'] for fp in sens_called),
+        'r1_noise_vs_signal_balanced': _balanced((cls(r['label']), cls(eff(r))) for _, r in rows),
+        'r2_security_recall': _balanced(('security', eff(r)) for _, r in rows if r['label'] == 'security'),
+        'r2_security_false_alarms': sum(r['final'] == 'security' and not r['correct'] for _, r in rows),
+        'r3_flow_balanced': _balanced((r['label'], eff(r)) for _, r in rows),
+        'r4_sensitive_balanced': _balanced((r['sensitive_label'], eff_sens(r)) for _, r in rows),
+        'r4_sensitive_false_alarms': sum(r['sensitive_final'] is True and not r['sensitive_label'] for _, r in rows),
     }
     for src in sorted({fp.split(':')[0] for fp, _ in rows}):   # rung 7: does it hold per input type?
-        out[f'r7_flow_balanced_{src}'] = _balanced((r['label'], r['final']) for fp, r in rows if fp.startswith(src + ':'))
+        out[f'r7_flow_balanced_{src}'] = _balanced((r['label'], eff(r)) for fp, r in rows if fp.startswith(src + ':'))
     return out
 
 
@@ -172,6 +190,9 @@ def score(fixture, answers, mode='predicate', thr=0.5, sens_thr=0.8, accept_alt=
         'groups': consistent,
         'disagreements': sorted((fp, r['label'], r['final']) for fp, r in per_item.items() if not r['correct']),
         'sensitive_misses': sorted(fp for fp, hit in sens_hit.items() if not hit),
+        'sensitive_by_item': {fp: r['sensitive_final'] for fp, r in per_item.items()},
+        # stability on these rows is weaker evidence: fewer than 3 distinct example pairs were sent
+        'repeated_draw_rows': {it['fingerprint']: distinct_draws(it) for it in fixture if distinct_draws(it) < DRAWS},
     }
 
 

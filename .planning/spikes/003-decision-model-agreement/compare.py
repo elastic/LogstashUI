@@ -3,7 +3,9 @@
 
   python compare.py <fixture.json> name=answers.jsonl [name=answers.jsonl ...] [--rows]
 
---rows prints one row per model (flows from its better question style) instead of the side-by-side table.
+--rows prints one row per model instead of the side-by-side table: flows for BOTH question styles, strict and with
+alternatives accepted. Alternatives are Claude's draft and unapproved until MA reviews them, so strict is the figure
+to read. Sensitive yes/unsure/no is score.py's own per-row answer (majority of calls at its threshold).
 
 Prints, per model and question style: the rung measures, then security when EITHER style says security, the
 sensitive-data answers split by label (yes / unsure / no), how much identical calls vary, and the misses every run
@@ -19,34 +21,40 @@ def load(path):
     return [json.loads(l) for l in open(path) if l.strip()]
 
 
+def sens_split(result, fixture):
+    """score.py's per-row sensitive answers, counted on rows labelled yes and rows labelled no."""
+    by = result['sensitive_by_item']
+    def count(rows):
+        v = [by[it['fingerprint']] for it in rows]
+        return f"{sum(x is True for x in v)}/{sum(x == 'UNKNOWN' for x in v)}/{sum(x is False for x in v)}"
+    return (count([it for it in fixture if it['labels']['sensitive'].startswith('yes')]),
+            count([it for it in fixture if it['labels']['sensitive'] == 'no']))
+
+
 def summary(fixture, ans):
-    """One row per model: the better question style for flows, security from either style, sensitive split."""
+    """One row per model: flows strict and +alt for both styles, security from either style, sensitive split."""
     label = {it['fingerprint']: it['labels']['flow'].split(' ')[0] for it in fixture}
     sec = [fp for fp, l in label.items() if l == 'security']
-    yes = [it for it in fixture if it['labels']['sensitive'].startswith('yes')]
-    no = [it for it in fixture if it['labels']['sensitive'] == 'no']
-    print(f"{'model':16}{'flows+alt':>11}{'noise/sig':>11}{'security':>10}{'false al.':>11}"
-          f"{'sens yes-rows y/?/n':>21}{'clean-rows y/?/n':>18}{'stable':>8}")
+    pc = lambda f: '/'.join(f'{f(m):.0%}' for m in MODES)
+    print(f"{'model':18}{'flows p/c':>11}{'+alt* p/c':>11}{'noise p/c':>11}{'security':>10}{'false al.':>10}"
+          f"{'sens yes-rows y/?/n':>21}{'clean-rows y/?/n':>18}{'stable p/c':>12}")
     for k, a in ans.items():
         R = {m: (score(fixture, a, m), score(fixture, a, m, accept_alt=True)) for m in MODES}
-        best = max(MODES, key=lambda m: R[m][1]['measures']['flow_agreement_balanced'])
         final = defaultdict(set)
         for m in MODES:
             dis = {d[0]: d[2] for d in R[m][0]['disagreements']}
             for fp in label:
                 final[fp].add(dis.get(fp, label[fp]))
-        by = defaultdict(list)
-        for r in a:
-            by[r['fingerprint']].append(r['sensitive'])
-        def split(rows):
-            med = [st.median(by[it['fingerprint']]) for it in rows]
-            return f"{sum(x >= 0.8 for x in med)}/{sum(0.2 < x < 0.8 for x in med)}/{sum(x <= 0.2 for x in med)}"
-        r, ra = R[best]
-        print(f"{k:16}{ra['measures']['flow_agreement_balanced']:>8.0%} {best[0]}"
-              f"{r['rungs']['r1_noise_vs_signal_balanced']:>11.0%}"
+        sy, sn = sens_split(R['predicate'][0], fixture)   # sensitive doesn't depend on the flow style
+        print(f"{k:18}{pc(lambda m: R[m][0]['measures']['flow_agreement_balanced']):>11}"
+              f"{pc(lambda m: R[m][1]['measures']['flow_agreement_balanced']):>11}"
+              f"{pc(lambda m: R[m][0]['rungs']['r1_noise_vs_signal_balanced']):>11}"
               f"{sum('security' in final[fp] for fp in sec):>7}/{len(sec)}"
-              f"{sum(1 for fp in label if label[fp] != 'security' and 'security' in final[fp]):>11}"
-              f"{split(yes):>21}{split(no):>18}{r['measures']['stability']:>8.0%}")
+              f"{sum(1 for fp in label if label[fp] != 'security' and 'security' in final[fp]):>10}"
+              f"{sy:>21}{sn:>18}{pc(lambda m: R[m][0]['measures']['stability']):>12}")
+    rep = next(iter(R.values()))[0]['repeated_draw_rows'] if ans else {}
+    print(f"\n* +alt counts Claude's draft alternatives, not yet approved. Rows sent fewer than 3 distinct "
+          f"example pairs (stability is weaker evidence there): {rep}")
 
 
 def main():
@@ -64,7 +72,7 @@ def main():
         ('security recall', lambda r, a: r['rungs']['r2_security_recall']),
         ('security false alarms', lambda r, a: r['rungs']['r2_security_false_alarms']),
         ('flows per flow', lambda r, a: r['measures']['flow_agreement_balanced']),
-        ('flows, alternatives ok', lambda r, a: a['measures']['flow_agreement_balanced']),
+        ('flows +alt (unapproved)', lambda r, a: a['measures']['flow_agreement_balanced']),
         ('sensitive recall', lambda r, a: r['measures']['sensitive_recall']),
         ('stability', lambda r, a: r['measures']['stability']),
         ('group consistency', lambda r, a: r['measures']['group_consistency']),
@@ -88,23 +96,18 @@ def main():
               f"false alarms {fa}")
     print()
     for k in runs:
-        by = defaultdict(list)
-        for r in ans[k]:
-            by[r['fingerprint']].append(r['sensitive'])
-        def split(rows):
-            med = [st.median(by[it['fingerprint']]) for it in rows]
-            return (sum(x >= 0.8 for x in med), sum(0.2 < x < 0.8 for x in med), sum(x <= 0.2 for x in med))
-        yes = [it for it in fixture if it['labels']['sensitive'].startswith('yes')]
-        no = [it for it in fixture if it['labels']['sensitive'] == 'no']
+        sy, sn = sens_split(R[(k, 'predicate')][0], fixture)
         g = defaultdict(list)
         for r in ans[k]:
             for f, p in r['flow_predicates'].items():
                 g[(r['fingerprint'], r['draw'], f)].append(p)
         spread = [max(v) - min(v) for v in g.values()]
-        print(f'{k}: sensitive on labelled-yes (yes/unsure/no) {split(yes)}, on labelled-no {split(no)}; '
+        print(f'{k}: sensitive on labelled-yes (yes/unsure/no) {sy}, on labelled-no {sn}; '
               f'identical-call spread median {st.median(spread):.3f} max {max(spread):.3f}')
     shared = set.intersection(*({d[0] for d in R[c][1]['disagreements']} for c in cols))
-    print(f'\nwrong in every run (alternatives accepted): {sorted(shared)}')
+    strict = set.intersection(*({d[0] for d in R[c][0]['disagreements']} for c in cols))
+    print(f'\nwrong in every run, strict: {sorted(strict)}')
+    print(f'wrong in every run, unapproved alternatives accepted: {sorted(shared)}')
     assert set(FLOW_ORDER) >= set(label.values())
 
 

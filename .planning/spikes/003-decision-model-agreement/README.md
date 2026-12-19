@@ -25,7 +25,11 @@ code applies the cached answer.
 |---|---|
 | `score.py` | Scores model answers against the labelled set. Exit 0 = H3 PASS. |
 | `fakes.py` | Fake answerers in the same answer shape the model runner will write: an oracle (must pass) and 11 mutants. |
-| `test_score.py` | Mutation matrix: each fake must fail **exactly** the bars listed, plus 6 targeted behaviour tests. |
+| `test_score.py` | Mutation matrix: each fake must fail **exactly** the bars listed, plus targeted behaviour tests. |
+| `run_eis.py` | Asks an EIS endpoint (decision, or chat asked for JSON) about every fingerprint; writes answers. |
+| `test_run_eis.py` | Chat-reply parser: wrapped, malformed and out-of-range replies. |
+| `compare.py` | Several models side by side, or `--rows` one row per model. |
+| `test_compare.py` | `--rows` shows strict and +alt, and sensitive counts by the scorer's rule. |
 
 The labelled set lives in the vault (`LogstashUI/h3-labelled-set-2026-12-19.json`, notes in
 `h3-labelled-set-draft-2026-12-19.md`), because it holds raw lab log lines. Set `H3_FIXTURE` to point elsewhere.
@@ -33,7 +37,7 @@ A missing fixture is an error, never a skip.
 
 ```
 cd .planning/spikes/003-decision-model-agreement
-uv run --project ../../.. python -m pytest -q -c /dev/null -p no:cacheprovider test_score.py
+uv run --project ../../.. python -m pytest -q -c /dev/null -p no:cacheprovider test_score.py test_run_eis.py test_compare.py
 uv run --project ../../.. python score.py <fixture.json> <answers.jsonl> [--mode predicate|choice] [--accept-alt]
 ```
 (`-c /dev/null` keeps the repo's Django/coverage pytest settings out of the run.)
@@ -208,52 +212,64 @@ JSON (`chat_body`, `parse_chat`). A malformed reply is retried, then the run fai
 - **Their prompt also differs.** It lists the flows with their descriptions in one block, where the decision models
   get each as a separate question.
 
-`compare.py --rows` prints one row per model. Flows are shown from the model's better question style (`c` choice,
-`p` yes/no). Security counts a row if either style says security. The sensitive columns are median answers:
-yes ≥ 0.8, unsure, no ≤ 0.2.
+`compare.py --rows` prints one row per model, with flows for **both** question styles (`p` yes/no / `c` choice).
+**Strict** counts only the label. **+alt** also counts Claude's draft alternatives, which MA has not approved, so
+strict is the figure to read. Security counts a row if either style says security. The sensitive columns are
+score.py's own per-row answers: the majority of 9 calls, yes ≥ 0.8, no ≤ 0.2.
 
-**Production candidates** (p50 latency per call):
+**Corrected after code review, 2026-12-19.** An earlier version of this section quoted only +alt flows, from each
+model's better style ("86–91%"). The figures below replace it.
 
-| Model | p50 | Flows + alt | Noise/signal | Security (either) | False alarms | Sensitive rows y/?/n | Clean rows y/?/n | Stable |
-|---|---|---|---|---|---|---|---|---|
-| jina-decision-v1 | 0.26 s | 83% c | 77% | 10/10 | 1 | 6/2/16 | 0/0/40 | 91% |
-| typesafe-jev-1.14 | 0.25 s | 83% c | 78% | 10/10 | 2 | 15/9/0 | 1/26/13 | 88% |
-| typesafe-jev-1.13 | 0.26 s | 80% c | 76% | 10/10 | 1 | 14/10/0 | 0/23/17 | 86% |
-| Claude Sonnet 5.5 | 1.2 s | 91% p | 81% | 10/10 | 0 | 6/14/4 | 0/2/38 | 84% |
-| gpt-oss-120b | 2.0 s | 85% c | 80% | 9/10 | 0 | 5/18/1 | 0/2/38 | 86% |
-| GPT-6.2 sol | 2.0 s | 88% c | 81% | 9/10 | 1 | **24/0/0** | **0/3/37** | **98%** |
-| Claude Haiku 5.5 | 2.8 s | 88% p | 80% | 9/10 | 0 | 15/9/0 | 0/7/33 | 89% |
-| GPT-5.4 mini | 3.1 s | 91% p | 83% | 9/10 | 1 | 22/2/0 | 5/11/24 | 88% |
-| Gemini 3.8 Flash | 7.7 s | 91% p | 83% | 10/10 | 0 | 23/1/0 | 1/1/38 | 89% |
+| Model | p50* | Flows strict p/c | +alt p/c | Noise/signal p/c | Security (either) | False alarms | Sensitive rows y/?/n | Clean rows y/?/n | Stable p/c |
+|---|---|---|---|---|---|---|---|---|---|
+| jina-decision-v1 | 0.26 s | 77/77% | 82/83% | 74/77% | 10/10 | 1 | 6/2/16 | 0/0/40 | 80/91% |
+| typesafe-jev-1.14 | 0.25 s | 69/80% | 72/83% | 74/78% | 10/10 | 2 | 15/9/0 | 1/26/13 | 78/88% |
+| typesafe-jev-1.13 | 0.26 s | 70/77% | 71/80% | 70/76% | 10/10 | 1 | 14/10/0 | 0/23/17 | 75/86% |
+| Claude Sonnet 5.5 | 1.2 s | 83/77% | 91/85% | 81/78% | 10/10 | 0 | 6/14/4 | 0/2/38 | 84/86% |
+| gpt-oss-120b | 2.0 s | 77/77% | 83/85% | 81/80% | 9/10 | 0 | 5/18/1 | 0/2/38 | 80/86% |
+| GPT-6.2 sol | 2.0 s | 77/80% | 86/88% | 78/81% | 9/10 | 1 | **24/0/0** | **0/3/37** | 91/**98%** |
+| Claude Haiku 5.5 | 2.8 s | 80/77% | 88/85% | 80/78% | 9/10 | 0 | 15/9/0 | 0/7/33 | 89/84% |
+| GPT-5.4 mini | 3.1 s | 84/82% | 91/90% | 83/83% | 9/10 | 1 | 22/2/0 | 5/11/24 | 88/89% |
+| Gemini 3.8 Flash | 7.7 s | 83/82% | 91/89% | 83/83% | 10/10 | 0 | 23/1/0 | 1/1/38 | 89/95% |
+| *Ceiling:* GPT-5.4 | 5.4 s | 82/82% | 88/88% | 83/83% | 9/10 | 0 | 22/2/0 | 0/8/32 | 86/92% |
+| *Ceiling:* Claude Opus 5.5 | 2.3 s | 81/83% | 86/86% | 82/83% | 10/10 | 0 | 7/17/0 | 0/2/38 | 84/84% |
 
-**Ceiling:** expensive models, run once to see whether capability is the limit:
+\* **Latency as recorded in these runs includes any rate-limit backoff and malformed-reply retries.** Neither was
+counted, so how often a chat model broke its JSON format in these runs is **unknown**, not zero. `run_eis.py` now
+times only the successful request and reports backoffs and retries. One re-check so far: Claude Haiku 5.5, model
+latency only, p50 2.75 s with 0 backoffs and 0 retries on 18 calls, which matches the recorded 2.8 s.
 
-| Model | p50 | Flows + alt | Noise/signal | Security | False alarms | Sensitive rows | Clean rows | Stable |
-|---|---|---|---|---|---|---|---|---|
-| GPT-5.4 | 5.4 s | 88% c | 83% | 9/10 | 0 | 22/2/0 | 0/8/32 | 92% |
-| Claude Opus 5.5 | 2.3 s | 86% c | 83% | 10/10 | 0 | 7/17/0 | 0/2/38 | 84% |
+Gemini 3.1 Pro and GPT-6.2 sol pro were **stopped part-way** (471 and 441 of 576 calls) and are not scored. MA:
+reasoning and pro tiers are too slow and costly to be of use unless the work is batch. No local models were run.
 
-Gemini 3.1 Pro and GPT-6.2 sol pro were **stopped part-way** (471 and 441 of 576 calls) and are not scored: too slow
-and costly to be candidates. No local models were run.
+**Repeated draws.** Only **25 of 64** rows were sent three different example pairs. For 31 rows, all 6 stored lines
+are identical: the OTel message body is constant, and what varies sits in attributes the export doesn't include.
+Another 8 rows have too few examples. On those 39 rows, "stable" means stable across *identical* calls, not across
+different examples. Of the 10 security rows, 5 had three distinct inputs; the scanner-probe row
+(`frontend-proxy:24`) had two. `score.py` lists these rows in `repeated_draw_rows`.
 
-What the eleven runs show:
-- **Capability is not the limit.** The expensive models don't beat the fast ones: flows plateau at 86–91% on every
-  chat model. Two rows are wrong in all 11 runs, in both styles, even with alternatives accepted: `kafka:108` and
-  one review-row dump. The remaining gap is the labels and flow descriptions.
-- **Security has one hard row.** Every model that misses security misses the same row, `frontend-proxy:24` (internet
-  scanner probes), which it calls access. All three decision models, Sonnet, Gemini Flash and Opus catch it.
-- **Sensitive data is where models differ most.**
-  - GPT-6.2 sol is the only model that is both complete and clean: 24/24 yes, no wrong yes on clean rows, and 98%
-    stable.
-  - Claude models and gpt-oss lean towards unsure on sensitive rows; jina leans towards a wrong "no".
-- **Speed versus quality.** The decision models are 5–30× faster and match chat models on security. They trail by
-  5–8 points on flows, and on sensitive data they are either unsure (typesafe) or under-call (jina).
+What the eleven runs show (strict):
+- **Capability is not the limit.** On flows, the expensive models (GPT-5.4 82%, Opus 81–83%) are no better than the
+  fast ones (GPT-5.4 mini 84%, Sonnet 83%, Gemini Flash 83%). Every chat model is at 77–84% at its better style,
+  decision models at 77–80%. Six rows are wrong in every run (two with alternatives accepted): `kafka:108`,
+  `kafka:17`, `cart:1`, `currency:1` and two review-row dumps. Each is a label or description question.
+- **Security has one hard row, tested on only two distinct inputs.** Every model that misses security misses
+  `frontend-proxy:24` (internet scanner probes), calling it access, consistently on both inputs. All three decision
+  models, Sonnet, Gemini Flash and Opus catch it.
+- **Sensitive data is where models differ most.** GPT-6.2 sol is the only model both complete and clean: 24/24 yes,
+  no wrong yes on clean rows, 98% stable. Claude models and gpt-oss lean towards unsure on sensitive rows; jina
+  leans towards a wrong "no". Many of the sensitive rows are among the 31 whose example lines are all identical.
+- **Speed versus quality.** The decision models are 5–30× faster, match chat models on security, and trail the best
+  fast chat models by 4–7 points on strict flows.
 - **A per-question split looks plausible but is untested:** security from a decision model, sensitive data from a
   fast chat model. Every claim here needs a held-out set and corrected labels first.
 
 ## Not done
 
 - Chat-model prompts were written once and not tuned; decision-model questions likewise.
+- Latency and malformed-reply rates for the committed runs are as recorded (see the * note); re-running with the
+  fixed runner would measure them properly.
+- The OTel export has no attributes, so 31 rows' examples are identical and rung 5 (`sensitive_where`) is blocked.
 - **`sensitive_where` and the access-log status field are not scored yet.** Both need candidate locations listed
   per fingerprint, and the export has no attribute names.
 - **Labels are Claude's draft.** 23 of 64 rows are marked unsure.
