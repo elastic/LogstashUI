@@ -222,7 +222,7 @@
       <td>Java filter; source + field-set in the key; more than 431 templates; the action tail actually routing.</td></tr>
     <tr><td class="k">H3</td><td>Decision-model answers are stable and right</td>
       <td><span class="tag gap">not run</span></td>
-      <td>—</td><td>Needs 3 real intents and 50 hand-labelled fingerprints.</td></tr>
+      <td>Scorer proven, model not run. 64 fingerprints (50 OTel, 14 lab syslog), labels by Claude. Model: <code>jina-decision-v1</code> on EIS: yes/no and choice questions with probabilities, ±0.002 between runs. The scorer fails on all 11 fake answerers and on 10 of its own mutations.</td><td>MA to correct labels; a model runner; sensitive-data locations need attribute names exported; one flow or fan-out.</td></tr>
     <tr><td class="k">H4</td><td><code>translate</code> + fixed tail enforce the action set</td>
       <td><span class="tag unknown">not run</span></td>
       <td>Only a 431-row lookup is measured (1.1–1.6 µs). Reload is untested.</td><td>10k/100k-row reload under load, no stall over 1 s.</td></tr>

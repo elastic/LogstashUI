@@ -1,0 +1,107 @@
+"""Mutation matrix for the H3 scorer: each fake must fail EXACTLY the bars listed, no more and no fewer.
+
+A fake that fails more bars than intended would hide whether the intended bar works ("a test that only fails when
+something else already failed is not a test"), so each bar has at least one fake that fails it alone.
+
+The fixture holds raw lab log lines and lives in the vault, not the repo. Set H3_FIXTURE to override the path. A
+missing fixture is an error, never a skip: a skipped matrix would read as green."""
+import json, os
+import pytest
+import fakes
+from score import score
+
+FIXTURE = os.environ.get('H3_FIXTURE', os.path.expanduser(
+    '~/Documents/Claude/Claude/LogstashUI/h3-labelled-set-2026-12-19.json'))
+
+EXPECTED_FAILS = {
+    'oracle': set(),
+    'constant': {'flow_agreement_balanced', 'security_recall', 'stability_is_trivial'},
+    'random': {'flow_agreement_balanced', 'security_recall', 'stability', 'group_consistency'},
+    'shifted': {'flow_agreement_balanced', 'security_recall'},
+    'swap_platform_debug': {'flow_agreement_balanced'},
+    'miss_rare_flow': {'flow_agreement_balanced'},
+    'security_miss': {'security_recall'},
+    'unstable': {'stability'},
+    'flip_one_draw': {'stability'},
+    'group_split': {'group_consistency'},
+    'sensitive_miss': {'sensitive_recall'},
+    'all_unknown': {'flow_agreement_balanced', 'security_recall', 'sensitive_recall', 'stability',
+                    'group_consistency'},
+}
+# constant answers 'business' to everything with no dissent, so it is perfectly stable and every group is
+# consistent. That is exactly why stability can't be the only bar: it must fail on agreement instead.
+EXPECTED_FAILS['constant'].discard('stability_is_trivial')
+
+
+@pytest.fixture(scope='module')
+def fixture():
+    assert os.path.exists(FIXTURE), f'H3 fixture not found at {FIXTURE} (set H3_FIXTURE)'
+    return json.load(open(FIXTURE))
+
+
+def fails(report):
+    return {k for k, v in report['verdicts'].items() if v != 'PASS'}
+
+
+@pytest.mark.parametrize('name', sorted(EXPECTED_FAILS))
+@pytest.mark.parametrize('mode', ['predicate', 'choice'])
+def test_matrix(fixture, name, mode):
+    r = score(fixture, fakes.ALL[name](fixture), mode=mode)
+    assert fails(r) == EXPECTED_FAILS[name], (name, mode, r['measures'])
+    assert r['H3'] == ('PASS' if not EXPECTED_FAILS[name] else 'FAIL')
+
+
+def test_every_bar_fails_alone_somewhere():
+    """Each bar has a fake that fails it and nothing else."""
+    alone = {next(iter(v)) for v in EXPECTED_FAILS.values() if len(v) == 1}
+    from score import BARS
+    assert alone == set(BARS), set(BARS) - alone
+
+
+def test_short_run_is_refused(fixture):
+    ans = fakes.oracle(fixture)[:-1]
+    with pytest.raises(ValueError, match='exactly 9 calls'):
+        score(fixture, ans)
+
+
+def test_alt_counts_only_when_asked(fixture):
+    """cart:5 is labelled ops with 'alt: platform'. Answering platform is wrong unless --accept-alt."""
+    fp = 'otel:cart:5'
+    ans = [dict(r, flow_predicates={**r['flow_predicates'], 'ops': 0.05, 'platform': 0.95},
+                flow_choice={'choice': 'platform', 'confidence': 0.95}) if r['fingerprint'] == fp else r
+           for r in fakes.oracle(fixture)]
+    assert fp in [d[0] for d in score(fixture, ans)['disagreements']]
+    assert fp not in [d[0] for d in score(fixture, ans, accept_alt=True)['disagreements']]
+
+
+def test_order_picks_the_winner_when_several_flows_fit(fixture):
+    """A load-generator error fits synthetic and ops. ops is MORE probable, but the order puts synthetic first:
+    the person-written order decides, not the model's ranking."""
+    fp = 'otel:load-generator:37'
+    ans = [dict(r, flow_predicates={**r['flow_predicates'], 'ops': 0.97, 'synthetic': 0.6})
+           if r['fingerprint'] == fp else r for r in fakes.oracle(fixture)]
+    assert fp not in [d[0] for d in score(fixture, ans)['disagreements']]
+
+
+def _with_flows(fixture, fp, flows):
+    it = iter(flows)
+    return [dict(r, flow_predicates={f: (0.95 if f == fl else 0.05) for f in r['flow_predicates']},
+                 flow_choice={'choice': fl, 'confidence': 0.95}) if r['fingerprint'] == fp and (fl := next(it)) else r
+            for r in fakes.oracle(fixture)]
+
+
+def test_no_majority_is_unknown_not_plurality(fixture):
+    """4 of 9 calls say the label, 5 split between two others: the label has a plurality but no majority."""
+    fp = 'otel:checkout:2'   # business
+    ans = _with_flows(fixture, fp, ['business'] * 4 + ['ops'] * 3 + ['debug'] * 2)
+    assert (fp, 'business', 'UNKNOWN') in score(fixture, ans)['disagreements']
+
+
+def test_sensitive_unknown_counts_only_where_accepted(fixture):
+    """Probability 0.5 is UNKNOWN at the 0.8 threshold. product-reviews:14 accepts UNKNOWN; checkout:4 does not."""
+    ok, strict = 'otel:product-reviews:14', 'otel:checkout:4'
+    ans = [dict(r, sensitive=0.5) if r['fingerprint'] in (ok, strict) else r for r in fakes.oracle(fixture)]
+    r = score(fixture, ans)
+    assert strict in r['sensitive_misses'] and ok not in r['sensitive_misses']
+    n_yes = sum(1 for it in fixture if it['labels']['sensitive'].startswith('yes'))
+    assert r['measures']['sensitive_recall'] == round((n_yes - 1) / n_yes, 4)   # only the strict row counts as missed
