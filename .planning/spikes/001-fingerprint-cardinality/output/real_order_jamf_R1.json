@@ -5,13 +5,13 @@
  "masking": true,
  "release_hours": 1.0,
  "warmup_hours": 24.0,
- "events": 74081,
- "span_days": 404.3,
+ "events": 74116,
+ "span_days": 404.4,
  "sources": 28,
  "top_sources_by_events": [
   [
    "jamf.log:jamf",
-   45793
+   45818
   ],
   [
    "jamf.log:alertUser-PendingUpdates",
@@ -66,7 +66,7 @@
   ]
  ],
  "template_generalizations": 94,
- "post_warmup_hit_rate_pct": 99.046,
+ "post_warmup_hit_rate_pct": 99.047,
  "max_new_fp_one_source_one_hour_post_warmup": [
   "jamf.log:install-elastic-agent",
   54
@@ -891,13 +891,229 @@
  "established_hours": 168.0,
  "established_sources_hit_rate_pct": 99.473,
  "established_sources_new_fp_total": 280,
- "established_source_days": 7328.76,
+ "established_source_days": 7332.49,
  "established_sources_new_fp_per_source_day": 0.038,
  "established_sources_new_fp_per_day": 1.07,
  "established_sources_max_new_fp_one_source_one_hour": [
   "jamf.log:installNewest-Zoom",
   16
  ],
+ "per_source": [
+  [
+   "jamf.log:jamf",
+   45818,
+   97,
+   15,
+   7
+  ],
+  [
+   "jamf.log:installNewest-GoogleChrome",
+   2890,
+   81,
+   9,
+   34
+  ],
+  [
+   "jamf.log:installNewest-Slack",
+   5126,
+   66,
+   3,
+   30
+  ],
+  [
+   "jamf.log:install-elastic-agent",
+   188,
+   65,
+   14,
+   54
+  ],
+  [
+   "jamf.log:installNewest-Gemini",
+   1359,
+   60,
+   17,
+   27
+  ],
+  [
+   "jamf.log:installNewest-Zoom",
+   3587,
+   57,
+   2,
+   16
+  ],
+  [
+   "jamf.log:installNewest-OktaVerify",
+   2698,
+   44,
+   8,
+   28
+  ],
+  [
+   "jamf.log:alertUser-PendingUpdates",
+   6323,
+   37,
+   6,
+   11
+  ],
+  [
+   "jamf.log:syncTime",
+   2070,
+   20,
+   4,
+   1
+  ],
+  [
+   "jamf.log:ConfigProfile-Renew",
+   80,
+   19,
+   8,
+   13
+  ],
+  [
+   "jamf.log:installNewest-MicrosoftAutoUpdate",
+   573,
+   15,
+   2,
+   10
+  ],
+  [
+   "jamf.log:reconDeluxe",
+   2294,
+   12,
+   0,
+   3
+  ],
+  [
+   "jamf.log:min-release-age",
+   16,
+   12,
+   0,
+   7
+  ],
+  [
+   "jamf.log:jamflog",
+   964,
+   7,
+   0,
+   7
+  ],
+  [
+   "jamf.log:installSoftwareUpdate_Xcode",
+   7,
+   5,
+   2,
+   5
+  ],
+  [
+   "jamf.log:installSoftwareUpdateByName",
+   4,
+   4,
+   0,
+   4
+  ],
+  [
+   "jamf.log:runTriggerOnDockIconPresence",
+   5,
+   4,
+   0,
+   3
+  ],
+  [
+   "jamf.log:newestAgentSymlinker",
+   4,
+   4,
+   0,
+   4
+  ],
+  [
+   "jamf.log:removeFolders",
+   12,
+   3,
+   1,
+   2
+  ],
+  [
+   "jamf.log:runJAMFPolicy",
+   30,
+   3,
+   0,
+   3
+  ],
+  [
+   "jamf.log:MDMEnrollmentHelper",
+   9,
+   3,
+   0,
+   2
+  ],
+  [
+   "jamf.log:enforceDockerSignInOrg",
+   3,
+   3,
+   0,
+   3
+  ],
+  [
+   "jamf.log:co.elastic.itops.Cursor_Agent_Hook_Collector-20261030",
+   5,
+   3,
+   1,
+   3
+  ],
+  [
+   "jamf.log:update-EA",
+   46,
+   2,
+   2,
+   1
+  ],
+  [
+   "jamf.log:removeFiles",
+   1,
+   1,
+   0,
+   1
+  ],
+  [
+   "jamf.log:killall",
+   1,
+   1,
+   0,
+   1
+  ],
+  [
+   "jamf.log:setSkipBuddy",
+   2,
+   1,
+   0,
+   1
+  ],
+  [
+   "jamf.log:ensure-Rosetta2",
+   1,
+   1,
+   0,
+   1
+  ]
+ ],
+ "per_source_columns": [
+  "source",
+  "events",
+  "fingerprints",
+  "generalizations",
+  "max_new_fp_one_hour_post_warmup"
+ ],
+ "established_sources_generalizations_total": 74,
+ "established_sources_decision_events_per_source_day": 0.048,
+ "max_decision_events_one_source_one_hour_post_warmup": [
+  "jamf.log:install-elastic-agent",
+  59
+ ],
+ "established_sources_max_decision_events_one_source_one_hour": [
+  "jamf.log:installNewest-Gemini",
+  19
+ ],
+ "H1_counting_generalizations(R10)": "FAIL",
  "H1_hit_rate_pass(>=99%)": true,
  "H1_new_fp_rate_pass(<=20/h/source)": false,
  "H1": "FAIL"

@@ -95,7 +95,7 @@
      topology is decided. Two spikes have measured that the cache is feasible. H3–H5 have not been run, and nothing
      has been built in LogstashUI. The passing workload is the synthetic OTel demo; no customer logs have been replayed.</p>
   <div class="ribbon">
-    <div class="r1">As of 2026-12-18</div>
+    <div class="r1">As of 2026-12-19</div>
     <div class="r2">Proposal · spike only</div>
   </div>
   <div class="metrics">
@@ -132,8 +132,7 @@
     <div class="card bad">
       <h4><span class="tag gap">design gap</span> Cached rules widen without a new decision</h4>
       <p>Drain rewrites an existing template to a wider one under the <b>same ID</b>. A rule keyed by that ID then
-         covers new text that nobody decided on. OTel: 205 generalizations, 57 after day 1. Syslog: 27, 17 of them on
-         day 14. Install.log: 259.</p>
+         covers new text that nobody decided on. OTel: 227 generalizations, 46 after day 1. Syslog: 27, 17 of them on day 14. install.log: 259. <b>Counted as decisions, they turn syslog from PASS to FAIL</b> (24 in one hour).</p>
       <p><span class="shape">Shape:</span> the design and H1 count only new IDs. A generalization needs a template
          version in the key, or a re-decision. It is related to drift (R4).</p>
     </div>
@@ -154,8 +153,7 @@
     <div class="card warn">
       <h4><span class="tag held">bias</span> H1 has never seen customer production logs</h4>
       <p>The passing data is the OTel demo (load generator plus chaos flags) and polling-heavy lab syslog. Both lean
-         toward passing. Syslog jumped by 30 new fingerprints on day 14, its last day, and the cause is not explained.
-         OTel was never measured per service: the best split ran 12 services as one source.</p>
+         toward passing. Syslog jumped by 30 new fingerprints on day 14, its last day, and the cause is not explained.</p>
       <p><span class="shape">Shape:</span> no access to customer data in the lab. The one real non-lab source (a
          Mac) fails. 15M structured OTel records (the easier case) weren't replayed.</p>
     </div>
@@ -215,10 +213,8 @@
     <tr><th style="width:44px">#</th><th style="width:250px">Hypothesis</th><th style="width:150px">State</th><th>Evidence</th><th style="width:260px">Gap</th></tr>
     <tr><td class="k">H1</td><td>Distinct fingerprints per source level off</td>
       <td><span class="tag live">pass</span><span class="tag gap">fail</span><br><span class="legend">depends on source</span></td>
-      <td>App logs and device syslog PASS. Mac OS/MDM logs FAIL. The harness passes the positive control and
-          fails the masking-off mutation (on the burst criterion, with services lumped).</td>
-      <td>Customer production logs; per-service OTel sources; field-set cardinality; template generalizations;
-          relay-source detection; onboarding bursts measured as batches.</td></tr>
+      <td>OTel app logs PASS per service (worst hour 7 of 20). Syslog PASS, but FAIL once generalizations count (R10). Mac OS/MDM logs FAIL. The control passes, and the no-masking mutation fails on one service alone.</td>
+      <td>Customer production logs; field-set cardinality; a decision on R10; relay-source detection; onboarding bursts measured as batches.</td></tr>
     <tr><td class="k">H2</td><td>Template matching runs at pipeline throughput</td>
       <td><span class="tag live">pass w/ conditions</span></td>
       <td>No loss when the input is the bottleneck (8 workers here). −33% with 1 CPU-bound worker. Exact match
@@ -241,22 +237,21 @@
     <div>
       <h3 class="sec">H1 · real-order replay <span class="note">hourly frozen release; established = 7 days for Mac, 3 days for lab</span></h3>
       <table>
-        <tr><th>Input</th><th class="n">Events</th><th class="n">FPs</th><th class="n">Hit, estab.</th><th class="n">New/day</th><th class="n">Worst hr</th><th>H1</th></tr>
-        <tr><td class="k">OTel demo, text bodies</td><td class="n">14,647,488</td><td class="n">436</td><td class="n">99.999%</td><td class="n">2.45</td><td class="n">7–10</td><td><span class="tag live">pass</span></td></tr>
-        <tr><td class="k">Lab network syslog</td><td class="n">723,724</td><td class="n">82</td><td class="n">99.86%</td><td class="n">1.80</td><td class="n">14</td><td><span class="tag live">pass</span></td></tr>
-        <tr><td class="k">Mac install.log</td><td class="n">133,552</td><td class="n">1,008</td><td class="n">98.12%</td><td class="n">12.24</td><td class="n">46</td><td><span class="tag gap">fail</span></td></tr>
-        <tr><td class="k">Mac jamf.log</td><td class="n">74,081</td><td class="n">630</td><td class="n">99.47%</td><td class="n">1.07</td><td class="n">54</td><td><span class="tag gap">fail</span></td></tr>
-        <tr><td class="k">Mac, both</td><td class="n">207,633</td><td class="n">1,638</td><td class="n">98.70%</td><td class="n">n/a*</td><td class="n">66*</td><td><span class="tag gap">fail</span></td></tr>
-        <tr class="mut"><td class="k">control: 3 days × 6</td><td class="n">254,868</td><td class="n">450</td><td class="n">100.00%</td><td class="n">0</td><td class="n">5</td><td><span class="tag live">pass</span></td></tr>
-        <tr class="mut"><td class="k">mutation: OTel, no masking</td><td class="n">14,647,488</td><td class="n">766</td><td class="n">99.985%</td><td class="n">22.0</td><td class="n">93†</td><td><span class="tag gap">fail</span></td></tr>
+        <tr><th>Input</th><th class="n">Events</th><th class="n">FPs</th><th class="n">Hit, estab.</th><th class="n">New/src·d</th><th class="n">Worst hr</th><th class="n">+ gen.</th><th>H1</th><th>R10</th></tr>
+        <tr><td class="k">OTel demo, 16 services</td><td class="n">14,647,783</td><td class="n">446</td><td class="n">99.999%</td><td class="n">0.15</td><td class="n">7</td><td class="n">7</td><td><span class="tag live">pass</span></td><td><span class="tag live">pass</span></td></tr>
+        <tr><td class="k">Lab network syslog</td><td class="n">723,724</td><td class="n">82</td><td class="n">99.86%</td><td class="n">0.10</td><td class="n">14</td><td class="n">24</td><td><span class="tag live">pass</span></td><td><span class="tag gap">fail</span></td></tr>
+        <tr><td class="k">Mac install.log</td><td class="n">133,702</td><td class="n">1,008</td><td class="n">98.12%</td><td class="n">0.45</td><td class="n">46</td><td class="n">61</td><td><span class="tag gap">fail</span></td><td><span class="tag gap">fail</span></td></tr>
+        <tr><td class="k">Mac jamf.log</td><td class="n">74,116</td><td class="n">630</td><td class="n">99.47%</td><td class="n">0.04</td><td class="n">54</td><td class="n">59</td><td><span class="tag gap">fail</span></td><td><span class="tag gap">fail</span></td></tr>
+        <tr><td class="k">Mac, both</td><td class="n">207,818</td><td class="n">1,638</td><td class="n">98.70%</td><td class="n">0.09</td><td class="n">66</td><td class="n">78</td><td><span class="tag gap">fail</span></td><td><span class="tag gap">fail</span></td></tr>
+        <tr class="mut"><td class="k">control: 3 days × 6</td><td class="n">254,868</td><td class="n">450</td><td class="n">100.00%</td><td class="n">0</td><td class="n">5</td><td class="n">5</td><td><span class="tag live">pass</span></td><td><span class="tag live">pass</span></td></tr>
+        <tr class="mut"><td class="k">mutation: OTel, no masking</td><td class="n">14,647,783</td><td class="n">773</td><td class="n">99.993%</td><td class="n">1.38</td><td class="n">90</td><td class="n">115</td><td><span class="tag gap">fail</span></td><td><span class="tag gap">fail</span></td></tr>
       </table>
-      <p class="legend" style="margin:8px 0 0">Pass if ≥ 99% of events hit and the worst source-hour has ≤ 20 new fingerprints. jamf's 54 is a
-        script's first run (onboarding). Once established its worst hour is 16.
-        * The two Mac files span 52 and 404 days, so a combined per-day rate is meaningless (per file: 12.24 and 1.07).
-        66 is install.log's onboarding hour inside the combined run.
-        † The no-masking run had all 18 services in one source. It fails only on the per-hour burst, a sum across
-        services; its hit rate (99.985%) passes. The OTel export put all services in one source. Rerunning with
-        4 export files as sources gave identical totals, but per-service sources were never run.</p>
+      <p class="legend" style="margin:8px 0 0">Pass if ≥ 99% of events hit and no source adds more than 20 fingerprints in one hour after warm-up.
+        <b>New/src·d</b> = new fingerprints per source per day once established. <b>+ gen.</b> and <b>R10</b> also
+        count template generalizations as decisions. jamf's 54 and "both"'s 66 are onboarding hours (16 and 46 once
+        established). The no-masking failure is a single service: load-generator, 90 new in one hour. Lumping
+        all 16 services into one source on the same data gives identical totals (446, 227) and a worst hour of 10.
+        Mac logs are live, so counts grow between runs.</p>
     </div>
     <div>
       <h3 class="sec">H2 · inside Logstash 9.5.2 <span class="note">2M held-out OTel events, 431 templates, 3 reps, median</span></h3>
@@ -333,8 +328,8 @@
 </div>
 
 <div class="foot">
-  As of 2026-12-18. Every figure was re-derived from the committed outputs (<code>001…/output/real_order_*_R1*.json</code>,
-  <code>002…/output/logstash_bench_full.json</code>, <code>002…/output/conformance.json</code>). Checked by a
+  As of 2026-12-19. Every figure was re-derived from the committed outputs (<code>001…/output/real_order_*_R1*.json</code>,
+  <code>002…/output/logstash_bench_full.json</code>, <code>002…/output/conformance.json</code>). The OTel H1 figures come from a per-service re-export on 2026-12-19 (14-day window). Checked by a
   goldfish review (6 Gemini runs) on 2026-12-18. Corrections applied. Lab data
   is held outside the repo. Mac figures come from one machine.
 </div>

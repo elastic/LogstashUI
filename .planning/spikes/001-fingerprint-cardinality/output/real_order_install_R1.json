@@ -5,17 +5,17 @@
  "masking": true,
  "release_hours": 1.0,
  "warmup_hours": 24.0,
- "events": 133552,
- "span_days": 52.7,
+ "events": 133702,
+ "span_days": 52.8,
  "sources": 27,
  "top_sources_by_events": [
   [
    "install.log:softwareupdated",
-   101171
+   101259
   ],
   [
    "install.log:SoftwareUpdateSettingsExtension",
-   9842
+   9896
   ],
   [
    "install.log:softwareupdate",
@@ -66,12 +66,12 @@
   ]
  ],
  "template_generalizations": 259,
- "post_warmup_hit_rate_pct": 98.607,
+ "post_warmup_hit_rate_pct": 98.609,
  "max_new_fp_one_source_one_hour_post_warmup": [
   "install.log:package_script_service",
   46
  ],
- "heaps_slope_second_half": 0.745,
+ "heaps_slope_second_half": 0.744,
  "heaps_slope_all": 0.397,
  "curve_points": 28,
  "new_fp_per_day": [
@@ -185,15 +185,224 @@
   2
  ],
  "established_hours": 168.0,
- "established_sources_hit_rate_pct": 98.12,
+ "established_sources_hit_rate_pct": 98.123,
  "established_sources_new_fp_total": 444,
- "established_source_days": 979.78,
- "established_sources_new_fp_per_source_day": 0.453,
- "established_sources_new_fp_per_day": 12.24,
+ "established_source_days": 984.6,
+ "established_sources_new_fp_per_source_day": 0.451,
+ "established_sources_new_fp_per_day": 12.18,
  "established_sources_max_new_fp_one_source_one_hour": [
   "install.log:package_script_service",
   46
  ],
+ "per_source": [
+  [
+   "install.log:softwareupdated",
+   101259,
+   271,
+   67,
+   26
+  ],
+  [
+   "install.log:package_script_service",
+   4206,
+   243,
+   79,
+   46
+  ],
+  [
+   "install.log:installd",
+   4883,
+   109,
+   43,
+   8
+  ],
+  [
+   "install.log:SoftwareUpdateSettingsExtension",
+   9896,
+   108,
+   23,
+   10
+  ],
+  [
+   "install.log:installer",
+   2965,
+   57,
+   12,
+   7
+  ],
+  [
+   "install.log:system_installd",
+   1040,
+   53,
+   16,
+   11
+  ],
+  [
+   "install.log:suhelperd",
+   250,
+   32,
+   3,
+   24
+  ],
+  [
+   "install.log:softwareupdate",
+   5701,
+   28,
+   7,
+   3
+  ],
+  [
+   "install.log:install_monitor",
+   274,
+   17,
+   0,
+   3
+  ],
+  [
+   "install.log:loginwindow",
+   2095,
+   17,
+   1,
+   9
+  ],
+  [
+   "install.log:appstored",
+   416,
+   16,
+   2,
+   1
+  ],
+  [
+   "install.log:Safari",
+   42,
+   14,
+   0,
+   14
+  ],
+  [
+   "install.log:shove",
+   26,
+   6,
+   0,
+   3
+  ],
+  [
+   "install.log:bootinstalld",
+   7,
+   6,
+   1,
+   6
+  ],
+  [
+   "install.log:root",
+   50,
+   5,
+   2,
+   1
+  ],
+  [
+   "install.log:nbagent",
+   246,
+   5,
+   1,
+   1
+  ],
+  [
+   "install.log:SoftwareUpdateSubscriber",
+   13,
+   5,
+   1,
+   3
+  ],
+  [
+   "install.log:com.apple.MobileSoftwareUpdate.UpdateBrainService",
+   14,
+   3,
+   0,
+   2
+  ],
+  [
+   "install.log:systemmigrationd",
+   4,
+   3,
+   1,
+   2
+  ],
+  [
+   "install.log:XProtectUpdateService",
+   6,
+   2,
+   0,
+   2
+  ],
+  [
+   "install.log:com.apple.MobileSoftwareUpdate.CleanupPreparePathService",
+   2,
+   2,
+   0,
+   2
+  ],
+  [
+   "install.log:accessoryupdaterd",
+   292,
+   1,
+   0,
+   0
+  ],
+  [
+   "install.log:syspolicyd",
+   2,
+   1,
+   0,
+   1
+  ],
+  [
+   "install.log:mobileassetd",
+   8,
+   1,
+   0,
+   1
+  ],
+  [
+   "install.log:passd",
+   2,
+   1,
+   0,
+   1
+  ],
+  [
+   "install.log:SoftwareUpdateNotificationManager",
+   2,
+   1,
+   0,
+   1
+  ],
+  [
+   "install.log:UpdateSettingsTool",
+   1,
+   1,
+   0,
+   1
+  ]
+ ],
+ "per_source_columns": [
+  "source",
+  "events",
+  "fingerprints",
+  "generalizations",
+  "max_new_fp_one_hour_post_warmup"
+ ],
+ "established_sources_generalizations_total": 148,
+ "established_sources_decision_events_per_source_day": 0.601,
+ "max_decision_events_one_source_one_hour_post_warmup": [
+  "install.log:package_script_service",
+  61
+ ],
+ "established_sources_max_decision_events_one_source_one_hour": [
+  "install.log:package_script_service",
+  61
+ ],
+ "H1_counting_generalizations(R10)": "FAIL",
  "H1_hit_rate_pass(>=99%)": false,
  "H1_new_fp_rate_pass(<=20/h/source)": false,
  "H1": "FAIL"

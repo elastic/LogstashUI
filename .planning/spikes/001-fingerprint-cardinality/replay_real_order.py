@@ -192,6 +192,11 @@ def run(paths, release_hours: float, warmup_hours: float, masking: bool, year: i
     src_first: dict[str, float] = {}
     est = Counter()          # events / hits / new_fp from ESTABLISHED sources (first seen > established_hours ago)
     est_new_by_src_hour = defaultdict(Counter)
+    # R10: a generalization widens an existing template under the same id, so a cached rule now covers text nobody
+    # decided on. Count it as a decision event next to new fingerprints.
+    gen_by_src = Counter()
+    dec_by_src_hour = defaultdict(Counter)       # new fingerprints + generalizations
+    est_dec_by_src_hour = defaultdict(Counter)
 
     last_ts = t0
     for i, (ts, src, msg) in enumerate(stream):
@@ -226,12 +231,19 @@ def run(paths, release_hours: float, warmup_hours: float, masking: bool, year: i
             distinct += 1
             hourly[hb]['new_fp'] += 1
             new_fp_by_src_hour[src][hb] += 1
+            dec_by_src_hour[src][hb] += 1
             if established:
+                est_dec_by_src_hour[src][hb] += 1
                 est['new_fp'] += 1
                 est_new_by_src_hour[src][hb] += 1
         elif res['change_type'] == 'cluster_template_changed':
             changed += 1
             hourly[hb]['template_changed'] += 1
+            gen_by_src[src] += 1
+            dec_by_src_hour[src][hb] += 1
+            if established:
+                est['generalized'] += 1
+                est_dec_by_src_hour[src][hb] += 1
     curve.append((n_events, distinct))
 
     span_h = max(hourly) + 1
@@ -249,6 +261,8 @@ def run(paths, release_hours: float, warmup_hours: float, masking: bool, year: i
     end_h = (last_ts - t0).total_seconds() / 3600.0
     est_srcs = [s for s, f0 in src_first.items() if end_h - f0 > established_hours]
     est_days = sum(end_h - src_first[s] - established_hours for s in est_srcs) / 24.0
+    worst_dec = max(((s, max((v for hh, v in c.items() if hh >= warmup_hours), default=0))
+                     for s, c in dec_by_src_hour.items()), key=lambda kv: kv[1], default=(None, 0))
     hit_rate = 100.0 * pw_hits / pw_events if pw_events else None
     h1_hit = hit_rate is not None and hit_rate >= 99.0
     h1_rate = worst_src[1] <= 20
@@ -274,6 +288,15 @@ def run(paths, release_hours: float, warmup_hours: float, masking: bool, year: i
         'established_sources_new_fp_per_source_day': round(est['new_fp'] / est_days, 3) if est_days else None,
         'established_sources_new_fp_per_day': round(est['new_fp'] / (est_days / max(1, len(est_srcs))), 2) if est_days else None,
         'established_sources_max_new_fp_one_source_one_hour': max(((s, max(c.values())) for s, c in est_new_by_src_hour.items()), key=lambda kv: kv[1], default=(None, 0)),
+        'per_source': sorted(([s, src_counts[s], len(m.drain.clusters), gen_by_src[s],
+                               max((v for hh, v in new_fp_by_src_hour[s].items() if hh >= warmup_hours), default=0)]
+                              for s, m in miners.items()), key=lambda r: -r[2])[:40],
+        'per_source_columns': ['source', 'events', 'fingerprints', 'generalizations', 'max_new_fp_one_hour_post_warmup'],
+        'established_sources_generalizations_total': est['generalized'],
+        'established_sources_decision_events_per_source_day': round((est['new_fp'] + est['generalized']) / est_days, 3) if est_days else None,
+        'max_decision_events_one_source_one_hour_post_warmup': worst_dec,
+        'established_sources_max_decision_events_one_source_one_hour': max(((s, max(c.values())) for s, c in est_dec_by_src_hour.items()), key=lambda kv: kv[1], default=(None, 0)),
+        'H1_counting_generalizations(R10)': 'PASS' if (h1_hit and worst_dec[1] <= 20) else 'FAIL',
         'H1_hit_rate_pass(>=99%)': h1_hit,
         'H1_new_fp_rate_pass(<=20/h/source)': h1_rate,
         'H1': 'PASS' if (h1_hit and h1_rate) else 'FAIL',

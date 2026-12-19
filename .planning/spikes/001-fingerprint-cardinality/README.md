@@ -133,6 +133,9 @@ data). No `/code-review` yet.
 
 ## Review 2026-12-18 (Claude), part 2 — RCA lab application logs: H1 PASSES
 
+> **Superseded for OTel by part 5** (per-service re-export, 2026-12-19). The OTel rows below came from an export that
+> lumped services; their `real_order_otel_*` outputs were replaced by `real_order_otel_per_service_*` and `_lumped_*`.
+
 Same harness (`replay_real_order.py`, hourly frozen release, established = 72 h). Exported read-only from the lab
 cluster (cloud) in `@timestamp` order with `lab_export/`. The data itself stays outside the repo.
 
@@ -186,3 +189,49 @@ Fixes in `replay_real_order.py`, then all 9 replays rerun. The figures in the ta
 
 No verdict changed: OTel and syslog PASS, Mac logs FAIL, control PASS, mutations FAIL. **Rung:** PROVEN for the
 harness (the control passes, mutations fail) and REVIEWED.
+
+## Review 2026-12-19 (Claude), part 5 — OTel per service, and generalizations counted as decisions (R10)
+
+**Why:** the goldfish review found two open questions:
+- OTel had never been replayed with one source per service. The best split ran 12 services as one source.
+- Template generalizations, where Drain widens a template under the same ID (R10), were counted only as a total.
+
+**What changed:**
+- `lab_export/export_otel.sh` now runs one export stream per service. The fixed exporter tags each row
+  `otel:<service.name>`. The re-export covers 16 services (the other 2 have no text bodies) and 14,647,783 records
+  over a 14-day window ending 2026-12-19.
+- `replay_real_order.py` now also reports, per source and per hour, **decision events**: new fingerprints plus
+  generalizations. It writes `H1_counting_generalizations(R10)` next to `H1`, and a `per_source` table.
+
+| Input | Sources | FPs | Generalizations | Hit, established | New / source-day | Worst hour (new) | Worst hour (+ gen.) | H1 | H1 with R10 |
+|---|---|---|---|---|---|---|---|---|---|
+| OTel, per service | 16 | 446 | 227 | 99.999% | 0.153 | 7 (cart) | 7 | **PASS** | **PASS** |
+| OTel, same data, lumped into 1 source | 1 | 446 | 227 | 99.999% | 2.455 | 10 | 11 | PASS | PASS |
+| **mutation:** OTel per service, no masking | 16 | 773 | 643 | 99.993% | 1.381 | **90 (load-generator)** | 115 | FAIL | FAIL |
+| mutation: same, lumped | 1 | 773 | 643 | 99.993% | 22.091 | 95 | 129 | FAIL | FAIL |
+| Lab network syslog | 23 | 82 | 27 | 99.86% | 0.095 | 14 (mgd) | **24 (mgd)** | PASS | **FAIL** |
+| Mac install.log | 27 | 1,008 | 259 | 98.12% | 0.451 | 46 | 61 | FAIL | FAIL |
+| Mac jamf.log | 28 | 630 | 94 | 99.47% | 0.038 | 54 (16 once established) | 59 | FAIL | FAIL |
+| Mac, both | 55 | 1,638 | 353 | 98.70% | 0.087 | 66 | 78 | FAIL | FAIL |
+| **control:** 3 days × 6 | 15 | 450 | 89 | 100.00% | 0 | 5 | 5 | PASS | PASS |
+
+**What it shows:**
+- **OTel passes per service with margin.** The worst source-hour is 7 against a limit of 20.
+- **Source granularity barely matters for OTel.** On the same data, the per-service and lumped runs have identical
+  fingerprint and generalization totals: no template collides across services. Only the per-hour maximum moves
+  (7 vs 10).
+- **The no-masking mutation fails on a single service** (load-generator: 90 new fingerprints in one hour on day 8),
+  not on a sum across services. The goldfish concern that this FAIL was an artifact of lumping is answered: it
+  isn't.
+- **R10 changes one verdict: syslog.** `mgd` had 14 new fingerprints plus 10 generalizations in one hour on day 14
+  (24 > 20). The day-14 change in the lab is still unexplained. The control passes under R10, so the new measure
+  can pass.
+- **Generalizations outnumber new fingerprints after warm-up.** OTel after day 1: 34 new, 46 generalized.
+  Per established source-day: 0.153 new vs 0.364 decision events. Counting only new IDs, as H1 did, understates
+  decision volume by roughly 2×.
+- **New / source-day replaces the combined "new/day".** That figure was ill-defined when sources span different
+  periods (52 vs 404 days on the Mac).
+- **The Mac logs are live and grew.** install.log is now 133,702 events (was 133,552). Verdicts are unchanged.
+
+**Rung:** EXERCISED and PROVEN. The control passes and the no-masking mutation fails under both measures, and the
+re-export's written + skipped counts are logged per service. Not yet reviewed.
