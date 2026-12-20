@@ -30,9 +30,9 @@ code applies the cached answer.
 | `test_run_eis.py` | Chat-reply parser: wrapped, malformed and out-of-range replies. |
 | `compare.py` | Several models side by side, or `--rows` one row per model. |
 | `fetch_attrs.py` | Fetches examples with record attributes per OTel fingerprint into `<fixture>-attrs.json` (vault). Never overwrites an existing file without `--force`. |
-| `refetch_rows.py` | Next fixture version: re-fetches only rows whose examples fail the template match or cannot be checked; writes a subset for `run_eis.py`. |
-| `splice_answers.py` | Replaces the re-fetched rows' answers in an answers file with a rerun's. |
-| `test_fetch_attrs.py` | Template matching (non-empty masks, mask names as in the miner), search phrases, paging, rendering caps, key cap, id-like values, example check, safe writes, no-overwrite, splice. |
+| `refetch_rows.py` | Next fixture version: re-fetches only rows whose examples fail the template match, cannot be checked, or do not show the attribute the row's label names (labels from `--base` are applied first); writes a subset for `run_eis.py`. |
+| `splice_answers.py` | Replaces the re-fetched rows' answers in an answers file with a rerun's; the rerun must hold exactly the same (draw, run) calls, each once. |
+| `test_fetch_attrs.py` | Template matching (non-empty masks, mask names as in the miner), search phrases (next phrase when one finds only other templates), point-in-time paging on an index that is still ingesting, rendering caps, key cap, id-like values, example check, safe writes, no-overwrite, splice. |
 | `test_compare.py` | `--rows` shows strict and +alt, and sensitive counts by the scorer's rule. |
 
 The labelled set lives in the vault (`LogstashUI/h3-labelled-set-2026-12-19.json`, notes in
@@ -356,4 +356,20 @@ What the attributes show:
   per fingerprint; the attribute names are now in the input but not yet listed as candidates.
 - **Labels are Claude's draft.** 23 of 64 rows are marked unsure.
 - **Review:** `fetch_attrs.py` and this section had three reviews on 2026-12-19: 9 findings, then 6, then 4 more from a
-  fresh-context review. All are fixed, tested and mutation-checked. The last round of fixes has not been reviewed.
+  fresh-context review. A fourth (`/code-review` high over `40ddf8d..2aaadfc`) found 6: paging by `from` on the
+  still-ingesting index could return a record twice (inflating `matched`, hiding id-like attributes); a phrase whose
+  hits were all other templates ended the search; `--base` relabels never re-fetched a row whose new labelled attribute
+  its examples do not show; splice checked counts, not calls; two test gaps. All fixed; each fix was reverted on purpose
+  and its test failed at its assertion. A fifth review, of those fixes, found 6 more: the new label check matched names
+  exactly, but the labels name attributes loosely (`email.recipient` for `app.email.recipient`, `OrderResult` for
+  `@OrderResult`), so a re-fetch would have redone `email:1` and `accounting:1` for nothing (`render()` had the same
+  mismatch); a failed PIT close could abort a run or hide the search error; a re-fetch that finds nothing put a
+  body-only row into SUBSET (it now keeps its previous examples); stats kept only the last phrase tried; one test gap.
+  Fixed and mutation-checked; accepted as is: `shown_keys` parses the rendered line, so a value holding `; name=`
+  could fool it. 79 tests pass. On v3 with the real labels, all 7 labelled attributes resolve and nothing needs a
+  re-fetch. **The fifth round's fixes have not been reviewed.**
+- **Fixtures cannot be re-fetched to the same result.** The search window is `now-14d`. Exercising the fixed fetch on
+  11 rows against the lab on 2026-12-19 reproduced v3's example counts for 10; `checkout:8`'s only record ever
+  (2026-12-05T23:14Z) has left the window, so a re-fetch now gives it no examples. v3 is the record; keep it.
+  The paging bug did not touch v3's examples (they are deduplicated by line), only the printed `signatures`/`idlike`
+  stats of rows that paged.

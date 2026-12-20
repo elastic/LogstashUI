@@ -4,6 +4,13 @@
 The separate GSD handoff (`HANDOFF-gsd-intent-decision-layer-2026-12-19.md`) is for the Gemini CLI only; never run GSD
 from Claude Code.
 
+## Update, later on 2026-12-19
+
+Step 1 below is done: `/code-review` high over `40ddf8d..2aaadfc` found 6 (3 important). All are fixed in the spike
+003 code, with 7 new tests (75 pass), each mutation-checked; the PIT paging was exercised on 11 rows against the lab.
+Those fixes were reviewed in turn (6 more, fixed, 79 tests); **the second round of fixes is not reviewed**. All of it is uncommitted. See the spike README "Not done" for details,
+including why fixtures cannot be re-fetched to the same result (`checkout:8` aged out of the 14-day window).
+
 ## Where things stand
 
 - **Repo:** `~/Documents/Claude/Projects/LogstashUI-otel`, branch `spike/intent-decision-layer`, last commit

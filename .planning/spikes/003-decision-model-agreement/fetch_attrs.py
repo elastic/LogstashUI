@@ -17,6 +17,7 @@ FX = os.environ.get("H3_FIXTURE", os.path.expanduser("~/Documents/Claude/Claude/
 KEEP = ('severity_text', 'scope.name', 'event_name')
 MAX_KEYS, MAX_VALUE, MAX_BODY, MAX_PHRASE, MATCH_CHARS = 20, 120, 600, 200, 2000
 PAGE, MAX_PAGES, N_EXAMPLES = 300, 5, 6
+INDEX, KEEP_ALIVE = 'logs-generic.otel-*', '2m'
 # The miner's masks: Drain's <*> plus the masking rules' names (001/replay_real_order.py MASKING_RULES). Only these:
 # a literal <TAG> in a template is text, not a mask. None spans whitespace, and none matches an empty string.
 MASK_NAMES = ('IP', 'UUID', 'HEX', 'PID', 'NUM', 'PATH')
@@ -36,13 +37,23 @@ def label_fields(item):
     return [s.split(None, 1)[1]] if s.startswith('yes:attribute ') else []
 
 
+def resolve_label(name, keys):
+    """The rendered attribute keys a label's attribute name refers to. Labels name attributes loosely: the exact key
+    if there is one, else keys that add a namespace (`app.email.recipient` for `email.recipient`), a leading `@`
+    (`@OrderResult`), or are inside the named object (`OrderResult.id` for `OrderResult`)."""
+    if name in keys:
+        return [name]
+    return [k for k in keys if (b := k.lstrip('@')) == name or b.endswith('.' + name) or b.startswith(name + '.')]
+
+
 def render(src, first=()):
     """(line, attribute dict, body, dropped key count). Attributes named in `first` come first, the rest A-Z."""
     body = (src.get('body') or {}).get('text') or ''
     kv = {k: v for k, v in flat(src) if k.startswith('attributes.') or k in KEEP}
     kv = {k.removeprefix('attributes.'): (', '.join(map(str, v)) if isinstance(v, list) else str(v))[:MAX_VALUE]
           for k, v in kv.items()}
-    order = [k for k in first if k in kv] + sorted(k for k in kv if k not in first)
+    firsts = list(dict.fromkeys(k for n in first for k in sorted(resolve_label(n, kv))))
+    order = firsts + sorted(k for k in kv if k not in firsts)
     shown = order[:MAX_KEYS]
     attrs = '; '.join(f'{k}={kv[k]}' for k in shown)
     return f'{body[:MAX_BODY]}  [attributes: {attrs}]', kv, body, len(order) - len(shown)
@@ -100,25 +111,46 @@ def pick(rows, n=N_EXAMPLES):
 
 
 def collect(es, it):
-    """Matching rows for one fingerprint and the stats behind them. Tries each candidate phrase until one finds
-    records (then the service alone), and pages back through up to MAX_PAGES*PAGE records until N_EXAMPLES
-    distinct lines match, so a common phrase cannot hide older matches behind the first page."""
+    """Matching rows for one fingerprint and the stats behind them. Tries each candidate phrase until one yields
+    records that match the template (then the service alone): a phrase other templates share can fill every page
+    with their records while a rarer phrase finds this one's. Pages back through up to MAX_PAGES*PAGE records until
+    N_EXAMPLES distinct lines match, so a common phrase cannot hide older matches behind the first page.
+
+    Every search reads one point in time, paged with search_after. The lab index is still ingesting: paging it by
+    `from` let new records push older ones onto the next page, so a record came back twice, which inflated `matched`
+    and hid id-like attributes (a repeated id is no longer different on every record)."""
     svc, rx, first = it['fingerprint'].split(':')[1], tmpl_regex(it['template']), label_fields(it)
     base = [{'term': {'resource.attributes.service.name': svc}}, {'range': {'@timestamp': {'gte': 'now-14d'}}}]
-    for ph in phrases(it['template']) + ['']:
-        q = {'bool': {'filter': base + ([{'match_phrase': {'body.text': ph}}] if ph else [])}}
-        rows, scanned, total = [], 0, 0
-        for page in range(MAX_PAGES):
-            r = es.call('POST', '/logs-generic.otel-*/_search', {
-                'size': PAGE, 'from': page * PAGE, 'track_total_hits': True, 'query': q,
-                'sort': [{'@timestamp': 'desc'}], '_source': ['body', 'attributes', *KEEP]})
-            hits = r['hits']['hits']; total = r['hits']['total']['value']; scanned += len(hits)
-            rows += [x for x in (render(h['_source'], first) for h in hits) if matches(rx, x[2])]
-            if len({x[0] for x in rows}) >= N_EXAMPLES or len(hits) < PAGE:
+    cands = phrases(it['template']) + ['']
+    pit = es.call('POST', f'/{INDEX}/_pit?keep_alive={KEEP_ALIVE}')['id']
+    tries = []
+    try:
+        for tried, ph in enumerate(cands, 1):
+            q = {'bool': {'filter': base + ([{'match_phrase': {'body.text': ph}}] if ph else [])}}
+            rows, scanned, total, after = [], 0, 0, None
+            for _ in range(MAX_PAGES):
+                body = {'size': PAGE, 'track_total_hits': True, 'query': q, 'pit': {'id': pit, 'keep_alive': KEEP_ALIVE},
+                        'sort': [{'@timestamp': 'desc'}, {'_shard_doc': 'desc'}], '_source': ['body', 'attributes', *KEEP]}
+                if after is not None:
+                    body['search_after'] = after
+                r = es.call('POST', '/_search', body)
+                pit = r.get('pit_id') or pit
+                hits = r['hits']['hits']; total = r['hits']['total']['value']; scanned += len(hits)
+                rows += [x for x in (render(h['_source'], first) for h in hits) if matches(rx, x[2])]
+                if len({x[0] for x in rows}) >= N_EXAMPLES or len(hits) < PAGE:
+                    break
+                after = hits[-1]['sort']
+            tries.append({'phrase_chars': len(ph), 'total': total, 'scanned': scanned, 'matched': len(rows)})
+            if rows:
                 break
-        if total:
-            break
-    return rows, {'phrase_chars': len(ph), 'total': total, 'scanned': scanned, 'matched': len(rows)}
+    finally:
+        try:
+            es.call('DELETE', '/_pit', {'id': pit})
+        except Exception as e:   # it expires after KEEP_ALIVE: a failed close must not lose the rows or hide the real error
+            print(json.dumps({'fingerprint': it['fingerprint'], 'warning': f'PIT close failed: {type(e).__name__}'}),
+                  file=sys.stderr)
+    return rows, {'phrase_chars': len(ph), 'phrases_tried': tried, 'total': total, 'scanned': scanned,
+                  'matched': len(rows), 'tries': tries}
 
 
 def check(it):
