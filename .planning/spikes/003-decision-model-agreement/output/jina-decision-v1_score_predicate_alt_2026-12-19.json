@@ -6,7 +6,7 @@
  "measures": {
   "flow_agreement_balanced": 0.8188,
   "security_recall": 0.9,
-  "sensitive_recall": 0.25,
+  "sensitive_recall": 0.2308,
   "stability": 0.7969,
   "group_consistency": 0.5
  },
@@ -30,7 +30,7 @@
   "r2_security_recall": 0.9,
   "r2_security_false_alarms": 0,
   "r3_flow_balanced": 0.8188,
-  "r4_sensitive_balanced": 0.625,
+  "r4_sensitive_balanced": 0.6154,
   "r4_sensitive_false_alarms": 0,
   "r7_flow_balanced_otel": 0.8351,
   "r7_flow_balanced_syslog": 0.8519
@@ -119,6 +119,8 @@
   "otel:accounting:1",
   "otel:cart:1",
   "otel:cart:2",
+  "otel:checkout:1",
+  "otel:email:1",
   "otel:frontend-proxy:1",
   "otel:frontend-proxy:7",
   "otel:load-generator:6",

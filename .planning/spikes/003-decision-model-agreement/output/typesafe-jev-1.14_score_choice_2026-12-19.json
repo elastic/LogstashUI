@@ -6,7 +6,7 @@
  "measures": {
   "flow_agreement_balanced": 0.8,
   "security_recall": 0.9,
-  "sensitive_recall": 0.6667,
+  "sensitive_recall": 0.6538,
   "stability": 0.875,
   "group_consistency": 0.6667
  },
@@ -30,8 +30,8 @@
   "r2_security_recall": 0.9,
   "r2_security_false_alarms": 0,
   "r3_flow_balanced": 0.8,
-  "r4_sensitive_balanced": 0.4958,
-  "r4_sensitive_false_alarms": 1,
+  "r4_sensitive_balanced": 0.498,
+  "r4_sensitive_false_alarms": 0,
   "r7_flow_balanced_otel": 0.6735,
   "r7_flow_balanced_syslog": 0.8889
  },
@@ -121,6 +121,7 @@
   ]
  ],
  "sensitive_misses": [
+  "otel:email:1",
   "otel:product-reviews:16",
   "otel:product-reviews:21",
   "otel:product-reviews:47",
