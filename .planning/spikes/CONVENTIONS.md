@@ -1,3 +1,7 @@
+> **Reference only, not conventions (MA 2026-12-19).** Written by the 12-18 GSD spike on gemini-3.8-flash from
+> public loghub samples. The real-data work replaced it: the masks are `001/replay_real_order.py` MASKING_RULES
+> (whitespace folded, not timestamps stripped for OTel), and no spike uses the dashboards. Don't plan from this file.
+
 # Spike Conventions
 
 Patterns and stack choices established across spike sessions for the Logstash Intent Decision Layer.
