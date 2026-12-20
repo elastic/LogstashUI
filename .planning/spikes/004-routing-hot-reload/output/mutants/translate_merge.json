@@ -1,0 +1,171 @@
+{
+ "mode": "consistency",
+ "arm": "translate",
+ "rows": 10000,
+ "mutant": "translate_merge",
+ "oracle_mutant": false,
+ "no_swaps": false,
+ "image": "docker.elastic.co/logstash/logstash:9.5.2",
+ "run": {
+  "status": "OK",
+  "reason": null,
+  "eps_in": 120814.8,
+  "events": {
+   "queue_push_duration_in_millis": 1857,
+   "out": 1020000,
+   "filtered": 1020000,
+   "duration_in_millis": 41881,
+   "in": 1020000
+  },
+  "filters": {
+   "match": {
+    "events_in": 1020000,
+    "us_per_event": 15.374
+   },
+   "probe_end": {
+    "events_in": 1020000,
+    "us_per_event": 3.686
+   },
+   "lookup": {
+    "events_in": 1020000,
+    "us_per_event": 6.724
+   },
+   "stamp": {
+    "events_in": 1020000,
+    "us_per_event": 2.871
+   },
+   "fallback": {
+    "events_in": 1020000,
+    "us_per_event": 2.38
+   },
+   "probe_start": {
+    "events_in": 1020000,
+    "us_per_event": 2.071
+   }
+  },
+  "swaps": [
+   {
+    "seq": 2,
+    "t_ms": 1797797035279
+   },
+   {
+    "seq": 3,
+    "t_ms": 1797797036453
+   },
+   {
+    "seq": 4,
+    "t_ms": 1797797037666
+   },
+   {
+    "seq": 5,
+    "t_ms": 1797797038279
+   },
+   {
+    "seq": 6,
+    "t_ms": 1797797039440
+   },
+   {
+    "seq": 7,
+    "t_ms": 1797797040619
+   },
+   {
+    "seq": 8,
+    "t_ms": 1797797041317
+   },
+   {
+    "seq": 9,
+    "t_ms": 1797797042442
+   },
+   {
+    "seq": 10,
+    "t_ms": 1797797043589
+   }
+  ],
+  "seconds": 21.2,
+  "snapshot_log": [],
+  "errors": []
+ },
+ "result": {
+  "consistency": {
+   "checked": 1005692,
+   "failed": 0,
+   "examples": [],
+   "verdict": "PASS"
+  },
+  "staleness": {
+   "checked": 1020000,
+   "failed": 91058,
+   "examples": [
+    {
+     "n": 44229,
+     "why": "seq 1 applied at t=1797797036480, live releases [2, 3]"
+    },
+    {
+     "n": 44291,
+     "why": "seq 1 applied at t=1797797036481, live releases [2, 3]"
+    },
+    {
+     "n": 44389,
+     "why": "seq 1 applied at t=1797797036481, live releases [2, 3]"
+    },
+    {
+     "n": 44249,
+     "why": "seq 1 applied at t=1797797036481, live releases [2, 3]"
+    },
+    {
+     "n": 44277,
+     "why": "seq 1 applied at t=1797797036481, live releases [2, 3]"
+    }
+   ],
+   "verdict": "FAIL"
+  },
+  "monotonic": {
+   "checked": 1005692,
+   "failed": 38739,
+   "examples": [
+    {
+     "n": 13206,
+     "why": "seq 1 at t=1797797036021, after the node had applied seq 2"
+    },
+    {
+     "n": 13396,
+     "why": "seq 1 at t=1797797036022, after the node had applied seq 2"
+    },
+    {
+     "n": 13469,
+     "why": "seq 1 at t=1797797036022, after the node had applied seq 2"
+    },
+    {
+     "n": 12683,
+     "why": "seq 1 at t=1797797036018, after the node had applied seq 2"
+    },
+    {
+     "n": 12855,
+     "why": "seq 1 at t=1797797036019, after the node had applied seq 2"
+    }
+   ],
+   "verdict": "FAIL"
+  },
+  "complete": {
+   "checked": 1020000,
+   "failed": 0,
+   "examples": [],
+   "verdict": "PASS"
+  },
+  "late_events": 680581,
+  "stale_ms_max": 3458,
+  "stale_ms_p99_of_late": 2680,
+  "swap_to_first_event_ms": {
+   "2": 482,
+   "3": "skipped",
+   "4": 56,
+   "5": "skipped",
+   "6": 413,
+   "7": "skipped",
+   "8": 419,
+   "9": "skipped",
+   "10": 132
+  },
+  "swaps": 9
+ }
+}

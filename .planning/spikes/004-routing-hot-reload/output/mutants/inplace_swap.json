@@ -1,0 +1,139 @@
+{
+ "mode": "consistency",
+ "arm": "snapshot",
+ "rows": 100000,
+ "mutant": "inplace_swap",
+ "oracle_mutant": false,
+ "no_swaps": false,
+ "image": "docker.elastic.co/logstash/logstash:9.5.2",
+ "run": {
+  "status": "OK",
+  "reason": null,
+  "eps_in": 122170.7,
+  "events": {
+   "out": 1020000,
+   "filtered": 1020000,
+   "in": 1020000,
+   "queue_push_duration_in_millis": 2347,
+   "duration_in_millis": 29317
+  },
+  "filters": {
+   "probe_end": {
+    "events_in": 1020000,
+    "us_per_event": 2.477
+   },
+   "stamp": {
+    "events_in": 1020000,
+    "us_per_event": 1.45
+   },
+   "probe_start": {
+    "events_in": 1020000,
+    "us_per_event": 1.341
+   },
+   "lookup": {
+    "events_in": 1020000,
+    "us_per_event": 16.223
+   }
+  },
+  "swaps": [
+   {
+    "seq": 2,
+    "t_ms": 1797797073386
+   },
+   {
+    "seq": 3,
+    "t_ms": 1797797074597
+   },
+   {
+    "seq": 4,
+    "t_ms": 1797797075748
+   },
+   {
+    "seq": 5,
+    "t_ms": 1797797076387
+   },
+   {
+    "seq": 6,
+    "t_ms": 1797797077542
+   },
+   {
+    "seq": 7,
+    "t_ms": 1797797078802
+   },
+   {
+    "seq": 8,
+    "t_ms": 1797797079423
+   },
+   {
+    "seq": 9,
+    "t_ms": 1797797080552
+   }
+  ],
+  "seconds": 21.2,
+  "snapshot_log": [
+   "h4 snapshot: registered, seq 1"
+  ],
+  "errors": []
+ },
+ "result": {
+  "consistency": {
+   "checked": 1020000,
+   "failed": 1054,
+   "examples": [
+    {
+     "n": 69661,
+     "why": "seq 2: fp/flow 100038/holding, release says 100038/noise"
+    },
+    {
+     "n": 69662,
+     "why": "seq 2: fp/flow 100002/holding, release says 100002/debug"
+    },
+    {
+     "n": 70205,
+     "why": "seq 2: fp/flow 100052/holding, release says 100052/noise"
+    },
+    {
+     "n": 70206,
+     "why": "seq 2: fp/flow 100054/holding, release says 100054/ops"
+    },
+    {
+     "n": 69940,
+     "why": "seq 2: fp/flow 100003/holding, release says 100003/noise"
+    }
+   ],
+   "verdict": "FAIL"
+  },
+  "staleness": {
+   "checked": 1020000,
+   "failed": 0,
+   "examples": [],
+   "verdict": "PASS"
+  },
+  "monotonic": {
+   "checked": 1020000,
+   "failed": 0,
+   "examples": [],
+   "verdict": "PASS"
+  },
+  "complete": {
+   "checked": 1020000,
+   "failed": 0,
+   "examples": [],
+   "verdict": "PASS"
+  },
+  "late_events": 444799,
+  "stale_ms_max": 574,
+  "stale_ms_p99_of_late": 530,
+  "swap_to_first_event_ms": {
+   "2": 377,
+   "3": 383,
+   "4": 384,
+   "5": 423,
+   "6": 490,
+   "7": 468,
+   "8": 527,
+   "9": 576
+  },
+  "swaps": 8
+ }
+}

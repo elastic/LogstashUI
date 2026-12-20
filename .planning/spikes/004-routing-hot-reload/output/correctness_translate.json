@@ -1,0 +1,114 @@
+{
+ "mode": "correctness",
+ "arm": "translate",
+ "rows": 1000,
+ "mutant": null,
+ "oracle_mutant": false,
+ "no_swaps": false,
+ "image": "docker.elastic.co/logstash/logstash:9.5.2",
+ "run": {
+  "status": "OK",
+  "reason": null,
+  "eps_in": 25291.2,
+  "events": {
+   "out": 133755,
+   "duration_in_millis": 9265,
+   "filtered": 204000,
+   "queue_push_duration_in_millis": 7392,
+   "in": 204000
+  },
+  "filters": {
+   "fallback": {
+    "events_in": 204000,
+    "us_per_event": 2.431
+   },
+   "stamp": {
+    "events_in": 133755,
+    "us_per_event": 2.34
+   },
+   "probe_start": {
+    "events_in": 204000,
+    "us_per_event": 1.819
+   },
+   "action_drop": {
+    "events_in": 16057,
+    "us_per_event": 2.678
+   },
+   "actions": {
+    "events_in": 171954,
+    "us_per_event": 2.163
+   },
+   "probe_end": {
+    "events_in": 204000,
+    "us_per_event": 3.005
+   },
+   "lookup": {
+    "events_in": 204000,
+    "us_per_event": 4.799
+   },
+   "shadow_record": {
+    "events_in": 15989,
+    "us_per_event": 5.566
+   },
+   "match": {
+    "events_in": 204000,
+    "us_per_event": 9.412
+   }
+  },
+  "swaps": [],
+  "seconds": 23.3,
+  "snapshot_log": [],
+  "errors": []
+ },
+ "result": {
+  "checks": {
+   "lookup": {
+    "checked": 144887,
+    "failed": 0,
+    "examples": [],
+    "verdict": "PASS"
+   },
+   "routing": {
+    "checked": 64166,
+    "failed": 0,
+    "examples": [],
+    "duplicates": 0,
+    "verdict": "PASS"
+   },
+   "drop": {
+    "checked": 16057,
+    "failed": 0,
+    "examples": [],
+    "verdict": "PASS"
+   },
+   "sample": {
+    "checked": 55000,
+    "failed": 0,
+    "examples": [],
+    "verdict": "PASS"
+   },
+   "redact": {
+    "checked": 52788,
+    "failed": 0,
+    "examples": [],
+    "verdict": "PASS"
+   },
+   "shadow": {
+    "checked": 15989,
+    "failed": 0,
+    "examples": [],
+    "verdict": "PASS"
+   }
+  },
+  "events_per_flow": {
+   "restricted": 52788,
+   "debug": 55000,
+   "holding": 15297,
+   "noise": 16057,
+   "shadow_drop": 15989,
+   "cold": 25525,
+   "ops": 12212,
+   "access": 11132
+  }
+ }
+}

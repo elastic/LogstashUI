@@ -92,10 +92,10 @@
   <h1>On the lab's application logs the cache bet holds: <em>99.999%</em> hits after warm-up at 8–11 µs per event. Nothing is built, the model half is untested, and cached rules can widen silently.</h1>
   <p>A local cache of decisions, keyed by event shape, handles nearly every event in the Logstash hot path. Only new
      shapes go to an EIS decision model, and they are resolved off the event path, never per event. The
-     topology is decided. Two spikes have measured that the cache is feasible. H3–H5 have not been run, and nothing
+     topology is decided. Two spikes have measured that the cache is feasible. H3 is exploratory only, H4 is measured in a spike, H5 has not been run, and nothing
      has been built in LogstashUI. The passing workload is the synthetic OTel demo; no customer logs have been replayed.</p>
   <div class="ribbon">
-    <div class="r1">As of 2026-12-19</div>
+    <div class="r1">As of 2026-12-20</div>
     <div class="r2">Proposal · spike only</div>
   </div>
   <div class="metrics">
@@ -183,10 +183,13 @@
          rest is unattributed, and the whitespace fold is not it. A Java filter is not built.</p>
     </div>
     <div class="card">
-      <h4><span class="tag unknown">untested</span> Enforcement and cross-input (H4, H5)</h4>
-      <p>Reloading <code>translate</code> at 10k/100k rows under load, all five action fields plus shadow, and one
-         intent answered on both OTLP and Beats input. None of it has run. Only 431 templates are measured.</p>
-      <p><span class="shape">Shape:</span> waiting behind H3. H5 also needs the OTel input plugin.</p>
+      <h4><span class="tag held">spike only</span> Routing works as data; one stalled sink stops every flow (H4, H5)</h4>
+      <p>Spike 004 (12-20): a fixed tail carried out all eight actions from flow rows. A single-snapshot reload swapped
+         100k rows with no stall above control noise and was live within 0.62&nbsp;s. <code>translate</code> fails
+         (2.0&nbsp;s late, ~0.5&nbsp;s stall at 100k, no template reload). Untested: a real ES/S3 sink blocking all
+         flows (the cost of D-17), and the Java plugin. Today the snapshot filter is ruby, and its threads leak on reload.</p>
+      <p><span class="shape">Shape:</span> the routing shape is settled (D-17, D-07). Sink isolation is unmeasured
+         because the spike used file/null outputs. H5 still needs the OTel input plugin.</p>
     </div>
     <div class="card">
       <h4><span class="tag held">hygiene</span> Lab exporter defaults to a broad key</h4>
@@ -223,9 +226,9 @@
     <tr><td class="k">H3</td><td>Decision-model answers are stable and right</td>
       <td><span class="tag held">exploratory</span></td>
       <td>Exploratory run (Claude's draft labels), not the verdict: jina-decision-v1, 576 calls in 50 s. Security 90% per question style, 10/10 if either style says security. Flows 77–83%. Noise vs signal 74–77%. Sensitive data 25%: catches visible emails and IPs, misses attributes and usernames. Borderline answers vary between identical calls. typesafe-jev-1.14: similar flows and security; sensitive data 67% but unsure on most rows without any, so it would over-redact. typesafe-jev-1.13 behaves like 1.14. Chat models (11 complete runs): flows top out at 77–84% strict whatever the model, expensive tiers included, so the labels and descriptions are the limit. With record attributes in the input (42 of 64 rows now get three different inputs): flows up to 88% strict (GPT-6.2 sol, Gemini Flash), attribute-held sensitive data found (GPT-6.2 sol 28/28, Gemini Flash 27/28). After two code reviews, 7 rows' examples were re-fetched (fixtures v2, v3): 3 had found nothing through a broken search phrase, 3 had taken records of other templates, 1 could not be checked; every OTel example in v3 now matches its template. 13 rows have a single example because their records are identical, so they test no stability; GPT-6.2 sol's security 10/10 was one of those and is 9/10 again. MA labelled the payment rows sensitive (card number, CVV, last four digits in attributes); clean-row false alarms are now 0–1. No model passes H3: closest are GPT-6.2 sol and Gemini Flash at 3 of 5 bars, both short on flows (0.88 vs 0.90). One row, the scanner probes, separates the models on security. A fourth review of the fetch code fixed 6 findings (paging that could repeat records on the live index, phrase fallback, re-fetch on relabel, splice checks); a fifth review of those fixes found 6 more, now fixed (the label check matched names too strictly for the real labels). Each fix is mutation-checked; the last round is not yet reviewed. Fixtures can't be re-fetched to the same result: the window is the last 14 days, and <code>checkout:8</code>'s only record has already left it, so v3 is the record.</td><td>MA to settle the remaining unsure labels; reword flow descriptions with a held-out set (flows are the bar every model fails); design must feed record attributes to the model.</td></tr>
-    <tr><td class="k">H4</td><td><code>translate</code> + fixed tail enforce the action set</td>
-      <td><span class="tag unknown">not run</span></td>
-      <td>Only a 431-row lookup is measured (1.1–1.6 µs). Reload is untested.</td><td>10k/100k-row reload under load, no stall over 1 s.</td></tr>
+    <tr><td class="k">H4</td><td>A fixed tail enforces flows as data; releases reload under load</td>
+      <td><span class="tag live">pass</span><span class="tag gap">fail</span><br><span class="legend">snapshot passes, translate fails</span></td>
+      <td>Spike 004, Logstash 9.5.2, 8 workers. Correctness on 204k events: routing, drop, sample, redact and shadow all exact in both arms. Snapshot arm (one AtomicReference): swap stall 20–35 ms per batch at 10k–100k rows against a 23 ms control. Live in ≤ 0.62 s, no skew across renumbered releases, no lost events, 9.4 µs/event. translate: stall 309–497 ms at 100k (grows ~3–5 µs/row), rows applied up to 2.0 s late, default <code>merge</code> keeps revoked rows, 16.6 µs/event. Each check mutation-proven at its own assertion; code-reviewed (3 fixed, 3 accepted).</td><td>Sinks were file/null: a stalled ES or S3 sink blocking every flow is unmeasured. A Java plugin is needed (ruby threads leak on reload). D-03 keys and D-13 conditions are not on this path yet.</td></tr>
     <tr><td class="k">H5</td><td>One intent works across inputs</td>
       <td><span class="tag unknown">not run</span></td>
       <td>—</td><td>Needs an OTLP and a Beats source end to end.</td></tr>
@@ -328,7 +331,7 @@
 </div>
 
 <div class="foot">
-  As of 2026-12-19. Every figure was re-derived from the committed outputs (<code>001…/output/real_order_*_R1*.json</code>,
+  As of 2026-12-20. Every figure was re-derived from the outputs (<code>001…/output/real_order_*_R1*.json</code>, <code>004…/output/*.json</code>,
   <code>002…/output/logstash_bench_full.json</code>, <code>002…/output/conformance.json</code>). The OTel H1 figures come from a per-service re-export on 2026-12-19 (14-day window). Checked by a
   goldfish review (6 Gemini runs) on 2026-12-18. Corrections applied. Lab data
   is held outside the repo. Mac figures come from one machine.

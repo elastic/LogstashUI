@@ -1,0 +1,148 @@
+{
+ "mode": "stall",
+ "arm": "translate",
+ "rows": 10000,
+ "mutant": null,
+ "oracle_mutant": false,
+ "no_swaps": false,
+ "image": "docker.elastic.co/logstash/logstash:9.5.2",
+ "run": {
+  "status": "OK",
+  "reason": null,
+  "eps_in": 151918.9,
+  "events": {
+   "duration_in_millis": 112612,
+   "filtered": 4000000,
+   "out": 2839415,
+   "in": 4000000,
+   "queue_push_duration_in_millis": 5715
+  },
+  "filters": {
+   "lookup": {
+    "events_in": 4000000,
+    "us_per_event": 6.438
+   },
+   "shadow_record": {
+    "events_in": 500316,
+    "us_per_event": 1.771
+   },
+   "actions": {
+    "events_in": 2954067,
+    "us_per_event": 2.428
+   },
+   "probe_start": {
+    "events_in": 4000000,
+    "us_per_event": 2.27
+   },
+   "match": {
+    "events_in": 4000000,
+    "us_per_event": 10.694
+   },
+   "fallback": {
+    "events_in": 4000000,
+    "us_per_event": 2.561
+   },
+   "action_drop": {
+    "events_in": 545617,
+    "us_per_event": 0.561
+   },
+   "probe_end": {
+    "events_in": 4000000,
+    "us_per_event": 3.565
+   }
+  },
+  "swaps": [
+   {
+    "seq": 2,
+    "t_ms": 1797796082813
+   },
+   {
+    "seq": 3,
+    "t_ms": 1797796086163
+   },
+   {
+    "seq": 4,
+    "t_ms": 1797796088848
+   },
+   {
+    "seq": 5,
+    "t_ms": 1797796092097
+   },
+   {
+    "seq": 6,
+    "t_ms": 1797796094754
+   },
+   {
+    "seq": 7,
+    "t_ms": 1797796097934
+   },
+   {
+    "seq": 8,
+    "t_ms": 1797796101100
+   },
+   {
+    "seq": 9,
+    "t_ms": 1797796103767
+   }
+  ],
+  "seconds": 37.8,
+  "snapshot_log": [],
+  "errors": []
+ },
+ "result": {
+  "steady": {
+   "seconds": 4,
+   "max_us": 85054,
+   "p99_us_le": 32768
+  },
+  "around_swaps": {
+   "seconds": 21,
+   "max_us": 66117,
+   "p99_us_le": 16384
+  },
+  "per_swap": [
+   {
+    "seq": 2,
+    "max_us": 66117
+   },
+   {
+    "seq": 3,
+    "max_us": 40989
+   },
+   {
+    "seq": 4,
+    "max_us": 40989
+   },
+   {
+    "seq": 5,
+    "max_us": 34251
+   },
+   {
+    "seq": 6,
+    "max_us": 34251
+   },
+   {
+    "seq": 7,
+    "max_us": 29043
+   },
+   {
+    "seq": 8,
+    "max_us": 33038
+   },
+   {
+    "seq": 9,
+    "max_us": 30516
+   }
+  ],
+  "swap_to_first_event_ms": {
+   "2": 1163,
+   "3": 1809,
+   "4": 1114,
+   "5": 1872,
+   "6": 1222,
+   "7": 43,
+   "8": 883,
+   "9": 218
+  }
+ }
+}
