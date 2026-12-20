@@ -275,41 +275,43 @@ records in the window and keep their body-only lines. Rows with three distinct i
 Re-running `fetch_attrs.py` gives different examples, because the window moves.
 
 **Labels changed by MA:** `checkout:1` (attribute `user_id`) and `email:1` (attribute `email.recipient`) are now
-sensitive, so 26 rows carry sensitive data. Both tables below use the corrected labels; earlier sections used the old
-ones.
+sensitive. So are `payment:1` (its attributes carry the full card number, CVV and expiry) and `payment:2`
+(`cardType`, `lastFourDigits`). That makes 28 sensitive rows and 36 clean ones. Both sides of the table below use
+these labels, so body → attrs is the effect of the input alone; earlier sections used the old labels.
 
 Nine production candidates, run with the fixed runner (model latency only; backoffs and retries counted). Expensive
 tiers were not rerun. Only gpt-oss-120b broke format: 6 malformed replies in 582, 1 backoff, p95 21.5 s.
 
 | Model | Flows strict p/c: body → attrs | Noise/signal p/c | Security | Sensitive rows y/?/n: body → attrs | Clean rows y/?/n: body → attrs | Stable p/c |
 |---|---|---|---|---|---|---|
-| jina-decision-v1 | 77/77 → **84**/77% | 81/78% | 10/10 | 6/2/18 → 11/2/13 | 0/0/38 → 1/0/37 | 83/84% |
-| typesafe-jev-1.14 | 69/80 → 71/82% | 70/80% | 10/10 | 16/10/0 → 16/10/0 | 0/25/13 → 2/25/11 | 75/86% |
-| typesafe-jev-1.13 | 70/77 → 74/78% | 72/78% | 10/10 | 14/12/0 → 16/10/0 | 0/21/17 → 2/22/14 | 75/88% |
-| Claude Sonnet 5.5 | 83/77 → 85/77% | 85/79% | 10/10 | 6/15/5 → 7/15/4 | 0/1/37 → 1/1/36 | 81/81% |
-| gpt-oss-120b | 77/77 → 79/79% | 81/81% | 9/10 | 5/19/2 → 7/15/4 | 0/1/37 → 2/2/34 | 86/88% |
-| GPT-6.2 sol | 77/80 → 85/**88**% | 86/88% | **10/10** (was 9) | 24/0/2 → **26/0/0** | 0/3/35 → 3/1/34 | 91/97% |
-| Claude Haiku 5.5 | 80/77 → 81/81% | 81/81% | 9/10 | 15/11/0 → 15/11/0 | 0/5/33 → 2/1/35 | 84/84% |
-| GPT-5.4 mini | 84/82 → 85/85% | 85/87% | 9/10 | 23/3/0 → 23/3/0 | 4/10/24 → 2/11/25 | 84/88% |
-| Gemini 3.8 Flash | 83/82 → **88**/86% | 88/88% | 10/10 | 24/1/1 → 25/1/0 | 0/1/37 → 2/0/36 | 88/91% |
+| jina-decision-v1 | 77/77 → **84**/77% | 81/78% | 10/10 | 6/2/20 → 12/2/14 | 0/0/36 → 0/0/36 | 83/84% |
+| typesafe-jev-1.14 | 69/80 → 71/82% | 70/80% | 10/10 | 16/12/0 → 18/10/0 | 0/23/13 → 0/25/11 | 75/86% |
+| typesafe-jev-1.13 | 70/77 → 74/78% | 72/78% | 10/10 | 14/14/0 → 18/10/0 | 0/19/17 → 0/22/14 | 75/88% |
+| Claude Sonnet 5.5 | 83/77 → 85/77% | 85/79% | 10/10 | 6/15/7 → 8/16/4 | 0/1/35 → 0/0/36 | 81/81% |
+| gpt-oss-120b | 77/77 → 79/79% | 81/81% | 9/10 | 5/19/4 → 9/15/4 | 0/1/35 → 0/2/34 | 86/88% |
+| GPT-6.2 sol | 77/80 → 85/**88**% | 86/88% | **10/10** (was 9) | 24/0/4 → **28/0/0** | 0/3/33 → 1/1/34 | 91/97% |
+| Claude Haiku 5.5 | 80/77 → 81/81% | 81/81% | 9/10 | 15/13/0 → 17/11/0 | 0/3/33 → 0/1/35 | 84/84% |
+| GPT-5.4 mini | 84/82 → 85/85% | 85/87% | 9/10 | 24/4/0 → 25/3/0 | 3/9/24 → 0/11/25 | 84/88% |
+| Gemini 3.8 Flash | 83/82 → **88**/86% | 88/88% | 10/10 | 24/1/3 → **27/1/0** | 0/1/35 → 0/0/36 | 88/91% |
 
-**On the 5 rows whose sensitive data sits only in attributes** (`checkout:1`, `email:1`, `accounting:1`,
-`cart:1`, `cart:2`), yes/unsure/no, body → attrs:
-- jina 0/0/5 → **4/0/1**;
-- GPT-6.2 sol 3/0/2 → **5/0/0**;
-- Gemini Flash 4/0/1 → **5/0/0**;
-- Sonnet and Haiku 2 → 4 yes;
-- typesafe and GPT-5.4 mini unchanged, already high.
+**On the 7 rows whose sensitive data sits only in attributes** (`checkout:1`, `email:1`, `accounting:1`, `cart:1`,
+`cart:2`, `payment:1`, `payment:2`), yes/unsure/no, body → attrs:
+- GPT-6.2 sol 3/0/4 → **7/0/0**; Gemini Flash 4/0/3 → **7/0/0**;
+- jina 0/0/7 → 5/0/2; Sonnet 2/2/3 → 5/2/0; gpt-oss 0/4/3 → 4/2/1;
+- Haiku, GPT-5.4 mini and both typesafe → 6/1/0.
+
+**H3 bars, attrs run.** No model passes. The closest are GPT-6.2 sol (choice: security 0.9 fails, flows 0.881
+fails; sensitive 1.0, stability 0.969 and groups pass) and Gemini Flash (yes/no: flows 0.878 and stability 0.875 fail;
+security, sensitive and groups pass). Flows below the 0.90 bar is the common failure.
 
 What the attributes show:
 - **Flows improve for most models,** by up to 8 points strict (GPT-6.2 sol choice 80 → 88%, Gemini Flash 83 → 88%,
   jina yes/no 77 → 84%). Rows wrong in every run fall from 6 to 3 (`cart:1`, `currency:1`, `kafka:17`), and to 0 with
   alternatives accepted. Typesafe gains little.
-- **Sensitive data in attributes is now found.** That was rung 4's main gap. GPT-6.2 sol is complete (26/26) and
-  Gemini Flash nearly so.
-- **The new "false alarms" on clean rows are mostly label questions.** `payment:1` (9 of 9 models say sensitive) and
-  `payment:2` (7 of 9) carry `cardType` and `lastFourDigits` in attributes. Whether that counts as payment data is
-  MA's call; the labels are unchanged.
+- **Sensitive data in attributes is now found.** That was rung 4's main gap. GPT-6.2 sol is complete (28/28) and
+  Gemini Flash nearly so (27, plus one row where unsure is accepted).
+- **Clean-row false alarms are nearly gone** once the payment rows are labelled: GPT-6.2 sol has 1, the others 0.
+  They had looked like model errors and were label gaps.
 - **Security:** GPT-6.2 sol now catches the scanner probes (10/10, but 2 false alarms). The others are as before.
 - **Stability is now tested on 42 rows, not 25,** and stays at 81–97%. It is not inflated by identical inputs.
 
@@ -320,6 +322,6 @@ What the attributes show:
   fixed runner would measure them properly.
 - Rung 5 (`sensitive_where`, which field holds the data) is still not asked. The attribute names are now in the input.
 - **`sensitive_where` and the access-log status field are not scored yet.** Both need candidate locations listed
-  per fingerprint, and the export has no attribute names.
+  per fingerprint; the attribute names are now in the input but not yet listed as candidates.
 - **Labels are Claude's draft.** 23 of 64 rows are marked unsure.
-- **Not code-reviewed.**
+- **Not code-reviewed:** `fetch_attrs.py` and this section.
