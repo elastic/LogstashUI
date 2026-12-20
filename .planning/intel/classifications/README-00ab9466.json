@@ -1,0 +1,23 @@
+{
+  "source_path": "/Users/michaelalbert/Documents/Claude/Projects/LogstashUI-otel/.planning/spikes/001-fingerprint-cardinality/README.md",
+  "type": "DOC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Spike 001: Fingerprint Cardinality and Hit-Rate Level-Off (H1)",
+  "summary": "Empirical spike testing Hypothesis H1 on log template fingerprint cardinality, Drain pre-masking, cache hit rates, and template generalizations across simulated and real-order log replays.",
+  "scope": [
+    "fingerprint cardinality",
+    "Drain3",
+    "template mining",
+    "variable pre-masking",
+    "cache hit rate",
+    "template generalizations",
+    "OTel demo logs",
+    "syslog",
+    "LogstashUI"
+  ],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

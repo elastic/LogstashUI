@@ -1,0 +1,24 @@
+{
+  "source_path": "/Users/michaelalbert/Documents/Claude/Projects/LogstashUI-otel/.planning/spikes/002-template-matching-throughput/README.md",
+  "type": "DOC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Spike 002: Frozen Template Matching Throughput and Latency (H2)",
+  "summary": "Empirical spike evaluating Hypothesis H2 on frozen template matching throughput, per-event latency, and Drain3 conformance inside Logstash pipelines.",
+  "scope": [
+    "template matching",
+    "Frozen Drain Tree",
+    "Prefix-Bucket Matcher",
+    "Token Radix Trie",
+    "Drain3",
+    "Logstash",
+    "variable masking",
+    "translate filter",
+    "pipeline throughput",
+    "conformance testing"
+  ],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

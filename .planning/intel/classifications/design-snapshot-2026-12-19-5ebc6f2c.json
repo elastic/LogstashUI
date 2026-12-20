@@ -1,0 +1,39 @@
+{
+  "source_path": "/Users/michaelalbert/Documents/Claude/Projects/LogstashUI-otel/.planning/ingest/design-snapshot-2026-12-19.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Intent decision layer for Logstash — design proposal (r3)",
+  "summary": "Design proposal for an intent decision layer in Logstash and LogstashUI that learns event-fingerprint rules centrally using Elastic decision models and enforces them locally.",
+  "scope": [
+    "Logstash",
+    "LogstashUI",
+    "LogstashAgent",
+    "Elasticsearch",
+    "EIS decision models",
+    "event fingerprints",
+    "Drain3 template matching",
+    "translate filter",
+    "holding destination",
+    "signed rule releases",
+    "data-handling flows"
+  ],
+  "cross_refs": [
+    "LogstashUI/intent-decision-layer-cached-model-decisions-design-2026-12-18.md",
+    "[[eis-decision-models-2026-12-17]]",
+    "[[vpc-flow-gateway-bench-2026-12]]",
+    "[[edot-logstashexporter-collector-to-logstash-2026-12-12]]",
+    "[[elastic-schema-on-read-and-structure-detection-2026]]",
+    "[[elastic-platform-reuse-verified-from-source-2026-12-11]]",
+    "[[logstash-to-streams-coverage-measured-2026-10-28]]",
+    "[[logstash-capabilities-reference]]",
+    "[[h3-labelled-set-draft-2026-12-19]]",
+    "LogstashUI/goldfish-intent-decision-2026-12-18/",
+    "replay_real_order.py",
+    "logstash/conformance.py",
+    "output/conformance.json"
+  ],
+  "locked": false,
+  "precedence": 1,
+  "notes": ""
+}
