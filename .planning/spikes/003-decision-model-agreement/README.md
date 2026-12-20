@@ -30,7 +30,9 @@ code applies the cached answer.
 | `test_run_eis.py` | Chat-reply parser: wrapped, malformed and out-of-range replies. |
 | `compare.py` | Several models side by side, or `--rows` one row per model. |
 | `fetch_attrs.py` | Fetches examples with record attributes per OTel fingerprint into `<fixture>-attrs.json` (vault). Never overwrites an existing file without `--force`. |
-| `test_fetch_attrs.py` | Template matching, search phrase, key cap, id-like values, no-overwrite. |
+| `refetch_rows.py` | Next fixture version: re-fetches only rows whose examples fail the template match or cannot be checked; writes a subset for `run_eis.py`. |
+| `splice_answers.py` | Replaces the re-fetched rows' answers in an answers file with a rerun's. |
+| `test_fetch_attrs.py` | Template matching (non-empty masks, mask names as in the miner), search phrases, paging, rendering caps, key cap, id-like values, example check, safe writes, no-overwrite, splice. |
 | `test_compare.py` | `--rows` shows strict and +alt, and sensitive counts by the scorer's rule. |
 
 The labelled set lives in the vault (`LogstashUI/h3-labelled-set-2026-12-19.json`, notes in
@@ -271,7 +273,7 @@ What the eleven runs show (strict):
 **Input.** `fetch_attrs.py` fetched example records for each OTel fingerprint from the last 14 days. Each example
 line carries the record's attributes, severity, scope and event name. Resource attributes, the record's own trace and
 span IDs, and timestamps are left out. Trace and span IDs that a service writes as attributes (`otelTraceID`,
-`otelSpanID`, 11 rows) are kept. Fingerprints and labels are unchanged; syslog rows are unchanged. All 50 OTel
+`otelSpanID`, `otelTraceSampled`; 15 rows) are kept. Fingerprints and labels are unchanged; syslog rows are unchanged. All 50 OTel
 fingerprints have attribute examples.
 
 **Corrected after code review (fixture v2).** The first fetch (v1, `-attrs.json`) had two matching bugs:
@@ -281,9 +283,23 @@ fingerprints have attribute examples.
 - **A mask could swallow several words,** so two rows took examples from other templates: `load-generator:37` (70 of
   135 matched records) and `frontend-proxy:24` (17 of 21).
 
-v2 (`-attrs-v2.json`) replaces those 5 rows' examples and keeps v1's for the other 59. Which rows changed was decided
-by running the old and the new matching on the same records. The 9 models were rerun on the 5 rows only, and the
-`*_attrs2_answers` files are v1's answers with those rows replaced. v1 and its answers are kept.
+v2 (`-attrs-v2.json`) replaced those 5 rows' examples. Its other rows were judged unchanged by running the old and new
+matching on *today's* records. That missed a row whose v1 examples came from a different window: a second review found
+2 of `frontend-proxy:22`'s examples fail the template (one token too many), and `product-reviews:14`'s 6 examples could
+not be checked at all, because the rendered line cuts the body at 600 chars of a ~1500-char template.
+
+v3 (`-attrs-v3.json`, current) is built by `refetch_rows.py`: it checks **every kept example** against its template
+and re-fetches only rows that fail or cannot be checked (those 2). Re-fetched rows store each example's full body
+(`example_bodies`), so they stay checkable. All 230 OTel examples in v3 match their template, including under the
+stricter matcher added after a third, fresh-context review (a mask is never empty, and only the miner's mask names
+count as masks), so no further re-fetch was needed. The models were rerun on
+the 2 rows; `*_attrs3_answers` are the v2 answers with those rows replaced (`splice_answers.py`). v1 and v2 and
+their answers are kept.
+
+**Fewer examples on 13 rows.** 35 OTel rows have 6 examples; 13 have 1. That is the data, not sampling: paging back
+through up to 1,500 matching records finds one distinct body and attribute set for each of them (e.g. `ad:1`,
+`currency:1`, with over 100,000 records each). 9 of those rows had 6 body-only examples, so their body → attrs
+comparison is not like for like. `product-reviews:14`'s lines show the first 600 of ~1500 chars.
 
 **Diversity.** Rows with three distinct inputs: 43 of 64 (body only: 25). Ignoring values that differ on every
 example of a row, 28. That is a lower bound, because the rule strips trace IDs but also user IDs and amounts.
@@ -294,18 +310,18 @@ sensitive. So are `payment:1` (its attributes carry the full card number, CVV an
 these labels, so body → attrs is the effect of the input alone; earlier sections used the old labels.
 
 Nine production candidates, run with the fixed runner (model latency only; backoffs and retries counted). Expensive
-tiers were not rerun. Only gpt-oss-120b broke format: 6 malformed replies in 582 on v1, none on the 5-row rerun.
+tiers were not rerun. Only gpt-oss-120b broke format: 6 malformed replies in 582 on v1, none on the two reruns. The table is v3.
 
 | Model | Flows strict p/c: body → attrs | Noise/signal p/c | Security | Sensitive rows y/?/n: body → attrs | Clean rows y/?/n: body → attrs | Stable p/c |
 |---|---|---|---|---|---|---|
-| jina-decision-v1 | 77/77 → **82**/77% | 79/78% | 10/10 | 6/2/20 → 12/2/14 | 0/0/36 → 0/0/36 | 80/84% |
+| jina-decision-v1 | 77/77 → **84**/77% | 81/78% | 10/10 | 6/2/20 → 12/2/14 | 0/0/36 → 0/0/36 | 83/84% |
 | typesafe-jev-1.14 | 69/80 → 71/80% | 68/78% | 10/10 | 16/12/0 → 18/10/0 | 0/23/13 → 0/25/11 | 77/86% |
 | typesafe-jev-1.13 | 70/77 → 73/77% | 70/75% | 10/10 | 14/14/0 → 18/10/0 | 0/19/17 → 0/22/14 | 75/86% |
 | Claude Sonnet 5.5 | 83/77 → 85/77% | 85/79% | 10/10 | 6/15/7 → 8/16/4 | 0/1/35 → 0/0/36 | 83/81% |
-| gpt-oss-120b | 77/77 → 79/79% | 81/81% | 9/10 | 5/19/4 → 10/14/4 | 0/1/35 → 0/2/34 | 86/88% |
+| gpt-oss-120b | 77/77 → 79/79% | 81/81% | 9/10 | 5/19/4 → 10/14/4 | 0/1/35 → 0/2/34 | 86/89% |
 | GPT-6.2 sol | 77/80 → 83/**88**% | 86/88% | 9/10 | 24/0/4 → **28/0/0** | 0/3/33 → 0/2/34 | 92/97% |
-| Claude Haiku 5.5 | 80/77 → 81/81% | 81/81% | 9/10 | 15/13/0 → 17/11/0 | 0/3/33 → 0/1/35 | 84/84% |
-| GPT-5.4 mini | 84/82 → 85/85% | 85/87% | 9/10 | 24/4/0 → 24/4/0 | 3/9/24 → 0/12/24 | 84/88% |
+| Claude Haiku 5.5 | 80/77 → 81/81% | 81/81% | 9/10 | 15/13/0 → 17/11/0 | 0/3/33 → 0/1/35 | 86/84% |
+| GPT-5.4 mini | 84/82 → 85/85% | 85/87% | 9/10 | 24/4/0 → 24/4/0 | 3/9/24 → 0/12/24 | 86/88% |
 | Gemini 3.8 Flash | 83/82 → **88**/86% | 88/88% | 10/10 | 24/1/3 → **27/1/0** | 0/1/35 → 0/0/36 | 86/91% |
 
 **On the 7 rows whose sensitive data sits only in attributes** (`checkout:1`, `email:1`, `accounting:1`, `cart:1`,
@@ -320,7 +336,7 @@ security, sensitive and groups pass). Flows below the 0.90 bar is the common fai
 
 What the attributes show:
 - **Flows improve for most models,** by up to 8 points strict (GPT-6.2 sol choice 80 → 88%, Gemini Flash 83 → 88%,
-  jina yes/no 77 → 82%). Rows wrong in every run fall from 6 to 3 (`cart:1`, `currency:1`, `kafka:17`), and to 0 with
+  jina yes/no 77 → 84%). Rows wrong in every run fall from 6 to 3 (`cart:1`, `currency:1`, `kafka:17`), and to 0 with
   alternatives accepted. Typesafe gains little.
 - **Sensitive data in attributes is now found.** That was rung 4's main gap. GPT-6.2 sol is complete (28/28) and
   Gemini Flash nearly so (27, plus one row where unsure is accepted).
@@ -339,4 +355,5 @@ What the attributes show:
 - **`sensitive_where` and the access-log status field are not scored yet.** Both need candidate locations listed
   per fingerprint; the attribute names are now in the input but not yet listed as candidates.
 - **Labels are Claude's draft.** 23 of 64 rows are marked unsure.
-- **Review:** `fetch_attrs.py` and this section were reviewed 2026-12-19 (9 findings, all fixed; fixes tested and mutation-checked). The fixes have not been reviewed again.
+- **Review:** `fetch_attrs.py` and this section had three reviews on 2026-12-19: 9 findings, then 6, then 4 more from a
+  fresh-context review. All are fixed, tested and mutation-checked. The last round of fixes has not been reviewed.
