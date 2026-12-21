@@ -145,13 +145,32 @@ Six findings: 3 fixed, 3 accepted in writing.
 ## What this does not show
 - **Sinks are `file`/`null`, not ES or S3**, so a stalled sink blocking all flows (D-17's trade-off) is not
   measured.
-- **The snapshot filter is a ruby filter, and its threads have no close hook.** A pipeline reload would leak them.
-  Production would be a Java plugin, and its cost may differ from 9.4 µs.
+- **The snapshot filter is a ruby filter, and its threads have no close hook.** A pipeline reload leaks this spike's
+  loader thread. "Poller guard" below fixes that. A Java plugin's cost may differ from 9.4 µs.
+- **Sampling hashes the message text only**, so identical messages are all kept or all dropped, and an empty message is
+  always kept. Phase 1 must hash an event identity instead.
 - **Padding rows are synthetic keys.** They test table size and parse cost, not real fingerprint variety. Real
   fingerprints here are the template id only: no source identity or field-set hash (D-03). Value conditions (D-13)
   are not exercised.
 - **One machine** (Apple M4, podman, 8 CPUs, 2 GB heap), and 1–3 s swap spacing is far faster than real release
   cadence. The 100k stall figure doesn't depend on cadence; the skipped releases do.
+
+## Poller guard (2026-12-20, after the main run)
+A filter script has no close hook, so each pipeline reload starts another loader thread. Fix: `register` puts a stop
+flag in a process-wide `ConcurrentHashMap` (a Ruby global) keyed by pipeline id, and sets the flag it replaced. Tested in
+Logstash 9.5.2 with `config.reload.automatic`, 5 pipeline reloads each, counting pollers by heartbeat
+(`logstash/poller_guard.rb`):
+
+| Arm | Registers | Pollers still running |
+|---|---|---|
+| guarded | 6 | **1** |
+| unguarded (control) | 6 | **6** |
+
+- The guarded pipeline received no events at all and still picked up a symlink swap within one 250 ms poll. A check
+  placed inside `filter` could not do that.
+- Trap: `script_params => { "guard" => false }` arrives in Ruby as the string `"false"`, which is truthy. It silently
+  turned the first control run into a second guarded one.
+- One run per arm. Deleting a pipeline outright leaves its one poller running until Logstash restarts.
 
 ## Files
 - `release.py`: flows, releases, padding, and the oracle (`expected`, `keep_after_sample`).

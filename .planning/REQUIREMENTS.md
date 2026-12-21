@@ -8,8 +8,8 @@
 ### Security & Hot-Path Release Mechanics (`SEC`)
 
 - [ ] **SEC-01**: Live security verification suite confirms `LogstashAgent` port 9500 authentication and path-traversal protections (`LogstashAgent#11` / `LogstashUI#218`) reject unauthenticated requests, replay tampering, and out-of-directory writes (`R9`).
-- [ ] **SEC-02**: `LogstashUI` cryptographically signs released decision bundles (frozen templates, Drain3 routing tree, masks, conformance vectors, and `translate` dictionary) and `LogstashAgent` verifies signature integrity and conformance parity before atomic file swap (`R9`).
-- [ ] **SEC-03**: Logstash 9.5+ hot path executes JRuby template matching (`<= 10.7 µs/event` worker cost, 100% Python-to-JRuby conformance) plus `translate` dictionary lookup at 10k–100k rows with `< 1s` standalone reload latency and zero full-pipeline restart (`H4`).
+- [ ] **SEC-02**: `LogstashUI` cryptographically signs released decision bundles (frozen templates, Drain routing tree, masks, conformance vectors, and flow decisions). `LogstashAgent` verifies signature, sequence and file integrity before the atomic file swap, and Logstash itself runs the conformance vectors before the release goes live (`R9`).
+- [ ] **SEC-03**: Logstash 9.5+ hot path executes JRuby template matching and decision lookup in one atomically swapped snapshot at 10k–100k rows (match and lookup `<= 10.7 µs/event`, 100% Python-to-JRuby conformance), with `< 1s` reload, zero pipeline restart and `<= 10%` throughput loss on an input-bound pipeline (`H4`). The whole filter's cost, including field-set hashing and conditions, is measured and reported; MA sets its budget. (`translate` was ruled out by spike 004.)
 
 ### Universal Fingerprinting & Widening (`FPR`)
 

@@ -78,9 +78,9 @@ Read from `logstash-filter-translate-3.5.1`, as shipped in the `docker.elastic.c
 
 **H4 measured, 2026-12-20 (spike 004, `.planning/spikes/004-routing-hot-reload/README.md`).** Logstash 9.5.2,
 8 workers, 10k/50k/100k-row releases swapped under load:
-- **D-17 holds.** A fixed tail carried out all eight actions from row data on 204k events, with every check
+- **H4 result (D-17 holds):** A fixed tail carried out all eight actions from row data on 204k events, with every check
   passing in both arms: ES only, ES + archive, archive only, drop, redact, sample, shadow, holding.
-- **D-07 holds, with one correction.** The snapshot arm's swap stall is 20–35 ms per batch at any size, against a
+- **H4 result (D-07 holds, with one correction):** The snapshot arm's swap stall is 20–35 ms per batch at any size, against a
   23 ms no-swap control (p99 ≤ 4.1 ms in both). That is not "0 ms": GC from the off-lock parse shows through. Every
   release was live within 0.62 s. There was no template/decision skew across renumbered releases, and no event
   was lost.
@@ -90,6 +90,33 @@ Read from `logstash-filter-translate-3.5.1`, as shipped in the `docker.elastic.c
   16.6 µs against the snapshot's 9.4 µs.
 - **Still unmeasured:** a real ES/S3 sink stalling every flow (D-17's accepted trade-off); the Java-plugin cost;
   D-03 structured keys and D-13 value conditions on this path.
+
+**Plan review corrections, 2026-12-20 (Claude, at MA's request).** These refine locked decisions; where the wording
+differs from the text above, this block wins:
+- **D-06, where conformance runs:** in Logstash, by the snapshot loader, before it makes a release live. LogstashAgent
+  is Python and has no matching engine, so it cannot run the JRuby code the vectors test. The agent still verifies
+  signature, sequence and digests before `current` moves, and moves `current` back if the release fails. A release
+  waiting for a new sink or script is `pending`, not failed, and stays in place.
+- **D-06, replay:** the agent compares `release_seq` with the highest it ever accepted, not with the active one.
+- **D-06, key pinning:** the first key received is pinned, at enrollment or through the agent-encrypted check-in. Only
+  a new enrollment replaces it, and that also resets the highest accepted seq. Phase 1 has no rotation.
+- **D-07, reload:** a background poller with a process-wide guard, not a check inside `filter`. An idle pipeline must
+  still pick up a revocation. Proven in Logstash 9.5.2 (spike 004 README, "Poller guard").
+- **D-08, "live":** only Logstash's own status file makes a release live, never the symlink.
+- **D-12, holding id:** the hash covers the whole event. It is repeatable when the event carries a position, such as a
+  file offset. Without one, a per-event uuid is mixed in, because identical lines would otherwise collapse and break
+  `D-11`'s lossless promise. After a crash those can appear twice, never zero times.
+- **D-11, held event:** gains one `decision_layer` object with its candidate fingerprint parts; replay strips it.
+- **No valid release on a node:** every event goes to holding, and the node reports `no_release`.
+- **D-17, delivery:** the two `.rb` scripts travel in the signed release. The output section is rendered from a sink
+  registry, with a backstop to holding. The archive is a side copy, not a competing destination (MA, 2026-12-20): it
+  gets every matched event, and redaction, sampling and drop apply only on the way to the final destination. A raw-vault
+  flow saves the event before processing, in `@metadata`, so it needs no `clone` and keeps its other sinks.
+  **Default: redacted (decided by MA 2026-12-20).** Raw is opt-in per approved flow, as `D-02` says.
+- **Redaction** always removes `[event][original]` as well. Logstash's ECS mode keeps the full raw line there, so
+  removing named fields alone leaked every one of them (tested in 9.5.2).
+- **Sampling** uses an event-identity hash, not message text (spike 004's shortcut kept or dropped identical messages
+  all together).
 
 **How a flow becomes Logstash config (D-17, background).** GSD fixed *which* flow wins (`D-01`) but not *how*
 the winning flow is executed. The sources disagree. Design §4.4 has a fixed action tail driven by `@metadata`.
