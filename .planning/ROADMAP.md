@@ -23,11 +23,11 @@ Following **ADR-04** (boundary-finding progression), this roadmap proves every u
   2. Deploying an updated signed bundle (frozen Drain tree, masks, conformance suite, and 10k–100k flow decisions) updates active Logstash 9.5+ worker routing in `< 1s`, with or without traffic, with zero pipeline restart, match and lookup `<= 10.7 µs/event`, `<= 10%` throughput loss, and 100% Python-to-JRuby conformance (`H2`, `H4`). Every routed event reaches the sink its flow names.
   3. Replaying mixed OTel logs—including the 50.8% empty/structured-body records skipped in Spike 001—produces deterministic `source identity + normalized field-set hash + template id` keys without optional-attribute cardinality explosion.
   4. Newly mined Drain3 templates containing ungeneralized literal PII/secrets are scrubbed or quarantined prior to bundle compilation (`Q5`), and template generalizations follow an explicit widening policy (`R10`/`Q3`) that blocks silent drift into destructive flows.
-**Plans**: 1/4 plans executed
+**Plans**: 2/4 plans executed
 
 Plans:
 - [x] 01-01-PLAN.md — (wave 1) Contracts and flow-row shape, fingerprinter, condition AST, Drain engine proven equal to `drain3`, `R10` widening, `PRIV-01` scrubber, release compiler. Needs MA's `D-02` approval
-- [ ] 01-02-PLAN.md — (wave 2) Hot-path filter, action tail and rendered outputs, holding ids, guarded reload, Python/JRuby conformance, `H4` benchmark (`FPR-02`, `SEC-03`)
+- [x] 01-02-PLAN.md — (wave 2) Hot-path filter, action tail and rendered outputs, holding ids, guarded reload, Python/JRuby conformance, `H4` benchmark (`FPR-02`, `SEC-03`)
 - [ ] 01-03-PLAN.md — (wave 3) Ed25519 signing, `release_seq`, pinned key, agent verification and live-state reporting, live port-9500 adversarial suite (`SEC-01`, `SEC-02`). Agent work in a new worktree from LogstashAgent main
 - [ ] 01-04-PLAN.md — (wave 3) Full OTel corpus export and replay, empty and structured bodies included (`FPR-01`, `FPR-03`, `PRIV-01`)
 
@@ -85,7 +85,7 @@ Phases execute sequentially: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Contract, Relay Security & Hot-Path Release Mechanics | 1/4 | In Progress | - |
+| 1. Contract, Relay Security & Hot-Path Release Mechanics | 2/4 | In Progress | - |
 | 2. Deterministic No-Model Floor & Holding-Stream Lifecycle | 0/TBD | Not started | - |
 | 3. Ground-Truth Adjudication & Fail-Closed Egress Privacy | 0/TBD | Not started | - |
 | 4. Calibrated Off-Path EIS Classification & Sibling Grouping | 0/TBD | Not started | - |

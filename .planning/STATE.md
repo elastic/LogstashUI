@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 01
 current_phase_name: Contract, Relay Security & Hot-Path Release Mechanics
 status: executing
-stopped_at: Completed 01-01-PLAN.md (Wave 1 complete)
-last_updated: "2026-12-21T03:41:36.407Z"
+stopped_at: Completed 01-02-PLAN.md (Wave 2 complete)
+last_updated: "2026-12-21T15:52:03.947Z"
 last_activity: 2026-12-20
 last_activity_desc: Phase 01 execution started
-state_head: b82385ed8b1165231296dc3d977e8136a989cb98
+state_head: 647f9a903a115dd29e520afe5197bedac8dc341f
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 4
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -28,7 +28,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-19)
 ## Current Position
 
 Phase: 01 (Contract, Relay Security & Hot-Path Release Mechanics) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-12-20 — Phase 01 execution started
 
@@ -55,6 +55,7 @@ Progress: [░░░░░░░░░░] 0%
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 01 P01 | 35min | 5 tasks | 12 files |
+| Phase 01 P02 | 45min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -70,6 +71,7 @@ Progress: [░░░░░░░░░░] 0%
 - **ADR-08 (Locked)**: Authoritative spike evidence is Spike 001 (real-order replay), Spike 002 (Logstash 9.5.2 benchmark/conformance), and Spike 003; earlier 2026-12-18 simulated runs (`58e8be0`, `0657ea8`) are reference-only.
 - [Phase 01]: D-02 locked: archive_payload_mode defaults to redacted; raw_vault requires trust_tier=high, human_approval_id, and dedicated vault sink.
 - [Phase 01]: Pure-Python stdlib-JSON DrainMiner/TreeMatcher proven equal to drain3==0.9.11 (0 mining/matching diffs across 204k reference lines).
+- [Phase 01]: Separated @stage_normalize_ns from @stage_mask_match_ns in snapshot_route.rb; 8-worker H4 match_and_lookup_us=9.683us (<=10.7us gate), throughput_loss_pct=-8.63% (<=10% gate), max_swap_lag_ms=724ms (<1000ms gate), 0 lost/skew events.
 
 ### Pending Todos
 
@@ -87,8 +89,8 @@ Progress: [░░░░░░░░░░] 0%
 
 ## Session Continuity
 
-Last session: 2026-12-21T03:41:36.392Z
-Stopped at: Completed 01-01-PLAN.md (Wave 1 complete)
+Last session: 2026-12-21T15:52:03.931Z
+Stopped at: Completed 01-02-PLAN.md (Wave 2 complete)
 Resume file: None
 
 Next action: `/gsd:execute-phase 1`
