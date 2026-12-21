@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import Any
+from types import MappingProxyType
+from typing import Any, Mapping
 
 _SINK_ID_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 _ALLOWED_TRUST_TIERS = frozenset({"low", "standard", "medium", "high"})
@@ -191,9 +192,13 @@ class SinkDefinition:
     provider: str | None = None
     vault: bool = False
     allow_reserved_gcs: bool = False
+    config: Mapping[str, Any] = field(default_factory=dict, hash=False, compare=False)
 
     def __post_init__(self) -> None:
         _validate_sink_id(self.id)
+        if not isinstance(self.config, Mapping):
+            raise TypeError(f"Sink {self.id!r} config must be a mapping")
+        object.__setattr__(self, "config", MappingProxyType(dict(self.config)))
         kind_norm = (self.kind or "").strip().lower()
         if kind_norm == "azure":
             raise ValueError("Object storage provider 'azure' is rejected under R-08")
