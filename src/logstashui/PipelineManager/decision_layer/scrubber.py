@@ -113,21 +113,37 @@ def _is_ip_literal(token: str) -> bool:
         return False
 
 
+_SECRET_ALPHABET_RE = re.compile(r"^[A-Za-z0-9_/+=-]+$")
+
+
 def _is_high_entropy_secret(
     token: str, *, entropy_threshold: float = 3.7, min_entropy_len: int = 16
 ) -> bool:
-    cleaned = token.strip("\"'`,;:()[]{}")
+    cleaned = token.strip("\"'`,;:()[]{}.")
     if len(cleaned) < min_entropy_len:
         return False
     # Ignore URLs/paths/dotted package names without mixed random digits
     if cleaned.startswith(("http://", "https://", "/")):
         return False
+    # Inspect RHS on key=value literals (e.g. incarnation=<token>) without flagging config booleans
+    if "=" in cleaned and not cleaned.endswith("="):
+        _, rhs = cleaned.split("=", 1)
+        cleaned = rhs.strip("\"'`,;:()[]{}.")
+        if len(cleaned) < min_entropy_len:
+            return False
+    if not _SECRET_ALPHABET_RE.match(cleaned):
+        return False
+    # Base64 '=' padding may appear only at the tail
+    if "=" in cleaned.rstrip("="):
+        return False
     has_lower = any("a" <= c <= "z" for c in cleaned)
     has_upper = any("A" <= c <= "Z" for c in cleaned)
     has_digit = any("0" <= c <= "9" for c in cleaned)
-    # Require digit mixing (or long 20+ char mixed case/symbol token) so normal CamelCase identifiers
-    # like GetProductReviews do not false-positive.
-    if not has_digit and not (len(cleaned) >= 20 and has_lower and has_upper and any(c in "+/=_-" for c in cleaned)):
+    # Require digit mixing (or long 20+ char mixed-case base64 token with + or /) so normal identifiers
+    # and hyphenated/snake_case component names do not false-positive.
+    if not has_digit and not (
+        len(cleaned) >= 20 and has_lower and has_upper and any(c in "+/" for c in cleaned)
+    ):
         return False
     if not ((has_lower and has_digit) or (has_upper and has_digit) or (has_lower and has_upper)):
         return False
@@ -217,23 +233,11 @@ def _rebucket_token0_in_tree(
 
 
 def _synthetic_sample_for_tokens(tokens: Sequence[str], param_str: str) -> str:
-    """Build a non-empty synthetic sample line matching a scrubbed template for conformance check."""
+    """Build a non-empty masked sample line matching a scrubbed template for conformance check."""
     out: list[str] = []
     for tok in tokens:
         if tok == param_str:
             out.append("SAMPLEVAL")
-        elif tok == "<IP>":
-            out.append("10.0.0.1")
-        elif tok == "<NUM>":
-            out.append("42")
-        elif tok == "<UUID>":
-            out.append("00000000-0000-0000-0000-000000000000")
-        elif tok == "<HEX>":
-            out.append("deadbeef")
-        elif tok == "<PATH>":
-            out.append("/var/log/app")
-        elif tok == "[<PID>]":
-            out.append("[123]")
         else:
             out.append(tok)
     return " ".join(out)
