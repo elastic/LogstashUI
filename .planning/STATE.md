@@ -1,18 +1,18 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 1
+current_phase: 01
 current_phase_name: Contract, Relay Security & Hot-Path Release Mechanics
-status: Not started
-stopped_at: Phase 1 context gathered
-last_updated: "2026-12-20T19:12:46.631Z"
-last_activity: 2026-12-19
-last_activity_desc: Project initialized from synthesized ingest (`r3.15` + Spikes 001/002/003 + EIS evaluation)
-state_head: 4ef80084729d7798008161c46d5a5d0a78f8716c
+status: executing
+stopped_at: Completed 01-01-PLAN.md (Wave 1 complete)
+last_updated: "2026-12-21T03:41:36.407Z"
+last_activity: 2026-12-20
+last_activity_desc: Phase 01 execution started
+state_head: b82385ed8b1165231296dc3d977e8136a989cb98
 progress:
   total_phases: 5
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_plans: 4
+  completed_plans: 1
   percent: 0
 ---
 
@@ -23,14 +23,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-19)
 
 **Core value:** Decide data-handling once per event kind—never once per event—at full Logstash wire speed with zero hot-path network calls, anchored on a deterministic no-model floor.
-**Current focus:** Phase 1 — Contract, Relay Security & Hot-Path Release Mechanics
+**Current focus:** Phase 01 — Contract, Relay Security & Hot-Path Release Mechanics
 
 ## Current Position
 
-Phase: 1 of 5 (Contract, Relay Security & Hot-Path Release Mechanics)
-Plan: 0 of TBD
-Status: Not started
-Last activity: 2026-12-19 — Project initialized from synthesized ingest (`r3.15` + Spikes 001/002/003 + EIS evaluation)
+Phase: 01 (Contract, Relay Security & Hot-Path Release Mechanics) — EXECUTING
+Plan: 2 of 4
+Status: Ready to execute
+Last activity: 2026-12-20 — Phase 01 execution started
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -45,11 +45,16 @@ Progress: [░░░░░░░░░░] 0%
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 1. Contract, Relay Security & Hot-Path Release Mechanics | 0/TBD | - | - |
+| 1. Contract, Relay Security & Hot-Path Release Mechanics | 0/4 | - | - |
 | 2. Deterministic No-Model Floor & Holding-Stream Lifecycle | 0/TBD | - | - |
 | 3. Ground-Truth Adjudication & Fail-Closed Egress Privacy | 0/TBD | - | - |
 | 4. Calibrated Off-Path EIS Classification & Sibling Grouping | 0/TBD | - | - |
 | 5. Pilot Resilience, Flood Protection & Cross-Input Parity | 0/TBD | - | - |
+**Per-Plan Metrics:**
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 01 P01 | 35min | 5 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -63,6 +68,8 @@ Progress: [░░░░░░░░░░] 0%
 - **ADR-06 (Locked)**: `checkout:1`, `email:1`, `payment:1`, and `payment:2` are ground-truth sensitive via structured attributes.
 - **ADR-07 (Locked)**: Decide once per event kind via decision model + hot cache with uniform criteria across inputs.
 - **ADR-08 (Locked)**: Authoritative spike evidence is Spike 001 (real-order replay), Spike 002 (Logstash 9.5.2 benchmark/conformance), and Spike 003; earlier 2026-12-18 simulated runs (`58e8be0`, `0657ea8`) are reference-only.
+- [Phase 01]: D-02 locked: archive_payload_mode defaults to redacted; raw_vault requires trust_tier=high, human_approval_id, and dedicated vault sink.
+- [Phase 01]: Pure-Python stdlib-JSON DrainMiner/TreeMatcher proven equal to drain3==0.9.11 (0 mining/matching diffs across 204k reference lines).
 
 ### Pending Todos
 
@@ -80,8 +87,8 @@ Progress: [░░░░░░░░░░] 0%
 
 ## Session Continuity
 
-Last session: 2026-12-20T19:12:46.620Z
-Stopped at: Phase 1 context gathered
-Resume file: .planning/phases/01-contract-relay-security-hot-path-release-mechanics/01-CONTEXT.md
+Last session: 2026-12-21T03:41:36.392Z
+Stopped at: Completed 01-01-PLAN.md (Wave 1 complete)
+Resume file: None
 
-Next action: `/gsd:plan-phase 1`
+Next action: `/gsd:execute-phase 1`

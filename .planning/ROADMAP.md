@@ -2,11 +2,11 @@
 
 ## Overview
 
-Following **ADR-04** (boundary-finding progression), this roadmap proves every unverified mechanical, security, and privacy boundary from the hot path outward before coupling operations to off-path LLM automation. **Phase 1** resolves the foundational flow and universal fingerprinting contracts (`Q1`–`Q3`, `Q5`, plus the 50.8% empty/structured OTel record gap) while empirically proving `LogstashAgent` relay security (`R9`) and 10k–100k `translate` hot-reload mechanics (`H4`). **Phase 2** delivers a standalone, shippable **deterministic no-model floor** in `LogstashUI`—human flow authoring, manual fingerprint assignment, `sensitive_where` redaction, trust-tier gates, and idempotent holding-stream replay—so regulated or air-gapped estates gain full value with zero EIS dependency. **Phase 3** resolves `H3` evaluation fragility (`23/64 unsure` labels, held-out split before retention expiry) and locks fail-closed `us-east-1` pre-egress PII scrubbing. **Phase 4** layers calibrated off-path Elastic Inference Service (EIS) flow classification and sibling fingerprint grouping (`Q4`, `Q6`) onto the proven floor. **Phase 5** hardens pilot operations against cold-start onboarding bursts (`H1b`), non-converging high-variety sources (`R8`), adversarial log flooding (`Q7`), and cross-input OTLP/Filebeat parity (`H5`, `Q8`).
+Following **ADR-04** (boundary-finding progression), this roadmap proves every unverified mechanical, security, and privacy boundary from the hot path outward before coupling operations to off-path LLM automation. **Phase 1** resolves the foundational flow and universal fingerprinting contracts (`Q1`–`Q3`, `Q5`, plus the 50.8% empty/structured OTel record gap) while empirically proving `LogstashAgent` relay security (`R9`) and 10k–100k-row hot-reload mechanics (`H4`). **Phase 2** delivers a standalone, shippable **deterministic no-model floor** in `LogstashUI`—human flow authoring, manual fingerprint assignment, `sensitive_where` redaction, trust-tier gates, and idempotent holding-stream replay—so regulated or air-gapped estates gain full value with zero EIS dependency. **Phase 3** resolves `H3` evaluation fragility (`23/64 unsure` labels, held-out split before retention expiry) and locks fail-closed `us-east-1` pre-egress PII scrubbing. **Phase 4** layers calibrated off-path Elastic Inference Service (EIS) flow classification and sibling fingerprint grouping (`Q4`, `Q6`) onto the proven floor. **Phase 5** hardens pilot operations against cold-start onboarding bursts (`H1b`), non-converging high-variety sources (`R8`), adversarial log flooding (`Q7`), and cross-input OTLP/Filebeat parity (`H5`, `Q8`).
 
 ## Phases
 
-- [ ] **Phase 1: Contract, Relay Security & Hot-Path Release Mechanics** - Lock flow/fingerprint/widening contracts (including structured/bodyless OTel logs and literal template PII scrubbing) and prove signed `LogstashAgent` delivery + 10k–100k `translate` hot-reload (`R9`, `H4`)
+- [ ] **Phase 1: Contract, Relay Security & Hot-Path Release Mechanics** - Lock flow/fingerprint/widening contracts (including structured/bodyless OTel logs and literal template PII scrubbing) and prove signed `LogstashAgent` delivery + 10k–100k-row hot reload (`R9`, `H4`)
 - [ ] **Phase 2: Deterministic No-Model Floor & Holding-Stream Lifecycle** - Deliver end-to-end human flow authoring, manual fingerprint assignment, `sensitive_where` redaction/archival, trust-tier governance, and idempotent holding-stream replay in `LogstashUI`
 - [ ] **Phase 3: Ground-Truth Adjudication & Fail-Closed Egress Privacy** - Adjudicate `H3` benchmark labels into a frozen held-out evaluation split and enforce fail-closed template/sample redaction plus `us-east-1` EIS opt-in gating
 - [ ] **Phase 4: Calibrated Off-Path EIS Classification & Sibling Grouping** - Automate off-path fingerprint-to-flow recommendations via calibrated non-reasoning EIS models and bulk sibling fingerprint grouping in `LogstashUI`
@@ -20,10 +20,16 @@ Following **ADR-04** (boundary-finding progression), this roadmap proves every u
 **Requirements**: SEC-01, SEC-02, SEC-03, FPR-01, FPR-02, FPR-03, PRIV-01, FLOW-01
 **Success Criteria** (what must be TRUE):
   1. Live adversarial security checks against `LogstashAgent` port 9500 confirm unauthenticated requests, path-traversal payloads, and unsigned or tampered decision bundles are rejected before touching disk (`R9`).
-  2. Deploying an updated signed bundle (frozen Drain3 tree, masks, conformance suite, and 10k–100k row `translate` dictionary) updates active Logstash 9.5+ worker routing in `< 1s` with zero full-pipeline restart, `<= 10.7 µs/event` worker cost, and 100% Python-to-JRuby conformance (`H2`, `H4`).
+  2. Deploying an updated signed bundle (frozen Drain tree, masks, conformance suite, and 10k–100k flow decisions) updates active Logstash 9.5+ worker routing in `< 1s`, with or without traffic, with zero pipeline restart, match and lookup `<= 10.7 µs/event`, `<= 10%` throughput loss, and 100% Python-to-JRuby conformance (`H2`, `H4`). Every routed event reaches the sink its flow names.
   3. Replaying mixed OTel logs—including the 50.8% empty/structured-body records skipped in Spike 001—produces deterministic `source identity + normalized field-set hash + template id` keys without optional-attribute cardinality explosion.
   4. Newly mined Drain3 templates containing ungeneralized literal PII/secrets are scrubbed or quarantined prior to bundle compilation (`Q5`), and template generalizations follow an explicit widening policy (`R10`/`Q3`) that blocks silent drift into destructive flows.
-**Plans**: TBD
+**Plans**: 1/4 plans executed
+
+Plans:
+- [x] 01-01-PLAN.md — (wave 1) Contracts and flow-row shape, fingerprinter, condition AST, Drain engine proven equal to `drain3`, `R10` widening, `PRIV-01` scrubber, release compiler. Needs MA's `D-02` approval
+- [ ] 01-02-PLAN.md — (wave 2) Hot-path filter, action tail and rendered outputs, holding ids, guarded reload, Python/JRuby conformance, `H4` benchmark (`FPR-02`, `SEC-03`)
+- [ ] 01-03-PLAN.md — (wave 3) Ed25519 signing, `release_seq`, pinned key, agent verification and live-state reporting, live port-9500 adversarial suite (`SEC-01`, `SEC-02`). Agent work in a new worktree from LogstashAgent main
+- [ ] 01-04-PLAN.md — (wave 3) Full OTel corpus export and replay, empty and structured bodies included (`FPR-01`, `FPR-03`, `PRIV-01`)
 
 ### Phase 2: Deterministic No-Model Floor & Holding-Stream Lifecycle
 **Goal**: Operators can run the complete intent decision layer in production without any AI model—authoring flows, discovering held event kinds, manually assigning fingerprints under trust-tier and anti-spoofing rules, executing targeted attribute/body redaction, and replaying held events idempotently.
@@ -79,7 +85,7 @@ Phases execute sequentially: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Contract, Relay Security & Hot-Path Release Mechanics | 0/TBD | Not started | - |
+| 1. Contract, Relay Security & Hot-Path Release Mechanics | 1/4 | In Progress | - |
 | 2. Deterministic No-Model Floor & Holding-Stream Lifecycle | 0/TBD | Not started | - |
 | 3. Ground-Truth Adjudication & Fail-Closed Egress Privacy | 0/TBD | Not started | - |
 | 4. Calibrated Off-Path EIS Classification & Sibling Grouping | 0/TBD | Not started | - |
