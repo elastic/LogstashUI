@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import ipaddress
 import re
@@ -197,6 +198,7 @@ def resolve_source_identity(
     return "unknown"
 
 
+@functools.lru_cache(maxsize=16384)
 def _matches_ignored_prefix(path: str, ignored_prefixes: tuple[str, ...]) -> bool:
     for prefix in ignored_prefixes:
         if path == prefix or path.startswith(prefix + "."):
