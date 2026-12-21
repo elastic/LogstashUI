@@ -57,6 +57,7 @@ def register(params)
   @stage_n = AtomicLong.new(0)
   @stage_profile_ns = AtomicLong.new(0)
   @stage_fieldset_ns = AtomicLong.new(0)
+  @stage_normalize_ns = AtomicLong.new(0)
   @stage_mask_match_ns = AtomicLong.new(0)
   @stage_ast_ns = AtomicLong.new(0)
 
@@ -116,6 +117,7 @@ def flush_stage_stats
     'count' => @stage_n.get,
     'profile_ns' => @stage_profile_ns.get,
     'fieldset_ns' => @stage_fieldset_ns.get,
+    'normalize_ns' => @stage_normalize_ns.get,
     'mask_match_ns' => @stage_mask_match_ns.get,
     'ast_ns' => @stage_ast_ns.get
   }
@@ -355,6 +357,15 @@ rescue => e
   $stderr.puts("dl snapshot_route[#{@pipeline_id}]: failed to write status: #{e.class}: #{e.message}")
 end
 
+def mask_required_char(pat)
+  return nil if pat.include?('|')
+  return '/' if pat.start_with?('/')
+  return '[' if pat.include?('\\[[0-9]+\\]')
+  return '.' if pat.include?('(?:[0-9]{1,3}\\.){3}')
+  return '-' if pat.include?('-[0-9a-fA-F]{4}-')
+  nil
+end
+
 def load_and_verify(target)
   release_seq = nil
   begin
@@ -394,26 +405,28 @@ def load_and_verify(target)
 
     masks_raw = JSON.parse(File.read(File.join(d, 'masks.json'), encoding: 'UTF-8'))
     ws_rx = Regexp.new(masks_raw.fetch('whitespace'))
-    masks = masks_raw.fetch('rules').map { |pat, rep| [Regexp.new(pat), rep.freeze].freeze }.freeze
+    masks = masks_raw.fetch('rules').map do |pat, rep|
+      [Regexp.new(pat), rep.freeze, mask_required_char(pat)].freeze
+    end.freeze
+    masks_have_ws = masks.any? { |_, rep, _| rep.match?(ws_rx) }
 
-    tpl = {}
+    tpl_tokens = {}
+    tpl_ver = {}
     JSON.parse(File.read(File.join(d, 'templates.json'), encoding: 'UTF-8')).each do |t|
-      key = t['key'] ? t['key'].to_s : "t#{t['id']}"
-      tpl[key] = {
-        tokens: t.fetch('tokens').map(&:freeze).freeze,
-        version: (t['version'] || 1).to_i
-      }.freeze
+      key = (t['key'] ? t['key'].to_s : "t#{t['id']}").freeze
+      tpl_tokens[key] = t.fetch('tokens').map(&:freeze).freeze
+      tpl_ver[key] = (t['version'] || 1).to_i
     end
 
     raw_tree = JSON.parse(File.read(File.join(d, 'tree.json'), encoding: 'UTF-8'))
     tree = {}
     raw_tree.each do |len_k, node|
-      ids_norm = (node['ids'] || []).map { |x| x.is_a?(Integer) ? "t#{x}" : x.to_s }.freeze
+      ids_norm = (node['ids'] || []).map { |x| (x.is_a?(Integer) ? "t#{x}" : x.to_s).freeze }.freeze
       children_norm = {}
       (node['children'] || {}).each do |tok, cids|
-        children_norm[tok.to_s] = cids.map { |x| x.is_a?(Integer) ? "t#{x}" : x.to_s }.freeze
+        children_norm[tok.to_s.freeze] = cids.map { |x| (x.is_a?(Integer) ? "t#{x}" : x.to_s).freeze }.freeze
       end
-      tree[len_k.to_s] = { 'ids' => ids_norm, 'children' => children_norm.freeze }.freeze
+      tree[len_k.to_i] = { ids: ids_norm, children: children_norm.freeze }.freeze
     end
 
     decisions = JSON.parse(File.read(File.join(d, 'decisions.json'), encoding: 'UTF-8'))
@@ -426,10 +439,12 @@ def load_and_verify(target)
       engine_id: manifest_engine_id,
       profiles: profiles.freeze,
       profile_order: profile_order.freeze,
-      tpl: tpl.freeze,
+      tpl_tokens: tpl_tokens.freeze,
+      tpl_ver: tpl_ver.freeze,
       tree: tree.freeze,
       ws_rx: ws_rx,
       masks: masks,
+      masks_have_ws: masks_have_ws,
       flows: flows,
       bindings: bindings,
       empty: false
@@ -587,7 +602,7 @@ end
 
 def normalize_text(text, ws_rx)
   unless text.match?(@not_plain)
-    if !text.start_with?(' ') && !text.end_with?(' ') && !text.include?('  ')
+    if text.empty? || (text.getbyte(0) != 32 && text.getbyte(-1) != 32 && !text.include?('  '))
       return text
     end
     return text.include?('  ') ? text.gsub(/ +/, ' ').strip : text.strip
@@ -706,38 +721,48 @@ def synthesize_structural_template(event, prof, body_val, body_kind, ws_rx)
   "s#{sha256_hex(canonical)[0, 16]}"
 end
 
-def apply_masks(text, ws_rx, masks)
-  collapsed = normalize_text(text, ws_rx)
-  return '' if collapsed.empty?
-  masked = collapsed
-  masks.each do |rx, rep|
-    masked = masked.gsub(rx, rep) if masked.match?(rx)
+def apply_masks(collapsed_norm, ws_rx, masks, masks_have_ws = true)
+  return '' if collapsed_norm.empty?
+  masked = collapsed_norm
+  i = 0
+  n = masks.length
+  while i < n
+    pair = masks[i]
+    req = pair[2]
+    if req.nil? || masked.include?(req)
+      masked = masked.gsub(pair[0], pair[1])
+    end
+    i += 1
   end
-  normalize_text(masked, ws_rx)
+  return collapsed_norm if masked.equal?(collapsed_norm)
+  masks_have_ws ? normalize_text(masked, ws_rx) : masked
 end
 
 def tree_match(snap, masked)
   return nil if masked.empty?
   toks = masked.split(' ')
   n = toks.length
-  node = snap[:tree][n.to_s]
+  node = snap[:tree][n]
   return nil if node.nil?
-  return node['ids'][0] if n == 0
+  return node[:ids][0] if n == 0
   if n == 1
-    ids = node['ids']
+    ids = node[:ids]
   else
-    children = node['children']
+    children = node[:children]
     ids = children[toks[0]] || children[@wild]
     return nil if ids.nil?
   end
 
-  tpl = snap[:tpl]
+  tpl_tokens = snap[:tpl_tokens]
   best = nil
   best_params = -1
-  ids.each do |cid|
-    entry = tpl[cid]
-    next if entry.nil?
-    tt = entry[:tokens]
+  idx = 0
+  n_ids = ids.length
+  while idx < n_ids
+    cid = ids[idx]
+    idx += 1
+    tt = tpl_tokens[cid]
+    next if tt.nil?
     next unless tt.length == n
     params = 0
     ok = true
@@ -873,6 +898,7 @@ def resolve_winning_flow(snap, fp_key, event)
 end
 
 def escape_source_identity(src)
+  return src unless src.include?('%') || src.include?('|')
   src.gsub('%', '%25').gsub('|', '%7C')
 end
 
@@ -900,28 +926,37 @@ def evaluate_hash(snap, event_hash)
 
   fhash = compute_fieldset_hash(event_hash, prof[:ignored_exact])
   t2 = @profile_stages ? java.lang.System.nanoTime : 0
+  t2_norm = t2
 
   matched_template = false
   if body_val.is_a?(Hash)
     tkey = synthesize_structural_template(event_hash, prof, body_val, 'structured', ws_rx)
     tver = 1
     matched_template = true
+    t2_norm = @profile_stages ? java.lang.System.nanoTime : 0
+    t3 = t2_norm
   elsif body_val.nil?
     tkey = synthesize_structural_template(event_hash, prof, nil, 'empty', ws_rx)
     tver = 1
     matched_template = true
+    t2_norm = @profile_stages ? java.lang.System.nanoTime : 0
+    t3 = t2_norm
   else
-    norm = normalize_text(py_str(body_val), ws_rx)
+    body_str = body_val.is_a?(String) ? body_val : py_str(body_val)
+    norm = normalize_text(body_str, ws_rx)
+    t2_norm = @profile_stages ? java.lang.System.nanoTime : 0
     if norm.empty?
       tkey = synthesize_structural_template(event_hash, prof, nil, 'empty', ws_rx)
       tver = 1
       matched_template = true
+      t3 = t2_norm
     else
-      masked = apply_masks(norm, ws_rx, snap[:masks])
+      masked = apply_masks(norm, ws_rx, snap[:masks], snap[:masks_have_ws])
       hit = tree_match(snap, masked)
+      t3 = @profile_stages ? java.lang.System.nanoTime : 0
       if hit
         tkey = hit
-        tver = snap[:tpl][hit][:version]
+        tver = snap[:tpl_ver][hit]
         matched_template = true
       else
         tkey = 't_pending'
@@ -930,17 +965,26 @@ def evaluate_hash(snap, event_hash)
     end
   end
   fp_key = "#{escape_source_identity(src)}|#{fhash}|#{tkey}@v#{tver}"
-  t3 = @profile_stages ? java.lang.System.nanoTime : 0
-
   row = matched_template ? resolve_winning_flow(snap, fp_key, event_hash) : DL_HOLDING_ROW
   t4 = @profile_stages ? java.lang.System.nanoTime : 0
 
   if @profile_stages
-    @stage_profile_ns.addAndGet(t1 - t0)
-    @stage_fieldset_ns.addAndGet(t2 - t1)
-    @stage_mask_match_ns.addAndGet(t3 - t2)
-    @stage_ast_ns.addAndGet(t4 - t3)
-    @stage_n.incrementAndGet
+    acc = (Thread.current[:dl_stage_acc] ||= [0, 0, 0, 0, 0, 0])
+    acc[0] += (t1 - t0)
+    acc[1] += (t2 - t1)
+    acc[2] += (t2_norm - t2)
+    acc[3] += (t3 - t2_norm)
+    acc[4] += (t4 - t3)
+    acc[5] += 1
+    if acc[5] >= 256
+      @stage_profile_ns.addAndGet(acc[0])
+      @stage_fieldset_ns.addAndGet(acc[1])
+      @stage_normalize_ns.addAndGet(acc[2])
+      @stage_mask_match_ns.addAndGet(acc[3])
+      @stage_ast_ns.addAndGet(acc[4])
+      @stage_n.addAndGet(acc[5])
+      acc[0] = 0; acc[1] = 0; acc[2] = 0; acc[3] = 0; acc[4] = 0; acc[5] = 0
+    end
   end
 
   {

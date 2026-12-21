@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from PipelineManager.decision_layer import bundle_compiler, contracts, drain_engine
+from PipelineManager.decision_layer import bundle_compiler, conformance, contracts, drain_engine
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 LOGSTASH_DIR = REPO_ROOT / "src" / "logstashui" / "PipelineManager" / "decision_layer" / "logstash"
@@ -1009,3 +1009,117 @@ output {{
     finally:
         shutil.rmtree(bundles_root, ignore_errors=True)
         shutil.rmtree(work, ignore_errors=True)
+
+
+def test_conformance_vectors_synthetic_only_and_zero_corpus_overlap():
+    cdir = conformance.default_corpus_dir()
+    conformance.verify_corpus_sha256(cdir)
+
+    templates = json.loads((cdir / "templates.json").read_text(encoding="utf-8"))
+    tree = json.loads((cdir / "tree.json").read_text(encoding="utf-8"))
+    masks = json.loads((cdir / "masks.json").read_text(encoding="utf-8"))
+
+    registry = contracts.SinkRegistry(
+        [contracts.SinkDefinition(id="es_main", kind="elasticsearch")]
+    )
+    flows = [
+        contracts.FlowDefinition(flow="ops", precedence=10, out={"es_main": "logs-ops"}),
+        contracts.FlowDefinition(flow="fallback", precedence=20, out={"es_main": "logs-fb"}),
+    ]
+    sample_ev = {"resource": {"attributes": {"service.name": "dl-synth-svc"}}, "body": {"text": "x"}}
+    fp = bundle_compiler.compute_fingerprint(sample_ev)
+    bindings = [
+        bundle_compiler.BindingSpec(
+            fingerprint_key=bundle_compiler.format_fingerprint_key(
+                fp.source_identity, fp.fieldset_hash, f"t{t['id']}", 1
+            ),
+            flow="ops",
+            when={"op": "gte", "field": "attributes.synth_idx", "value": 10},
+        )
+        for t in templates[:40]
+    ]
+    compiled_files = bundle_compiler.compile_release(
+        bundle_compiler.ReleaseInput(
+            flows=flows,
+            bindings=bindings,
+            sink_registry=registry,
+            templates=templates,
+            tree=tree,
+            masks=masks,
+            min_support=1,
+        )
+    )
+
+    payload = conformance.build_conformance_vectors(compiled_files)
+    vectors = payload["vectors"]
+    assert len(vectors) >= 100
+
+    # Collect all text strings shipped inside conformance vectors
+    shipped_texts: set[str] = set()
+    for v in vectors:
+        ev = v["event"]
+        msg = ev.get("message")
+        if isinstance(msg, str) and msg.strip():
+            shipped_texts.add(msg.strip())
+        body = ev.get("body")
+        if isinstance(body, dict) and isinstance(body.get("text"), str) and body["text"].strip():
+            shipped_texts.add(body["text"].strip())
+    assert shipped_texts
+
+    # Prove NO shipped vector text occurs in the 204k reference corpus or 2M bench corpus
+    for fname in ("ref.ndjson", "bench.ndjson"):
+        with (cdir / fname).open("r", encoding="utf-8") as fh:
+            for line in fh:
+                obj = json.loads(line)
+                txt = (obj.get("message") or "").strip()
+                assert txt not in shipped_texts, (
+                    f"Shipped conformance vector leaked real corpus text from {fname}: {txt!r}"
+                )
+
+
+def test_parity_204k_corpus_and_synthetic_structured_plus_ast_mutation():
+    cdir = conformance.default_corpus_dir()
+    res = conformance.run_parity_check(cdir)
+    assert res["corpus_events"] == 204_000
+    assert res["synthetic_events"] >= 70
+    assert res["total_events"] >= 204_070
+    assert res["mismatches"] == 0, f"Parity mismatches found: {res['mismatch_examples']}"
+
+    # Mutation check: alter one AST operator in Ruby only ('gte' -> strict '>') and prove parity goes red
+    work = Path(tempfile.mkdtemp(prefix="dl_ast_mut_"))
+    try:
+        mut_rb = work / "snapshot_route.rb"
+        orig = SNAPSHOT_ROUTE_RB.read_text(encoding="utf-8")
+        needle = "when 'gte'\n      target = node['value']\n      finite_number?(val) && finite_number?(target) && val >= target"
+        replacement = "when 'gte'\n      target = node['value']\n      finite_number?(val) && finite_number?(target) && val > target"
+        assert needle in orig
+        mut_rb.write_text(orig.replace(needle, replacement, 1), encoding="utf-8")
+
+        mut_res = conformance.run_parity_check(cdir, snapshot_rb=mut_rb)
+        assert mut_res["mismatches"] > 0, "Mutating AST operator in Ruby did not cause parity failure"
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def test_benchmark_100k_rows_8_workers_gates_and_stage_breakdown():
+    cdir = conformance.default_corpus_dir()
+    res = conformance.run_benchmark(cdir, rows=100_000, workers=8, batch_size=125, reps=1)
+    print("BENCHMARK_SUMMARY=" + json.dumps(res, sort_keys=True))
+
+    assert res["lost_events"] == 0, f"Lost events: {res['lost_events']}"
+    assert res["skew_events"] == 0, f"Template/decision skew events: {res['skew_events']}"
+    assert res["swaps_executed"] >= 1, f"Expected live swaps during benchmark: {res}"
+    assert res["max_swap_lag_ms"] < 1000, f"Swap lag >= 1000ms: {res['swap_lags_ms']}"
+
+    match_lookup_us = res["stage_breakdown_us"]["match_and_lookup_us"]
+    assert match_lookup_us <= 10.7, (
+        f"match_and_lookup_us={match_lookup_us} exceeded 10.7 us/event gate"
+    )
+    assert res["throughput_loss_pct"] <= 10.0, (
+        f"throughput_loss_pct={res['throughput_loss_pct']}% exceeded 10% gate "
+        f"(no_filter_eps={res['no_filter_eps']}, no_swap_eps={res['no_swap_eps']}, "
+        f"whole_filter_plugin_us={res['whole_filter_plugin_us']}, "
+        f"stage_breakdown_us={res['stage_breakdown_us']}, "
+        f"breakeven_pipeline_cost_us={res['breakeven_pipeline_cost_us']})"
+    )
+
