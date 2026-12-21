@@ -1167,14 +1167,17 @@ def run_corpus_jruby_parity(
     """Sample stratified events across services and body kinds and verify Python == JRuby snapshot_route.rb parity."""
     from PipelineManager.decision_layer import bundle_compiler, conformance
 
-    _, stream, _ = _iter_input_records(Path(input_path))
+    total_events, stream, _ = _iter_input_records(Path(input_path))
     samples_by_bucket: dict[tuple[str, str], list[dict[str, Any]]] = {}
     bucket_counts: Counter[tuple[str, str]] = Counter()
+    stride = max(1, total_events // 600_000) if total_events > 600_000 else 1
 
     # Reservoir sample per (service_identity, body_kind) in bounded memory
     rng_seed = 20261221
     rng = __import__("random").Random(rng_seed)
-    for ev in stream:
+    for ev_idx, ev in enumerate(stream):
+        if stride > 1 and (ev_idx % stride) != 0:
+            continue
         fp = fingerprint.compute_fingerprint(ev)
         bkey = (fp.source_identity, fp.body_kind)
         bucket_counts[bkey] += 1
@@ -1261,10 +1264,11 @@ def run_corpus_jruby_parity(
             min_support=1,
         )
     )
-    compiled = bundle_compiler.CompiledRelease.from_bundle_files(compiled_files)
-    conformance_bytes = conformance.build_conformance_vectors(compiled_files)
+    compiled = bundle_compiler.CompiledRelease.from_files(compiled_files)
+    conformance_bytes = conformance.generate_conformance_json(compiled_files)
     engine_id = conformance.pipeline_render.compute_engine_id(
-        conformance._SNAPSHOT_ROUTE_RB, conformance._ACTIONS_RB
+        conformance._SNAPSHOT_ROUTE_RB.read_bytes(),
+        conformance._ACTIONS_RB.read_bytes(),
     )
     rt = conformance.detect_container_runtime()
     container_name = f"dl_corpus_parity_{os.getpid()}_{int(time.time())}"
