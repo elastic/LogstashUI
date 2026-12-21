@@ -530,3 +530,248 @@ def test_ast_eval_ordered_fallthrough_to_holding_when_all_conditional_fail(stand
         {"when": {"op": "gte", "field": "attributes.status", "value": 500}, "flow": "ops"},
     ]
     assert ast_eval.resolve_winning_flow(bindings, {"ops": ops}, {"attributes": {"status": "ERR"}}) is None
+
+
+# ---------------------------------------------------------------------------
+# Task 3: drain_engine.py, widening.py, scrubber.py — D-04, D-05, D-11, D-15, PRIV-01
+# ---------------------------------------------------------------------------
+
+
+def test_decision_layer_has_zero_jsonpickle_or_drain3_runtime_imports():
+    import ast
+    from pathlib import Path
+    import PipelineManager.decision_layer as dl_pkg
+
+    pkg_dir = Path(dl_pkg.__file__).parent
+    for py_file in pkg_dir.glob("*.py"):
+        text = py_file.read_text(encoding="utf-8")
+        assert "jsonpickle" not in text, f"jsonpickle referenced in {py_file.name}"
+        tree = ast.parse(text, filename=str(py_file))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    assert not alias.name.startswith(("jsonpickle", "drain3")), (
+                        f"forbidden import {alias.name} in {py_file.name}"
+                    )
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                assert not node.module.startswith(("jsonpickle", "drain3")), (
+                    f"forbidden from-import {node.module} in {py_file.name}"
+                )
+
+
+def test_drain_engine_masking_non_mutation_and_empty_token_guard():
+    from PipelineManager.decision_layer import drain_engine
+
+    # Spike 003 empty-token regression: consecutive/leading/trailing whitespace + Unicode spaces
+    # and pure-mask tokens must never produce an empty token or match an empty token.
+    sample = "\u00a0  10.1.2.3\u3000GET   /api/v1/items/42  \t\n"
+    masked = drain_engine.mask_message(sample)
+    tokens = masked.split()
+    assert tokens == ["<IP>", "GET", "<PATH>/<NUM>"]
+    assert all(tok != "" for tok in tokens)
+
+    # Empty / whitespace-only message yields zero tokens (never [""])
+    assert drain_engine.mask_message("   \u00a0\t ") == ""
+    assert drain_engine.tokenize_masked("") == []
+
+    # Spike 003 tmpl_regex empty-token regression: pure-mask template must NOT match empty string
+    # or swallow whitespace across tokens.
+    rx = drain_engine.compile_template_regex(["<*>", "GET", "<PATH>"])
+    assert rx.match("10.1.2.3 GET /api/v1/items") is not None
+    assert rx.match(" GET /api/v1/items") is None
+    assert rx.match("  GET /api/v1/items") is None
+    assert rx.match("a b GET /api/v1/items") is None
+
+    # Guard rejects empty tokens in templates, masks, or tree children
+    with pytest.raises(ValueError, match="empty"):
+        drain_engine.validate_non_empty_tokens(["GET", "", "/health"])
+
+    with pytest.raises(ValueError, match="empty"):
+        drain_engine.TreeMatcher(
+            templates=[{"id": 1, "tokens": ["GET", ""]}],
+            tree={"2": {"ids": [], "children": {"GET": [1]}}},
+        )
+
+    with pytest.raises(ValueError, match="empty"):
+        drain_engine.TreeMatcher(
+            templates=[{"id": 1, "tokens": ["GET", "ok"]}],
+            tree={"2": {"ids": [], "children": {"": [1]}}},
+        )
+
+
+def test_drain_engine_mines_exports_json_and_matches_deterministically():
+    from PipelineManager.decision_layer import drain_engine
+
+    miner = drain_engine.DrainMiner(sim_th=0.5, depth=4, max_children=100, masking_enabled=True)
+    r1 = miner.add_log_message("User 101 logged in from 10.0.0.1")
+    r2 = miner.add_log_message("User 202 logged in from 10.0.0.2")
+    assert r1["change_type"] == "cluster_created"
+    assert r2["change_type"] == "none"  # numeric + IP pre-masked to identical tokens
+
+    r3 = miner.add_log_message("Checkout failed for alice in region us-east")
+    r4 = miner.add_log_message("Checkout failed for bob in region eu-west")
+    assert r3["change_type"] == "cluster_created"
+    assert r4["change_type"] == "cluster_template_changed"
+    assert r4["template_tokens"] == ("Checkout", "failed", "for", "<*>", "in", "region", "<*>")
+
+    # Stdlib JSON round-trip without jsonpickle
+    raw_json = miner.to_json()
+    restored = drain_engine.DrainMiner.from_json(raw_json)
+    m_hit = restored.match("Checkout failed for carol in region ap-south")
+    assert m_hit is not None
+    assert m_hit.cluster_id == r3["cluster_id"]
+
+    matcher = drain_engine.TreeMatcher(restored.export_templates(), restored.export_tree())
+    assert matcher.match(drain_engine.mask_message("User 999 logged in from 192.168.1.5")) == r1["cluster_id"]
+
+
+def test_widening_r10_intra_window_dedup_and_pinning_lifecycle():
+    from PipelineManager.decision_layer import widening
+
+    tracker = widening.WideningTracker(max_wildcard_ratio=0.5, max_wildcard_delta=0.25)
+
+    # Initial v1 registration
+    tracker.register_template("t1", ("GET", "/orders", "status", "200"))
+
+    # Spike 001 R10 regression: multiple widening transitions for the same (fingerprint, window_id)
+    # must count ONCE for that window, not overcount every intra-window transition.
+    fp_key = "checkout|abc123|t1"
+    ev1 = tracker.record_widening(
+        fingerprint_base=fp_key,
+        template_key="t1",
+        old_tokens=("GET", "/orders", "status", "200"),
+        new_tokens=("GET", "/orders", "status", "<*>"),
+        window_id="2026-12-20T12",
+        flow_trust_tier="standard",
+        flow_drop=False,
+        flow_sample_permille=1000,
+    )
+    assert ev1.auto_carried is True
+    assert ev1.active_version == 2
+
+    ev2 = tracker.record_widening(
+        fingerprint_base=fp_key,
+        template_key="t1",
+        old_tokens=("GET", "/orders", "status", "<*>"),
+        new_tokens=("GET", "/orders", "<*>", "<*>"),
+        window_id="2026-12-20T12",
+        flow_trust_tier="standard",
+        flow_drop=False,
+        flow_sample_permille=1000,
+    )
+    # Ratio is 2/4 = 0.50 (<= 0.50) and delta is 0.25 (<= 0.25), benign tail-slot -> auto-carried
+    assert ev2.auto_carried is True
+    assert tracker.count_window_decision_events("2026-12-20T12") == 1
+    assert tracker.total_distinct_window_events() == 1
+
+    # Different window increments distinct window count
+    tracker.record_widening(
+        fingerprint_base=fp_key,
+        template_key="t1",
+        old_tokens=("GET", "/orders", "<*>", "<*>"),
+        new_tokens=("GET", "<*>", "<*>", "<*>"),
+        window_id="2026-12-20T13",
+        flow_trust_tier="standard",
+        flow_drop=False,
+        flow_sample_permille=1000,
+    )
+    # Ratio 0.75 > 0.5 -> pinned at v3 while v4 awaits approval
+    active_key, active_ver, active_tokens = tracker.get_active_template("t1")
+    assert active_ver == 3
+    assert active_tokens == ("GET", "/orders", "<*>", "<*>")
+    assert tracker.is_awaiting_approval("t1") is True
+    assert tracker.count_window_decision_events("2026-12-20T13") == 1
+    assert tracker.total_distinct_window_events() == 2
+
+    # High-trust / drop / sample flows pin v1 even on tail-slot widening
+    tracker.register_template("t2", ("Auth", "ok", "for", "userA", "role", "admin"))
+    ev_high = tracker.record_widening(
+        fingerprint_base="auth|def|t2",
+        template_key="t2",
+        old_tokens=("Auth", "ok", "for", "userA", "role", "admin"),
+        new_tokens=("Auth", "ok", "for", "<*>", "role", "admin"),
+        window_id="2026-12-20T12",
+        flow_trust_tier="high",
+        flow_drop=False,
+        flow_sample_permille=1000,
+    )
+    assert ev_high.auto_carried is False
+    assert ev_high.active_version == 1
+    assert ev_high.pending_version == 2
+
+    # Token-0 generalization to <*> always pins active version
+    tracker.register_template("t3", ("Alpha", "job", "finished", "fast", "clean", "now"))
+    ev_head = tracker.record_widening(
+        fingerprint_base="worker|ghi|t3",
+        template_key="t3",
+        old_tokens=("Alpha", "job", "finished", "fast", "clean", "now"),
+        new_tokens=("<*>", "job", "finished", "fast", "clean", "now"),
+        window_id="2026-12-20T12",
+        flow_trust_tier="standard",
+        flow_drop=False,
+        flow_sample_permille=1000,
+    )
+    assert ev_head.auto_carried is False
+    assert tracker.get_active_template("t3")[1] == 1
+
+    # Explicit human approval promotes pending version
+    tracker.approve_widening("t3")
+    assert tracker.get_active_template("t3")[1] == 2
+    assert tracker.is_awaiting_approval("t3") is False
+
+
+def test_scrubber_promotes_pii_rebuckets_token0_and_withholds_unpinned_singletons():
+    from PipelineManager.decision_layer import drain_engine, scrubber
+
+    templates = [
+        {"id": 1, "version": 1, "tokens": ["alice.smith@example.com", "logged", "in"], "size": 5},
+        {"id": 2, "version": 1, "tokens": ["Card", "4532015112830366", "charged"], "size": 4},
+        {"id": 3, "version": 1, "tokens": ["Token", "sk_live_99aBcDeFgHiJkLmN", "accepted"], "size": 3},
+        {"id": 4, "version": 1, "tokens": ["Peer", "192.168.10.20", "connected"], "size": 3},
+        {"id": 5, "version": 1, "tokens": ["Secret", "xK9mP2vQ8nL4zR7wT5yB1cD", "rotated"], "size": 3},
+        {"id": 6, "version": 1, "tokens": ["Rare", "singleton", "event"], "size": 1},
+        {"id": 7, "version": 1, "tokens": ["Pinned", "singleton", "event"], "size": 1, "pinned": True},
+    ]
+    tree = {
+        "3": {
+            "ids": [],
+            "children": {
+                "alice.smith@example.com": [1],
+                "Card": [2],
+                "Token": [3],
+                "Peer": [4],
+                "Secret": [5],
+                "Rare": [6],
+                "Pinned": [7],
+            },
+        }
+    }
+
+    result = scrubber.scrub_bundle_templates(templates, tree, min_support=2)
+    by_id = {t["id"]: t for t in result.templates}
+
+    # PII/PAN/secret/IP/high-entropy literals promoted to <*>
+    assert by_id[1]["tokens"] == ["<*>", "logged", "in"]
+    assert by_id[2]["tokens"] == ["Card", "<*>", "charged"]
+    assert by_id[3]["tokens"] == ["Token", "<*>", "accepted"]
+    assert by_id[4]["tokens"] == ["Peer", "<*>", "connected"]
+    assert by_id[5]["tokens"] == ["Secret", "<*>", "rotated"]
+
+    # Singleton withheld unless pinned=True
+    assert 6 not in by_id
+    assert 6 in result.withheld_ids
+    assert 7 in by_id
+
+    # Token-0 PII promotion re-bucketed tree.json under "<*>" and removed stale literal bucket
+    children_3 = result.tree["3"]["children"]
+    assert "alice.smith@example.com" not in children_3
+    assert "Rare" not in children_3
+    assert 1 in children_3["<*>"]
+
+    # Zero empty tokens anywhere and conformance check passes against re-bucketed tree
+    matcher = drain_engine.TreeMatcher(result.templates, result.tree)
+    assert matcher.match("bob@other.org logged in") == 1
+    assert matcher.match("Card 0000 charged") == 2
+    assert matcher.match("Rare singleton event") is None
+    assert matcher.match("Pinned singleton event") == 7
+
