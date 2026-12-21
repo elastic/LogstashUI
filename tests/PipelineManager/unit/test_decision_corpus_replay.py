@@ -513,3 +513,35 @@ def test_exporter_time_slices_shard_dir_and_replay_parity(tmp_path: Path):
     finally:
         server.shutdown()
 
+
+def test_committed_corpus_summary_completeness_and_privacy():
+    summary_path = (
+        REPO_ROOT
+        / "tests"
+        / "PipelineManager"
+        / "data"
+        / "decision_layer_corpus_summary.json"
+    )
+    assert summary_path.is_file()
+    raw = summary_path.read_text(encoding="utf-8")
+    summary = json.loads(raw)
+
+    assert summary["cluster_count"] == summary["exported_count"] == summary["records_total"]
+    assert summary["records_total"] >= 20_000_000
+
+    by_kind = summary["records_by_body_kind"]
+    assert by_kind["text"] > 0
+    assert by_kind["empty"] > 0
+    assert by_kind["structured"] > 0
+    assert sum(by_kind.values()) == summary["records_total"]
+
+    assert summary["empty_token_violations"] == 0
+    assert summary["detected_pii_literals_remaining"] == 0
+    assert summary["jruby_parity_sample"]["mismatches"] == 0
+    assert summary["jruby_parity_sample"]["services_covered"] == summary["services_count"]
+
+    # Counts and service names only — no personal paths, credentials, or log text
+    for forbidden in ("/Users/", "michaelalbert", "deploy-agents.conf", "ApiKey", "sk_live_", "<*>"):
+        assert forbidden not in raw
+
+
