@@ -278,6 +278,8 @@ LOGIN_REQUIRED_IGNORE_PATHS = [
     # Prefix match: covers /LogstashArtifact/<connection_id>/<filename>.
     # The view authenticates the agent key itself.
     "/ConnectionManager/LogstashArtifact/",
+    # Prefix match: covers /DecisionRelease/<connection_id>/<seq>/<digest8>/.
+    "/ConnectionManager/DecisionRelease/",
 ]
 
 # Session Configuration

@@ -399,6 +399,54 @@ class Connection(models.Model):
         help_text="Last time this connection was selected as a sim target (sticky UX only)"
     )
 
+    # Decision-layer release status fields
+    decision_release_state = models.CharField(
+        max_length=32,
+        blank=True,
+        default="",
+        help_text="Decision-layer release status reported by agent (live, pending, failed, no_release, accepted)"
+    )
+    decision_live_seq = models.PositiveBigIntegerField(
+        blank=True,
+        null=True,
+        help_text="Highest release_seq reported live by Logstash on this agent"
+    )
+    decision_pending_seq = models.PositiveBigIntegerField(
+        blank=True,
+        null=True,
+        help_text="Pending release_seq waiting for Logstash pipeline/engine update"
+    )
+    decision_failed_seq = models.PositiveBigIntegerField(
+        blank=True,
+        null=True,
+        help_text="Failed release_seq refused by Logstash conformance/load check"
+    )
+    decision_release_error = models.TextField(
+        blank=True,
+        default="",
+        help_text="Last decision-release status error reported by agent"
+    )
+    decision_signing_key_sha256 = models.CharField(
+        max_length=64,
+        blank=True,
+        default="",
+        help_text="SHA-256 hex of the Ed25519 signing key pinned by this agent"
+    )
+    decision_signing_key_mismatch = models.BooleanField(
+        default=False,
+        help_text="True when agent reported a pinned signing key differing from current DecisionReleaseState"
+    )
+    decision_signing_key_mismatch_message = models.TextField(
+        blank=True,
+        default="",
+        help_text="Operator-facing guidance when decision signing key mismatches (requires re-enroll)"
+    )
+    decision_release_status = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Raw decision_release status payload from last agent check-in"
+    )
+
     class Meta:
         ordering = ['name']
         verbose_name = 'Connection'
@@ -1371,3 +1419,109 @@ class SimulationResult(models.Model):
         for _id, run_id, payload in rows:
             collected[run_id].append(payload)
         return collected
+
+
+class DecisionReleaseState(models.Model):
+    """Singleton state for signed decision-layer release bundles (SEC-01).
+
+    Holds the Ed25519 signing keypair (private key Fernet-encrypted at rest
+    with ``encrypt_credential``) and the monotonic ``current_release_seq``
+    allocated via conditional UPDATE so concurrent publishes never reuse or
+    lower a sequence number.
+    """
+
+    encrypted_private_key = models.TextField(
+        help_text="Fernet-encrypted Ed25519 private key PEM (never stored in the clear)"
+    )
+    public_key = models.TextField(
+        help_text="Ed25519 public key PEM (SubjectPublicKeyInfo)"
+    )
+    public_key_sha256 = models.CharField(
+        max_length=64,
+        help_text="Lowercase hex SHA-256 of public_key UTF-8 bytes"
+    )
+    current_release_seq = models.PositiveBigIntegerField(
+        default=0,
+        help_text="Monotonically increasing release sequence counter"
+    )
+    current_digest8 = models.CharField(
+        max_length=8,
+        blank=True,
+        default="",
+        help_text="First 8 hex chars of the latest manifest SHA-256"
+    )
+    current_engine_id = models.CharField(
+        max_length=12,
+        blank=True,
+        default="",
+        help_text="12-hex engine_id of the latest published release"
+    )
+    current_sink_ids = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="Sorted sink_ids required by the latest published release"
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'decision_release_state'
+        verbose_name = 'Decision Release State'
+
+    def __str__(self):
+        return f"DecisionReleaseState(seq={self.current_release_seq}, key={self.public_key_sha256[:12]})"
+
+
+class DecisionRelease(models.Model):
+    """Immutable record of a published and signed decision-layer release archive."""
+
+    release_seq = models.PositiveBigIntegerField(
+        unique=True,
+        db_index=True,
+        help_text="Strictly increasing sequence number for this release"
+    )
+    digest8 = models.CharField(
+        max_length=8,
+        db_index=True,
+        help_text="First 8 hex chars of manifest.json SHA-256"
+    )
+    engine_id = models.CharField(
+        max_length=12,
+        help_text="12-hex engine_id (snapshot_route.rb + 0x00 + actions.rb)"
+    )
+    sink_ids = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="Sorted sink_ids declared by manifest.json"
+    )
+    archive_filename = models.CharField(
+        max_length=255,
+        help_text="Filename of the signed .tar.gz archive in the release store"
+    )
+    archive_sha256 = models.CharField(
+        max_length=64,
+        help_text="SHA-256 hex digest of the .tar.gz archive"
+    )
+    archive_size_bytes = models.PositiveBigIntegerField(
+        default=0,
+        help_text="Byte size of the .tar.gz archive"
+    )
+    manifest_sha256 = models.CharField(
+        max_length=64,
+        help_text="Full SHA-256 hex digest of manifest.json bytes"
+    )
+    rollback_from_seq = models.PositiveBigIntegerField(
+        null=True,
+        blank=True,
+        help_text="If published by rolling back, the historical release_seq whose files were re-signed"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'decision_release'
+        ordering = ['-release_seq']
+        verbose_name = 'Decision Release'
+        verbose_name_plural = 'Decision Releases'
+
+    def __str__(self):
+        return f"release_{self.release_seq}_{self.digest8}"
+

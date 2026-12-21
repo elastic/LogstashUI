@@ -59,6 +59,10 @@ urlpatterns = [
     # agent key cannot be resolved from the Authorization header alone.
     path("LogstashArtifact/<int:connection_id>/<str:filename>",
          artifacts.serve_artifact, name="LogstashArtifact"),
+    path("DecisionRelease/<int:connection_id>/<int:release_seq>/<str:digest8>/",
+         artifacts.serve_decision_release, name="DecisionRelease"),
+    path("DecisionRelease/<int:connection_id>/<int:release_seq>/",
+         artifacts.serve_decision_release, name="DecisionReleaseBySeq"),
 
     path("GetKeystoreEntries/", agent_policies.get_keystore_entries, name="GetKeystoreEntries"),
     path("CreateKeystoreEntry/", agent_policies.create_keystore_entry, name="CreateKeystoreEntry"),
