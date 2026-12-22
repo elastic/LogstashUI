@@ -1,0 +1,38 @@
+{
+  "contract": "1.0.0",
+  "flavor": "core",
+  "milestone": null,
+  "phases": [
+    {
+      "number": "1",
+      "name": "Contract, Relay Security & Hot-Path Release Mechanics",
+      "status": "complete"
+    },
+    {
+      "number": "2",
+      "name": "Deterministic No-Model Floor & Holding-Stream Lifecycle",
+      "status": "pending"
+    },
+    {
+      "number": "3",
+      "name": "Ground-Truth Adjudication & Fail-Closed Egress Privacy",
+      "status": "pending"
+    },
+    {
+      "number": "4",
+      "name": "Calibrated Off-Path EIS Classification & Sibling Grouping",
+      "status": "pending"
+    },
+    {
+      "number": "5",
+      "name": "Pilot Resilience, Flood Protection & Cross-Input Parity",
+      "status": "pending"
+    }
+  ],
+  "next": {
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step (plan phase 2)",
+    "reason": "Phase 2 of 5 — needs a plan"
+  },
+  "updated_at": "2026-12-22T00:04:45.114Z"
+}

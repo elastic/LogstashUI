@@ -1,0 +1,3074 @@
+{
+  "cluster_count": 29665099,
+  "detected_pii_literals_remaining": 0,
+  "empty_token_violations": 0,
+  "exported_count": 29665099,
+  "fingerprints_by_key_part": {
+    "fieldset_only": 122,
+    "full_key_with_fieldset": 922,
+    "source_plus_fieldset": 135,
+    "template_only": 528,
+    "template_plus_source": 532
+  },
+  "heaps_slope": {
+    "full_key_all": 0.2787,
+    "full_key_second_half": 0.0491,
+    "template_only_all": 0.2801,
+    "template_only_second_half": 0.0312
+  },
+  "held_out_tail": {
+    "full_key_hit_rate": 0.999962,
+    "tail_events": 5933020,
+    "tail_fraction": 0.2,
+    "template_only_hit_rate": 0.999995,
+    "template_plus_source_hit_rate": 0.999963
+  },
+  "jruby_parity_sample": {
+    "by_body_kind": {
+      "empty": 316,
+      "structured": 25,
+      "text": 400
+    },
+    "engine_id": "06d9b7e3c0e5",
+    "mismatches": 0,
+    "sample_total": 741,
+    "services_covered": 19
+  },
+  "new_fingerprints_per_100k": [
+    {
+      "events": 100000,
+      "fieldset_only": 79,
+      "new_full_fps_in_bucket": 380,
+      "new_templates_in_bucket": 200,
+      "source_plus_fieldset": 89,
+      "template_only": 200,
+      "template_plus_source": 203,
+      "unique_full_fps": 380
+    },
+    {
+      "events": 200000,
+      "fieldset_only": 79,
+      "new_full_fps_in_bucket": 3,
+      "new_templates_in_bucket": 2,
+      "source_plus_fieldset": 89,
+      "template_only": 202,
+      "template_plus_source": 205,
+      "unique_full_fps": 383
+    },
+    {
+      "events": 300000,
+      "fieldset_only": 79,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 89,
+      "template_only": 202,
+      "template_plus_source": 205,
+      "unique_full_fps": 384
+    },
+    {
+      "events": 400000,
+      "fieldset_only": 79,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 89,
+      "template_only": 202,
+      "template_plus_source": 205,
+      "unique_full_fps": 384
+    },
+    {
+      "events": 500000,
+      "fieldset_only": 79,
+      "new_full_fps_in_bucket": 8,
+      "new_templates_in_bucket": 8,
+      "source_plus_fieldset": 89,
+      "template_only": 210,
+      "template_plus_source": 213,
+      "unique_full_fps": 392
+    },
+    {
+      "events": 600000,
+      "fieldset_only": 79,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 89,
+      "template_only": 210,
+      "template_plus_source": 213,
+      "unique_full_fps": 392
+    },
+    {
+      "events": 700000,
+      "fieldset_only": 79,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 89,
+      "template_only": 210,
+      "template_plus_source": 213,
+      "unique_full_fps": 392
+    },
+    {
+      "events": 800000,
+      "fieldset_only": 79,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 89,
+      "template_only": 210,
+      "template_plus_source": 213,
+      "unique_full_fps": 392
+    },
+    {
+      "events": 900000,
+      "fieldset_only": 79,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 89,
+      "template_only": 210,
+      "template_plus_source": 213,
+      "unique_full_fps": 393
+    },
+    {
+      "events": 1000000,
+      "fieldset_only": 79,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 89,
+      "template_only": 210,
+      "template_plus_source": 213,
+      "unique_full_fps": 393
+    },
+    {
+      "events": 1100000,
+      "fieldset_only": 79,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 1,
+      "source_plus_fieldset": 89,
+      "template_only": 211,
+      "template_plus_source": 214,
+      "unique_full_fps": 394
+    },
+    {
+      "events": 1200000,
+      "fieldset_only": 79,
+      "new_full_fps_in_bucket": 3,
+      "new_templates_in_bucket": 1,
+      "source_plus_fieldset": 89,
+      "template_only": 212,
+      "template_plus_source": 215,
+      "unique_full_fps": 397
+    },
+    {
+      "events": 1300000,
+      "fieldset_only": 79,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 89,
+      "template_only": 212,
+      "template_plus_source": 215,
+      "unique_full_fps": 398
+    },
+    {
+      "events": 1400000,
+      "fieldset_only": 79,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 1,
+      "source_plus_fieldset": 89,
+      "template_only": 213,
+      "template_plus_source": 216,
+      "unique_full_fps": 399
+    },
+    {
+      "events": 1500000,
+      "fieldset_only": 88,
+      "new_full_fps_in_bucket": 61,
+      "new_templates_in_bucket": 60,
+      "source_plus_fieldset": 99,
+      "template_only": 273,
+      "template_plus_source": 276,
+      "unique_full_fps": 460
+    },
+    {
+      "events": 1600000,
+      "fieldset_only": 88,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 99,
+      "template_only": 273,
+      "template_plus_source": 276,
+      "unique_full_fps": 460
+    },
+    {
+      "events": 1700000,
+      "fieldset_only": 88,
+      "new_full_fps_in_bucket": 2,
+      "new_templates_in_bucket": 2,
+      "source_plus_fieldset": 99,
+      "template_only": 275,
+      "template_plus_source": 278,
+      "unique_full_fps": 462
+    },
+    {
+      "events": 1800000,
+      "fieldset_only": 88,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 99,
+      "template_only": 275,
+      "template_plus_source": 278,
+      "unique_full_fps": 462
+    },
+    {
+      "events": 1900000,
+      "fieldset_only": 88,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 99,
+      "template_only": 275,
+      "template_plus_source": 278,
+      "unique_full_fps": 462
+    },
+    {
+      "events": 2000000,
+      "fieldset_only": 88,
+      "new_full_fps_in_bucket": 7,
+      "new_templates_in_bucket": 3,
+      "source_plus_fieldset": 99,
+      "template_only": 278,
+      "template_plus_source": 281,
+      "unique_full_fps": 469
+    },
+    {
+      "events": 2100000,
+      "fieldset_only": 88,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 99,
+      "template_only": 278,
+      "template_plus_source": 281,
+      "unique_full_fps": 469
+    },
+    {
+      "events": 2200000,
+      "fieldset_only": 89,
+      "new_full_fps_in_bucket": 3,
+      "new_templates_in_bucket": 3,
+      "source_plus_fieldset": 100,
+      "template_only": 281,
+      "template_plus_source": 284,
+      "unique_full_fps": 472
+    },
+    {
+      "events": 2300000,
+      "fieldset_only": 89,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 100,
+      "template_only": 281,
+      "template_plus_source": 284,
+      "unique_full_fps": 472
+    },
+    {
+      "events": 2400000,
+      "fieldset_only": 89,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 100,
+      "template_only": 281,
+      "template_plus_source": 284,
+      "unique_full_fps": 472
+    },
+    {
+      "events": 2500000,
+      "fieldset_only": 89,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 100,
+      "template_only": 281,
+      "template_plus_source": 284,
+      "unique_full_fps": 472
+    },
+    {
+      "events": 2600000,
+      "fieldset_only": 89,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 100,
+      "template_only": 281,
+      "template_plus_source": 284,
+      "unique_full_fps": 472
+    },
+    {
+      "events": 2700000,
+      "fieldset_only": 89,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 100,
+      "template_only": 281,
+      "template_plus_source": 284,
+      "unique_full_fps": 472
+    },
+    {
+      "events": 2800000,
+      "fieldset_only": 89,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 100,
+      "template_only": 281,
+      "template_plus_source": 284,
+      "unique_full_fps": 472
+    },
+    {
+      "events": 2900000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 3,
+      "new_templates_in_bucket": 2,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 475
+    },
+    {
+      "events": 3000000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 475
+    },
+    {
+      "events": 3100000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 475
+    },
+    {
+      "events": 3200000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 475
+    },
+    {
+      "events": 3300000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 475
+    },
+    {
+      "events": 3400000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 475
+    },
+    {
+      "events": 3500000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 475
+    },
+    {
+      "events": 3600000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 475
+    },
+    {
+      "events": 3700000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 475
+    },
+    {
+      "events": 3800000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 475
+    },
+    {
+      "events": 3900000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 475
+    },
+    {
+      "events": 4000000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 475
+    },
+    {
+      "events": 4100000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 475
+    },
+    {
+      "events": 4200000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 476
+    },
+    {
+      "events": 4300000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 476
+    },
+    {
+      "events": 4400000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 476
+    },
+    {
+      "events": 4500000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 476
+    },
+    {
+      "events": 4600000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 476
+    },
+    {
+      "events": 4700000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 476
+    },
+    {
+      "events": 4800000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 476
+    },
+    {
+      "events": 4900000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 476
+    },
+    {
+      "events": 5000000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 476
+    },
+    {
+      "events": 5100000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 476
+    },
+    {
+      "events": 5200000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 476
+    },
+    {
+      "events": 5300000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 476
+    },
+    {
+      "events": 5400000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 476
+    },
+    {
+      "events": 5500000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 476
+    },
+    {
+      "events": 5600000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 476
+    },
+    {
+      "events": 5700000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 476
+    },
+    {
+      "events": 5800000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 476
+    },
+    {
+      "events": 5900000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 476
+    },
+    {
+      "events": 6000000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 476
+    },
+    {
+      "events": 6100000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 477
+    },
+    {
+      "events": 6200000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 477
+    },
+    {
+      "events": 6300000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 477
+    },
+    {
+      "events": 6400000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 477
+    },
+    {
+      "events": 6500000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 477
+    },
+    {
+      "events": 6600000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 477
+    },
+    {
+      "events": 6700000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 477
+    },
+    {
+      "events": 6800000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 477
+    },
+    {
+      "events": 6900000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 478
+    },
+    {
+      "events": 7000000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 478
+    },
+    {
+      "events": 7100000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 478
+    },
+    {
+      "events": 7200000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 478
+    },
+    {
+      "events": 7300000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 478
+    },
+    {
+      "events": 7400000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 478
+    },
+    {
+      "events": 7500000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 478
+    },
+    {
+      "events": 7600000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 478
+    },
+    {
+      "events": 7700000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 102,
+      "template_only": 283,
+      "template_plus_source": 286,
+      "unique_full_fps": 478
+    },
+    {
+      "events": 7800000,
+      "fieldset_only": 91,
+      "new_full_fps_in_bucket": 2,
+      "new_templates_in_bucket": 1,
+      "source_plus_fieldset": 102,
+      "template_only": 284,
+      "template_plus_source": 287,
+      "unique_full_fps": 480
+    },
+    {
+      "events": 7900000,
+      "fieldset_only": 94,
+      "new_full_fps_in_bucket": 133,
+      "new_templates_in_bucket": 131,
+      "source_plus_fieldset": 105,
+      "template_only": 415,
+      "template_plus_source": 418,
+      "unique_full_fps": 613
+    },
+    {
+      "events": 8000000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 2,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 415,
+      "template_plus_source": 418,
+      "unique_full_fps": 615
+    },
+    {
+      "events": 8100000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 415,
+      "template_plus_source": 418,
+      "unique_full_fps": 615
+    },
+    {
+      "events": 8200000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 415,
+      "template_plus_source": 418,
+      "unique_full_fps": 615
+    },
+    {
+      "events": 8300000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 415,
+      "template_plus_source": 418,
+      "unique_full_fps": 615
+    },
+    {
+      "events": 8400000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 415,
+      "template_plus_source": 418,
+      "unique_full_fps": 615
+    },
+    {
+      "events": 8500000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 415,
+      "template_plus_source": 418,
+      "unique_full_fps": 615
+    },
+    {
+      "events": 8600000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 415,
+      "template_plus_source": 418,
+      "unique_full_fps": 615
+    },
+    {
+      "events": 8700000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 415,
+      "template_plus_source": 418,
+      "unique_full_fps": 615
+    },
+    {
+      "events": 8800000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 415,
+      "template_plus_source": 418,
+      "unique_full_fps": 615
+    },
+    {
+      "events": 8900000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 415,
+      "template_plus_source": 418,
+      "unique_full_fps": 615
+    },
+    {
+      "events": 9000000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 415,
+      "template_plus_source": 418,
+      "unique_full_fps": 615
+    },
+    {
+      "events": 9100000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 415,
+      "template_plus_source": 418,
+      "unique_full_fps": 615
+    },
+    {
+      "events": 9200000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 1,
+      "source_plus_fieldset": 107,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 616
+    },
+    {
+      "events": 9300000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 616
+    },
+    {
+      "events": 9400000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 616
+    },
+    {
+      "events": 9500000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 616
+    },
+    {
+      "events": 9600000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 616
+    },
+    {
+      "events": 9700000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 616
+    },
+    {
+      "events": 9800000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 616
+    },
+    {
+      "events": 9900000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 616
+    },
+    {
+      "events": 10000000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 616
+    },
+    {
+      "events": 10100000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 616
+    },
+    {
+      "events": 10200000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 616
+    },
+    {
+      "events": 10300000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 616
+    },
+    {
+      "events": 10400000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 616
+    },
+    {
+      "events": 10500000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 616
+    },
+    {
+      "events": 10600000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 616
+    },
+    {
+      "events": 10700000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 616
+    },
+    {
+      "events": 10800000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 616
+    },
+    {
+      "events": 10900000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 616
+    },
+    {
+      "events": 11000000,
+      "fieldset_only": 96,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 107,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 616
+    },
+    {
+      "events": 11100000,
+      "fieldset_only": 98,
+      "new_full_fps_in_bucket": 2,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 109,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 618
+    },
+    {
+      "events": 11200000,
+      "fieldset_only": 98,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 109,
+      "template_only": 416,
+      "template_plus_source": 419,
+      "unique_full_fps": 618
+    },
+    {
+      "events": 11300000,
+      "fieldset_only": 112,
+      "new_full_fps_in_bucket": 237,
+      "new_templates_in_bucket": 82,
+      "source_plus_fieldset": 124,
+      "template_only": 498,
+      "template_plus_source": 501,
+      "unique_full_fps": 855
+    },
+    {
+      "events": 11400000,
+      "fieldset_only": 112,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 124,
+      "template_only": 498,
+      "template_plus_source": 501,
+      "unique_full_fps": 855
+    },
+    {
+      "events": 11500000,
+      "fieldset_only": 118,
+      "new_full_fps_in_bucket": 24,
+      "new_templates_in_bucket": 16,
+      "source_plus_fieldset": 130,
+      "template_only": 514,
+      "template_plus_source": 517,
+      "unique_full_fps": 879
+    },
+    {
+      "events": 11600000,
+      "fieldset_only": 118,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 130,
+      "template_only": 514,
+      "template_plus_source": 517,
+      "unique_full_fps": 879
+    },
+    {
+      "events": 11700000,
+      "fieldset_only": 118,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 130,
+      "template_only": 514,
+      "template_plus_source": 517,
+      "unique_full_fps": 879
+    },
+    {
+      "events": 11800000,
+      "fieldset_only": 118,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 130,
+      "template_only": 514,
+      "template_plus_source": 517,
+      "unique_full_fps": 879
+    },
+    {
+      "events": 11900000,
+      "fieldset_only": 118,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 130,
+      "template_only": 514,
+      "template_plus_source": 517,
+      "unique_full_fps": 879
+    },
+    {
+      "events": 12000000,
+      "fieldset_only": 118,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 130,
+      "template_only": 514,
+      "template_plus_source": 517,
+      "unique_full_fps": 879
+    },
+    {
+      "events": 12100000,
+      "fieldset_only": 118,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 130,
+      "template_only": 514,
+      "template_plus_source": 517,
+      "unique_full_fps": 879
+    },
+    {
+      "events": 12200000,
+      "fieldset_only": 118,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 1,
+      "source_plus_fieldset": 130,
+      "template_only": 515,
+      "template_plus_source": 518,
+      "unique_full_fps": 880
+    },
+    {
+      "events": 12300000,
+      "fieldset_only": 118,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 130,
+      "template_only": 515,
+      "template_plus_source": 518,
+      "unique_full_fps": 880
+    },
+    {
+      "events": 12400000,
+      "fieldset_only": 118,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 130,
+      "template_only": 515,
+      "template_plus_source": 518,
+      "unique_full_fps": 880
+    },
+    {
+      "events": 12500000,
+      "fieldset_only": 118,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 130,
+      "template_only": 515,
+      "template_plus_source": 518,
+      "unique_full_fps": 880
+    },
+    {
+      "events": 12600000,
+      "fieldset_only": 118,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 130,
+      "template_only": 515,
+      "template_plus_source": 518,
+      "unique_full_fps": 881
+    },
+    {
+      "events": 12700000,
+      "fieldset_only": 118,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 130,
+      "template_only": 515,
+      "template_plus_source": 518,
+      "unique_full_fps": 881
+    },
+    {
+      "events": 12800000,
+      "fieldset_only": 118,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 130,
+      "template_only": 515,
+      "template_plus_source": 518,
+      "unique_full_fps": 881
+    },
+    {
+      "events": 12900000,
+      "fieldset_only": 118,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 130,
+      "template_only": 515,
+      "template_plus_source": 518,
+      "unique_full_fps": 881
+    },
+    {
+      "events": 13000000,
+      "fieldset_only": 118,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 130,
+      "template_only": 515,
+      "template_plus_source": 518,
+      "unique_full_fps": 881
+    },
+    {
+      "events": 13100000,
+      "fieldset_only": 118,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 130,
+      "template_only": 515,
+      "template_plus_source": 518,
+      "unique_full_fps": 881
+    },
+    {
+      "events": 13200000,
+      "fieldset_only": 118,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 130,
+      "template_only": 515,
+      "template_plus_source": 518,
+      "unique_full_fps": 881
+    },
+    {
+      "events": 13300000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 2,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 515,
+      "template_plus_source": 518,
+      "unique_full_fps": 883
+    },
+    {
+      "events": 13400000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 3,
+      "new_templates_in_bucket": 2,
+      "source_plus_fieldset": 132,
+      "template_only": 517,
+      "template_plus_source": 520,
+      "unique_full_fps": 886
+    },
+    {
+      "events": 13500000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 517,
+      "template_plus_source": 520,
+      "unique_full_fps": 886
+    },
+    {
+      "events": 13600000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 517,
+      "template_plus_source": 520,
+      "unique_full_fps": 886
+    },
+    {
+      "events": 13700000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 517,
+      "template_plus_source": 520,
+      "unique_full_fps": 886
+    },
+    {
+      "events": 13800000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 517,
+      "template_plus_source": 520,
+      "unique_full_fps": 886
+    },
+    {
+      "events": 13900000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 517,
+      "template_plus_source": 520,
+      "unique_full_fps": 886
+    },
+    {
+      "events": 14000000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 517,
+      "template_plus_source": 520,
+      "unique_full_fps": 886
+    },
+    {
+      "events": 14100000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 1,
+      "source_plus_fieldset": 132,
+      "template_only": 518,
+      "template_plus_source": 521,
+      "unique_full_fps": 887
+    },
+    {
+      "events": 14200000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 518,
+      "template_plus_source": 521,
+      "unique_full_fps": 887
+    },
+    {
+      "events": 14300000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 518,
+      "template_plus_source": 521,
+      "unique_full_fps": 887
+    },
+    {
+      "events": 14400000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 518,
+      "template_plus_source": 521,
+      "unique_full_fps": 887
+    },
+    {
+      "events": 14500000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 518,
+      "template_plus_source": 521,
+      "unique_full_fps": 887
+    },
+    {
+      "events": 14600000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 518,
+      "template_plus_source": 521,
+      "unique_full_fps": 887
+    },
+    {
+      "events": 14700000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 518,
+      "template_plus_source": 521,
+      "unique_full_fps": 887
+    },
+    {
+      "events": 14800000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 518,
+      "template_plus_source": 521,
+      "unique_full_fps": 887
+    },
+    {
+      "events": 14900000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 518,
+      "template_plus_source": 521,
+      "unique_full_fps": 887
+    },
+    {
+      "events": 15000000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 518,
+      "template_plus_source": 521,
+      "unique_full_fps": 887
+    },
+    {
+      "events": 15100000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 518,
+      "template_plus_source": 521,
+      "unique_full_fps": 887
+    },
+    {
+      "events": 15200000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 518,
+      "template_plus_source": 521,
+      "unique_full_fps": 887
+    },
+    {
+      "events": 15300000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 518,
+      "template_plus_source": 521,
+      "unique_full_fps": 887
+    },
+    {
+      "events": 15400000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 518,
+      "template_plus_source": 521,
+      "unique_full_fps": 887
+    },
+    {
+      "events": 15500000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 1,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 888
+    },
+    {
+      "events": 15600000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 888
+    },
+    {
+      "events": 15700000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 888
+    },
+    {
+      "events": 15800000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 888
+    },
+    {
+      "events": 15900000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 888
+    },
+    {
+      "events": 16000000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 888
+    },
+    {
+      "events": 16100000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 888
+    },
+    {
+      "events": 16200000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 888
+    },
+    {
+      "events": 16300000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 888
+    },
+    {
+      "events": 16400000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 16,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 904
+    },
+    {
+      "events": 16500000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 904
+    },
+    {
+      "events": 16600000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 904
+    },
+    {
+      "events": 16700000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 904
+    },
+    {
+      "events": 16800000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 904
+    },
+    {
+      "events": 16900000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 904
+    },
+    {
+      "events": 17000000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 904
+    },
+    {
+      "events": 17100000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 904
+    },
+    {
+      "events": 17200000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 904
+    },
+    {
+      "events": 17300000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 904
+    },
+    {
+      "events": 17400000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 904
+    },
+    {
+      "events": 17500000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 519,
+      "template_plus_source": 522,
+      "unique_full_fps": 904
+    },
+    {
+      "events": 17600000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 1,
+      "source_plus_fieldset": 132,
+      "template_only": 520,
+      "template_plus_source": 523,
+      "unique_full_fps": 905
+    },
+    {
+      "events": 17700000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 520,
+      "template_plus_source": 523,
+      "unique_full_fps": 905
+    },
+    {
+      "events": 17800000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 520,
+      "template_plus_source": 523,
+      "unique_full_fps": 905
+    },
+    {
+      "events": 17900000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 520,
+      "template_plus_source": 523,
+      "unique_full_fps": 905
+    },
+    {
+      "events": 18000000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 520,
+      "template_plus_source": 523,
+      "unique_full_fps": 905
+    },
+    {
+      "events": 18100000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 520,
+      "template_plus_source": 523,
+      "unique_full_fps": 905
+    },
+    {
+      "events": 18200000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 520,
+      "template_plus_source": 523,
+      "unique_full_fps": 905
+    },
+    {
+      "events": 18300000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 520,
+      "template_plus_source": 523,
+      "unique_full_fps": 905
+    },
+    {
+      "events": 18400000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 520,
+      "template_plus_source": 523,
+      "unique_full_fps": 905
+    },
+    {
+      "events": 18500000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 520,
+      "template_plus_source": 523,
+      "unique_full_fps": 905
+    },
+    {
+      "events": 18600000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 1,
+      "source_plus_fieldset": 132,
+      "template_only": 521,
+      "template_plus_source": 524,
+      "unique_full_fps": 906
+    },
+    {
+      "events": 18700000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 521,
+      "template_plus_source": 524,
+      "unique_full_fps": 906
+    },
+    {
+      "events": 18800000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 521,
+      "template_plus_source": 524,
+      "unique_full_fps": 906
+    },
+    {
+      "events": 18900000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 521,
+      "template_plus_source": 524,
+      "unique_full_fps": 906
+    },
+    {
+      "events": 19000000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 521,
+      "template_plus_source": 524,
+      "unique_full_fps": 906
+    },
+    {
+      "events": 19100000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 521,
+      "template_plus_source": 524,
+      "unique_full_fps": 906
+    },
+    {
+      "events": 19200000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 521,
+      "template_plus_source": 524,
+      "unique_full_fps": 906
+    },
+    {
+      "events": 19300000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 521,
+      "template_plus_source": 524,
+      "unique_full_fps": 906
+    },
+    {
+      "events": 19400000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 521,
+      "template_plus_source": 524,
+      "unique_full_fps": 906
+    },
+    {
+      "events": 19500000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 521,
+      "template_plus_source": 524,
+      "unique_full_fps": 906
+    },
+    {
+      "events": 19600000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 521,
+      "template_plus_source": 524,
+      "unique_full_fps": 906
+    },
+    {
+      "events": 19700000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 521,
+      "template_plus_source": 524,
+      "unique_full_fps": 906
+    },
+    {
+      "events": 19800000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 521,
+      "template_plus_source": 524,
+      "unique_full_fps": 906
+    },
+    {
+      "events": 19900000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 521,
+      "template_plus_source": 524,
+      "unique_full_fps": 906
+    },
+    {
+      "events": 20000000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 521,
+      "template_plus_source": 524,
+      "unique_full_fps": 906
+    },
+    {
+      "events": 20100000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 521,
+      "template_plus_source": 524,
+      "unique_full_fps": 906
+    },
+    {
+      "events": 20200000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 521,
+      "template_plus_source": 524,
+      "unique_full_fps": 906
+    },
+    {
+      "events": 20300000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 521,
+      "template_plus_source": 524,
+      "unique_full_fps": 906
+    },
+    {
+      "events": 20400000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 521,
+      "template_plus_source": 524,
+      "unique_full_fps": 906
+    },
+    {
+      "events": 20500000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 1,
+      "source_plus_fieldset": 132,
+      "template_only": 522,
+      "template_plus_source": 525,
+      "unique_full_fps": 907
+    },
+    {
+      "events": 20600000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 522,
+      "template_plus_source": 525,
+      "unique_full_fps": 907
+    },
+    {
+      "events": 20700000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 522,
+      "template_plus_source": 525,
+      "unique_full_fps": 907
+    },
+    {
+      "events": 20800000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 522,
+      "template_plus_source": 525,
+      "unique_full_fps": 907
+    },
+    {
+      "events": 20900000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 522,
+      "template_plus_source": 525,
+      "unique_full_fps": 907
+    },
+    {
+      "events": 21000000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 522,
+      "template_plus_source": 525,
+      "unique_full_fps": 907
+    },
+    {
+      "events": 21100000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 522,
+      "template_plus_source": 525,
+      "unique_full_fps": 907
+    },
+    {
+      "events": 21200000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 522,
+      "template_plus_source": 525,
+      "unique_full_fps": 907
+    },
+    {
+      "events": 21300000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 522,
+      "template_plus_source": 525,
+      "unique_full_fps": 907
+    },
+    {
+      "events": 21400000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 522,
+      "template_plus_source": 525,
+      "unique_full_fps": 907
+    },
+    {
+      "events": 21500000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 522,
+      "template_plus_source": 525,
+      "unique_full_fps": 907
+    },
+    {
+      "events": 21600000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 522,
+      "template_plus_source": 525,
+      "unique_full_fps": 907
+    },
+    {
+      "events": 21700000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 522,
+      "template_plus_source": 525,
+      "unique_full_fps": 907
+    },
+    {
+      "events": 21800000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 522,
+      "template_plus_source": 525,
+      "unique_full_fps": 907
+    },
+    {
+      "events": 21900000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 522,
+      "template_plus_source": 525,
+      "unique_full_fps": 908
+    },
+    {
+      "events": 22000000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 522,
+      "template_plus_source": 525,
+      "unique_full_fps": 908
+    },
+    {
+      "events": 22100000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 1,
+      "source_plus_fieldset": 132,
+      "template_only": 523,
+      "template_plus_source": 526,
+      "unique_full_fps": 909
+    },
+    {
+      "events": 22200000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 523,
+      "template_plus_source": 526,
+      "unique_full_fps": 909
+    },
+    {
+      "events": 22300000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 1,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 22400000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 22500000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 22600000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 22700000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 22800000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 22900000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 23000000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 23100000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 23200000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 23300000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 23400000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 23500000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 23600000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 23700000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 23800000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 23900000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 24000000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 24100000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 24200000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 24300000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 24400000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 24500000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 24600000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 24700000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 910
+    },
+    {
+      "events": 24800000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 4,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 914
+    },
+    {
+      "events": 24900000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 914
+    },
+    {
+      "events": 25000000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 914
+    },
+    {
+      "events": 25100000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 524,
+      "template_plus_source": 527,
+      "unique_full_fps": 914
+    },
+    {
+      "events": 25200000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 1,
+      "source_plus_fieldset": 132,
+      "template_only": 525,
+      "template_plus_source": 528,
+      "unique_full_fps": 915
+    },
+    {
+      "events": 25300000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 525,
+      "template_plus_source": 528,
+      "unique_full_fps": 915
+    },
+    {
+      "events": 25400000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 525,
+      "template_plus_source": 528,
+      "unique_full_fps": 915
+    },
+    {
+      "events": 25500000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 525,
+      "template_plus_source": 528,
+      "unique_full_fps": 915
+    },
+    {
+      "events": 25600000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 525,
+      "template_plus_source": 528,
+      "unique_full_fps": 915
+    },
+    {
+      "events": 25700000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 525,
+      "template_plus_source": 528,
+      "unique_full_fps": 915
+    },
+    {
+      "events": 25800000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 525,
+      "template_plus_source": 528,
+      "unique_full_fps": 915
+    },
+    {
+      "events": 25900000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 525,
+      "template_plus_source": 528,
+      "unique_full_fps": 915
+    },
+    {
+      "events": 26000000,
+      "fieldset_only": 120,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 132,
+      "template_only": 525,
+      "template_plus_source": 528,
+      "unique_full_fps": 915
+    },
+    {
+      "events": 26100000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 6,
+      "new_templates_in_bucket": 3,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 26200000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 26300000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 26400000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 26500000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 26600000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 26700000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 26800000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 26900000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 27000000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 27100000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 27200000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 27300000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 27400000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 27500000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 27600000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 27700000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 27800000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 27900000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 28000000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 28100000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 28200000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 28300000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 28400000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 28500000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 28600000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 28700000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 28800000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 28900000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 29000000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 29100000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 29200000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 29300000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 29400000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 29500000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 921
+    },
+    {
+      "events": 29600000,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 1,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 922
+    },
+    {
+      "events": 29665099,
+      "fieldset_only": 122,
+      "new_full_fps_in_bucket": 0,
+      "new_templates_in_bucket": 0,
+      "source_plus_fieldset": 135,
+      "template_only": 528,
+      "template_plus_source": 532,
+      "unique_full_fps": 922
+    }
+  ],
+  "post_warmup": {
+    "events": 27544997,
+    "full_key_hit_rate": 0.99985,
+    "release_hours": 24.0,
+    "template_hit_rate": 0.999946,
+    "warmup_hours": 24.0
+  },
+  "records_by_body_kind": {
+    "empty": 14398305,
+    "structured": 615647,
+    "text": 14651147
+  },
+  "records_total": 29665099,
+  "scrubbing": {
+    "detectors_run": [
+      "email",
+      "ip_literal",
+      "luhn_pan",
+      "secret_prefix",
+      "secret_kv",
+      "high_entropy"
+    ],
+    "kept_templates": 419,
+    "promoted_tokens": 3,
+    "promotions_by_reason": {
+      "high_entropy": 3
+    },
+    "raw_drain_clusters": 432,
+    "withheld_singletons": 13
+  },
+  "services": {
+    "accounting": 137233,
+    "ad": 475687,
+    "cart": 9099004,
+    "checkout": 1511624,
+    "currency": 1166552,
+    "email": 68664,
+    "flagd": 1458679,
+    "fraud-detection": 131051,
+    "frontend": 646,
+    "frontend-proxy": 2747958,
+    "kafka": 1848466,
+    "load-generator": 2118942,
+    "payment": 274064,
+    "product-catalog": 5268856,
+    "product-reviews": 2053532,
+    "quote": 343306,
+    "rca-v10-controller": 30,
+    "recommendation": 412666,
+    "shipping": 548139
+  },
+  "services_count": 19,
+  "unique_fingerprints": 922,
+  "widening": {
+    "auto_carried_widenings": 69,
+    "forced_re_decisions": 130,
+    "raw_transitions": 199,
+    "templates_awaiting_approval": 57,
+    "widening_events": 154
+  },
+  "window": {
+    "end_iso": "2026-12-21T16:56:40.722315Z",
+    "index": "logs-generic.otel-*",
+    "start_iso": "2026-12-07T16:56:40.722315Z"
+  }
+}

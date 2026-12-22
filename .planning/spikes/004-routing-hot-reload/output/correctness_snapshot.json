@@ -1,0 +1,108 @@
+{
+ "mode": "correctness",
+ "arm": "snapshot",
+ "rows": 1000,
+ "mutant": null,
+ "oracle_mutant": false,
+ "no_swaps": false,
+ "image": "docker.elastic.co/logstash/logstash:9.5.2",
+ "run": {
+  "status": "OK",
+  "reason": null,
+  "eps_in": 28764.9,
+  "events": {
+   "out": 133755,
+   "duration_in_millis": 8230,
+   "filtered": 204000,
+   "in": 204000,
+   "queue_push_duration_in_millis": 5898
+  },
+  "filters": {
+   "stamp": {
+    "events_in": 133755,
+    "us_per_event": 2.512
+   },
+   "probe_start": {
+    "events_in": 204000,
+    "us_per_event": 2.118
+   },
+   "actions": {
+    "events_in": 171954,
+    "us_per_event": 2.268
+   },
+   "probe_end": {
+    "events_in": 204000,
+    "us_per_event": 3.049
+   },
+   "shadow_record": {
+    "events_in": 15989,
+    "us_per_event": 6.817
+   },
+   "lookup": {
+    "events_in": 204000,
+    "us_per_event": 11.873
+   },
+   "action_drop": {
+    "events_in": 16057,
+    "us_per_event": 3.861
+   }
+  },
+  "swaps": [],
+  "seconds": 23.2,
+  "snapshot_log": [
+   "h4 snapshot: registered, seq 1"
+  ],
+  "errors": []
+ },
+ "result": {
+  "checks": {
+   "lookup": {
+    "checked": 144887,
+    "failed": 0,
+    "examples": [],
+    "verdict": "PASS"
+   },
+   "routing": {
+    "checked": 64166,
+    "failed": 0,
+    "examples": [],
+    "duplicates": 0,
+    "verdict": "PASS"
+   },
+   "drop": {
+    "checked": 16057,
+    "failed": 0,
+    "examples": [],
+    "verdict": "PASS"
+   },
+   "sample": {
+    "checked": 55000,
+    "failed": 0,
+    "examples": [],
+    "verdict": "PASS"
+   },
+   "redact": {
+    "checked": 52788,
+    "failed": 0,
+    "examples": [],
+    "verdict": "PASS"
+   },
+   "shadow": {
+    "checked": 15989,
+    "failed": 0,
+    "examples": [],
+    "verdict": "PASS"
+   }
+  },
+  "events_per_flow": {
+   "restricted": 52788,
+   "debug": 55000,
+   "holding": 15297,
+   "noise": 16057,
+   "shadow_drop": 15989,
+   "cold": 25525,
+   "ops": 12212,
+   "access": 11132
+  }
+ }
+}

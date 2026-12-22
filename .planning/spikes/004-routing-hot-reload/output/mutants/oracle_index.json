@@ -1,0 +1,129 @@
+{
+ "mode": "correctness",
+ "arm": "snapshot",
+ "rows": 1000,
+ "mutant": null,
+ "oracle_mutant": true,
+ "no_swaps": false,
+ "image": "docker.elastic.co/logstash/logstash:9.5.2",
+ "run": {
+  "status": "OK",
+  "reason": null,
+  "eps_in": 28068.0,
+  "events": {
+   "filtered": 204000,
+   "queue_push_duration_in_millis": 6416,
+   "out": 133755,
+   "duration_in_millis": 8117,
+   "in": 204000
+  },
+  "filters": {
+   "probe_start": {
+    "events_in": 204000,
+    "us_per_event": 1.608
+   },
+   "actions": {
+    "events_in": 171954,
+    "us_per_event": 1.605
+   },
+   "shadow_record": {
+    "events_in": 15989,
+    "us_per_event": 5.504
+   },
+   "lookup": {
+    "events_in": 204000,
+    "us_per_event": 10.005
+   },
+   "stamp": {
+    "events_in": 133755,
+    "us_per_event": 1.66
+   },
+   "action_drop": {
+    "events_in": 16057,
+    "us_per_event": 2.803
+   },
+   "probe_end": {
+    "events_in": 204000,
+    "us_per_event": 2.593
+   }
+  },
+  "swaps": [],
+  "seconds": 20.7,
+  "snapshot_log": [
+   "h4 snapshot: registered, seq 1"
+  ],
+  "errors": []
+ },
+ "result": {
+  "checks": {
+   "lookup": {
+    "checked": 144887,
+    "failed": 0,
+    "examples": [],
+    "verdict": "PASS"
+   },
+   "routing": {
+    "checked": 64166,
+    "failed": 12212,
+    "examples": [
+     {
+      "n": 16,
+      "why": "es=logs-ops archive=None want logs-ops-WRONG/None"
+     },
+     {
+      "n": 24,
+      "why": "es=logs-ops archive=None want logs-ops-WRONG/None"
+     },
+     {
+      "n": 29,
+      "why": "es=logs-ops archive=None want logs-ops-WRONG/None"
+     },
+     {
+      "n": 58,
+      "why": "es=logs-ops archive=None want logs-ops-WRONG/None"
+     },
+     {
+      "n": 65,
+      "why": "es=logs-ops archive=None want logs-ops-WRONG/None"
+     }
+    ],
+    "duplicates": 0,
+    "verdict": "FAIL"
+   },
+   "drop": {
+    "checked": 16057,
+    "failed": 0,
+    "examples": [],
+    "verdict": "PASS"
+   },
+   "sample": {
+    "checked": 55000,
+    "failed": 0,
+    "examples": [],
+    "verdict": "PASS"
+   },
+   "redact": {
+    "checked": 52788,
+    "failed": 0,
+    "examples": [],
+    "verdict": "PASS"
+   },
+   "shadow": {
+    "checked": 15989,
+    "failed": 0,
+    "examples": [],
+    "verdict": "PASS"
+   }
+  },
+  "events_per_flow": {
+   "restricted": 52788,
+   "debug": 55000,
+   "holding": 15297,
+   "noise": 16057,
+   "shadow_drop": 15989,
+   "cold": 25525,
+   "ops": 12212,
+   "access": 11132
+  }
+ }
+}

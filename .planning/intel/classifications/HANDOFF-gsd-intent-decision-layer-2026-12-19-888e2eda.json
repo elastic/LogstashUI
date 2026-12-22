@@ -1,0 +1,34 @@
+{
+  "source_path": "/Users/michaelalbert/Documents/Claude/Projects/LogstashUI-otel/.planning/HANDOFF-gsd-intent-decision-layer-2026-12-19.md",
+  "type": "ADR",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Handoff to GSD (Gemini CLI): intent decision layer, fresh planning start",
+  "summary": "Handoff recording settled architectural decisions, spike evidence summaries, and open questions for fresh GSD planning of the LogstashUI intent decision layer.",
+  "scope": [
+    "intent decision layer",
+    "LogstashUI",
+    "Logstash",
+    "LogstashAgent",
+    "EIS inference",
+    "drain3 routing tree",
+    "fingerprint cache",
+    "flows",
+    "S3 archive",
+    "Elasticsearch"
+  ],
+  "cross_refs": [
+    ".planning/spikes/CONVENTIONS.md",
+    ".planning/ingest/manifest.yaml",
+    ".planning/ingest/design-snapshot-2026-12-19.md",
+    ".planning/spikes/003-decision-model-agreement/README.md",
+    ".planning/spikes/001-…/README.md",
+    "002-…/README.md",
+    ".planning/ingest/eis-decision-models-snapshot-2026-12-19.md",
+    "docs/intent-decision-layer-status.html",
+    "gsd-model-table.md"
+  ],
+  "locked": false,
+  "precedence": 0,
+  "notes": ""
+}

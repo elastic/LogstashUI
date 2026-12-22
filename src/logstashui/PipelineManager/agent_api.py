@@ -212,6 +212,82 @@ def _inbound_key_for_checkin(connection, raw_api_key: str, data: dict) -> dict:
     return {"inbound_api_key_encrypted": _encrypt_for_agent(raw_api_key, inbound_key)}
 
 
+def _opt_nonneg_int(value):
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        ival = int(value)
+    except (TypeError, ValueError):
+        return None
+    return ival if ival >= 0 else None
+
+
+def _decision_release_for_checkin(connection, raw_api_key: str, data: dict, updates: dict) -> dict:
+    """Process agent ``decision_release`` report and build check-in reply fields (D-08, SEC-01)."""
+    from PipelineManager.models import DecisionReleaseState
+
+    status_blob = data.get("status_blob")
+    reported = data.get("decision_release")
+    if reported is None and isinstance(status_blob, dict):
+        reported = status_blob.get("decision_release")
+
+    if isinstance(reported, dict):
+        updates["decision_release_status"] = reported
+        updates["decision_release_state"] = str(reported.get("state") or "")[:32]
+        updates["decision_live_seq"] = _opt_nonneg_int(reported.get("live_seq"))
+        updates["decision_pending_seq"] = _opt_nonneg_int(reported.get("pending_seq"))
+        updates["decision_failed_seq"] = _opt_nonneg_int(reported.get("failed_seq"))
+        updates["decision_release_error"] = str(reported.get("error") or "")
+        reported_fp = str(reported.get("signing_key_sha256") or "").strip().lower()
+    else:
+        reported_fp = str(data.get("decision_signing_key_sha256") or "").strip().lower()
+
+    state = (
+        DecisionReleaseState.objects.filter(pk=1)
+        .only("public_key", "public_key_sha256", "current_release_seq", "current_digest8")
+        .first()
+    )
+    if state is None:
+        return {
+            "target_decision_release_seq": None,
+            "target_decision_release_digest8": None,
+        }
+
+    reply = {
+        "target_decision_release_seq": (
+            state.current_release_seq if state.current_release_seq > 0 else None
+        ),
+        "target_decision_release_digest8": state.current_digest8 or None,
+    }
+
+    if not reported_fp:
+        reply["decision_signing_key_encrypted"] = _encrypt_for_agent(
+            raw_api_key, state.public_key
+        )
+        updates["decision_signing_key_mismatch"] = False
+        updates["decision_signing_key_mismatch_message"] = ""
+    elif reported_fp == state.public_key_sha256:
+        updates["decision_signing_key_sha256"] = reported_fp
+        updates["decision_signing_key_mismatch"] = False
+        updates["decision_signing_key_mismatch_message"] = ""
+    else:
+        updates["decision_signing_key_sha256"] = reported_fp[:64]
+        updates["decision_signing_key_mismatch"] = True
+        updates["decision_signing_key_mismatch_message"] = (
+            "Decision release signing key mismatch: agent pinned a different key "
+            "(signing_key_mismatch). Phase 1 has no in-place key rotation; "
+            "re-enroll the agent to adopt the current signing key."
+        )
+        logger.warning(
+            "Agent connection_id=%s reported signing_key_mismatch (reported=%s expected=%s)",
+            connection.pk,
+            reported_fp[:16],
+            state.public_key_sha256[:16],
+        )
+
+    return reply
+
+
 def _build_snmp_changes(connection, policy, raw_api_key, agent_snmp_pipelines, agent_snmp_keystore):
     """Compute the SNMP pipeline/keystore delta for this agent's networks.
 
@@ -522,6 +598,10 @@ def enroll(request):
                 + (f" instance_id={instance_id}" if instance_id else "")
             )
 
+            from PipelineManager.decision_layer import bundle_signer
+
+            release_state = bundle_signer.get_or_create_signing_state()
+
             response_body = {
                 "success": True,
                 "api_key": raw_api_key,
@@ -529,6 +609,14 @@ def enroll(request):
                 "policy_id": policy.id,
                 "connection_id": connection.id,
                 "policy_config": policy_config,
+                "decision_signing_key": release_state.public_key,
+                "decision_signing_key_sha256": release_state.public_key_sha256,
+                "target_decision_release_seq": (
+                    release_state.current_release_seq
+                    if release_state.current_release_seq > 0
+                    else None
+                ),
+                "target_decision_release_digest8": release_state.current_digest8 or None,
             }
             try:
                 cert_part = _sign_csr_if_present(data)
@@ -766,6 +854,10 @@ def check_in(request):
                 except (TypeError, ValueError):
                     pass
 
+        decision_reply = _decision_release_for_checkin(
+            connection, raw_api_key, data, updates
+        )
+
         # Validate only heartbeat fields; full_clean also validates unrelated
         # administrative settings and performs extra database lookups.
         for name, value in updates.items():
@@ -818,6 +910,7 @@ def check_in(request):
             "restart": should_restart,
             "desired_agent_version": connection.desired_agent_version,
             "managed_changes_available": managed_changes_available,
+            **decision_reply,
         }
 
         # Upgrade path: deliver the agent-API inbound key to agents enrolled before

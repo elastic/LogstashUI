@@ -1220,7 +1220,8 @@ def test_checkin_hot_path_queries_and_no_payload_logging(
         'inbound_api_key_sha256': hashlib.sha256(b'inbound-key').hexdigest(),
     }), content_type='application/json', HTTP_AUTHORIZATION=f'ApiKey {test_api_key}')
     with caplog.at_level('DEBUG', logger='PipelineManager.agent_api'):
-        with django_assert_num_queries(4):
+        # 5 queries: Connection+Policy, ApiKey, DecisionReleaseState, Connection UPDATE, SNMP Network
+        with django_assert_num_queries(5):
             response = check_in(request)
     assert response.status_code == 200
     assert 'payload-must-not-be-logged' not in caplog.text

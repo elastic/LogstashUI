@@ -1,0 +1,129 @@
+{
+ "mode": "correctness",
+ "arm": "snapshot",
+ "rows": 1000,
+ "mutant": "no_shadow_guard",
+ "oracle_mutant": false,
+ "no_swaps": false,
+ "image": "docker.elastic.co/logstash/logstash:9.5.2",
+ "run": {
+  "status": "OK",
+  "reason": null,
+  "eps_in": 27499.6,
+  "events": {
+   "in": 204000,
+   "out": 117766,
+   "duration_in_millis": 8705,
+   "queue_push_duration_in_millis": 6558,
+   "filtered": 204000
+  },
+  "filters": {
+   "shadow_record": {
+    "events_in": 0,
+    "us_per_event": null
+   },
+   "stamp": {
+    "events_in": 117766,
+    "us_per_event": 2.675
+   },
+   "action_drop": {
+    "events_in": 32046,
+    "us_per_event": 1.747
+   },
+   "actions": {
+    "events_in": 171954,
+    "us_per_event": 2.547
+   },
+   "lookup": {
+    "events_in": 204000,
+    "us_per_event": 11.725
+   },
+   "probe_start": {
+    "events_in": 204000,
+    "us_per_event": 2.539
+   },
+   "probe_end": {
+    "events_in": 204000,
+    "us_per_event": 3.931
+   }
+  },
+  "swaps": [],
+  "seconds": 21.2,
+  "snapshot_log": [
+   "h4 snapshot: registered, seq 1"
+  ],
+  "errors": []
+ },
+ "result": {
+  "checks": {
+   "lookup": {
+    "checked": 128898,
+    "failed": 0,
+    "examples": [],
+    "verdict": "PASS"
+   },
+   "routing": {
+    "checked": 64166,
+    "failed": 0,
+    "examples": [],
+    "duplicates": 0,
+    "verdict": "PASS"
+   },
+   "drop": {
+    "checked": 16057,
+    "failed": 0,
+    "examples": [],
+    "verdict": "PASS"
+   },
+   "sample": {
+    "checked": 55000,
+    "failed": 0,
+    "examples": [],
+    "verdict": "PASS"
+   },
+   "redact": {
+    "checked": 52788,
+    "failed": 0,
+    "examples": [],
+    "verdict": "PASS"
+   },
+   "shadow": {
+    "checked": 15989,
+    "failed": 15989,
+    "examples": [
+     {
+      "n": 9,
+      "why": "shadow flow acted: delivered to None"
+     },
+     {
+      "n": 28,
+      "why": "shadow flow acted: delivered to None"
+     },
+     {
+      "n": 37,
+      "why": "shadow flow acted: delivered to None"
+     },
+     {
+      "n": 100,
+      "why": "shadow flow acted: delivered to None"
+     },
+     {
+      "n": 102,
+      "why": "shadow flow acted: delivered to None"
+     }
+    ],
+    "verdict": "FAIL"
+   }
+  },
+  "events_per_flow": {
+   "restricted": 52788,
+   "debug": 55000,
+   "holding": 15297,
+   "noise": 16057,
+   "shadow_drop": 15989,
+   "cold": 25525,
+   "ops": 12212,
+   "access": 11132
+  }
+ }
+}

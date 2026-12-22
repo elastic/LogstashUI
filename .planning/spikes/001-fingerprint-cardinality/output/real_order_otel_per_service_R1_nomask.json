@@ -1,0 +1,269 @@
+{
+ "inputs": [
+  "otel_accounting.jsonl.gz",
+  "otel_ad.jsonl.gz",
+  "otel_cart.jsonl.gz",
+  "otel_checkout.jsonl.gz",
+  "otel_currency.jsonl.gz",
+  "otel_email.jsonl.gz",
+  "otel_fraud-detection.jsonl.gz",
+  "otel_frontend-proxy.jsonl.gz",
+  "otel_kafka.jsonl.gz",
+  "otel_load-generator.jsonl.gz",
+  "otel_payment.jsonl.gz",
+  "otel_product-catalog.jsonl.gz",
+  "otel_product-reviews.jsonl.gz",
+  "otel_quote.jsonl.gz",
+  "otel_recommendation.jsonl.gz",
+  "otel_shipping.jsonl.gz"
+ ],
+ "masking": false,
+ "release_hours": 1.0,
+ "warmup_hours": 24.0,
+ "events": 14647783,
+ "span_days": 14.0,
+ "sources": 16,
+ "top_sources_by_events": [
+  [
+   "otel:frontend-proxy",
+   2748920
+  ],
+  [
+   "otel:product-catalog",
+   2614977
+  ],
+  [
+   "otel:load-generator",
+   2118965
+  ],
+  [
+   "otel:kafka",
+   1848057
+  ],
+  [
+   "otel:product-reviews",
+   1433804
+  ]
+ ],
+ "distinct_fingerprints": 773,
+ "fingerprints_per_source": [
+  [
+   "otel:load-generator",
+   278
+  ],
+  [
+   "otel:frontend-proxy",
+   151
+  ],
+  [
+   "otel:kafka",
+   137
+  ],
+  [
+   "otel:product-reviews",
+   89
+  ],
+  [
+   "otel:checkout",
+   34
+  ],
+  [
+   "otel:recommendation",
+   31
+  ],
+  [
+   "otel:cart",
+   16
+  ],
+  [
+   "otel:shipping",
+   13
+  ]
+ ],
+ "template_generalizations": 643,
+ "post_warmup_hit_rate_pct": 99.993,
+ "max_new_fp_one_source_one_hour_post_warmup": [
+  "otel:load-generator",
+  90
+ ],
+ "heaps_slope_second_half": 0.308,
+ "heaps_slope_all": 0.303,
+ "curve_points": 2931,
+ "new_fp_per_day": [
+  509,
+  16,
+  5,
+  27,
+  8,
+  11,
+  13,
+  154,
+  10,
+  4,
+  6,
+  3,
+  4,
+  3
+ ],
+ "template_generalizations_per_day": [
+  310,
+  35,
+  7,
+  44,
+  20,
+  14,
+  37,
+  85,
+  23,
+  6,
+  27,
+  7,
+  14,
+  14
+ ],
+ "established_hours": 72.0,
+ "established_sources_hit_rate_pct": 99.993,
+ "established_sources_new_fp_total": 243,
+ "established_source_days": 175.99,
+ "established_sources_new_fp_per_source_day": 1.381,
+ "established_sources_new_fp_per_day": 22.09,
+ "established_sources_max_new_fp_one_source_one_hour": [
+  "otel:load-generator",
+  90
+ ],
+ "per_source": [
+  [
+   "otel:load-generator",
+   2118965,
+   278,
+   127,
+   90
+  ],
+  [
+   "otel:frontend-proxy",
+   2748920,
+   151,
+   353,
+   7
+  ],
+  [
+   "otel:kafka",
+   1848057,
+   137,
+   95,
+   1
+  ],
+  [
+   "otel:product-reviews",
+   1433804,
+   89,
+   5,
+   2
+  ],
+  [
+   "otel:checkout",
+   825555,
+   34,
+   6,
+   1
+  ],
+  [
+   "otel:recommendation",
+   203880,
+   31,
+   52,
+   1
+  ],
+  [
+   "otel:cart",
+   1300190,
+   16,
+   0,
+   7
+  ],
+  [
+   "otel:shipping",
+   410674,
+   13,
+   1,
+   0
+  ],
+  [
+   "otel:product-catalog",
+   2614977,
+   7,
+   2,
+   1
+  ],
+  [
+   "otel:ad",
+   205928,
+   5,
+   1,
+   0
+  ],
+  [
+   "otel:currency",
+   388689,
+   3,
+   0,
+   0
+  ],
+  [
+   "otel:payment",
+   273771,
+   3,
+   0,
+   0
+  ],
+  [
+   "otel:accounting",
+   68572,
+   3,
+   0,
+   0
+  ],
+  [
+   "otel:quote",
+   68621,
+   1,
+   0,
+   0
+  ],
+  [
+   "otel:email",
+   68619,
+   1,
+   0,
+   0
+  ],
+  [
+   "otel:fraud-detection",
+   68561,
+   1,
+   1,
+   0
+  ]
+ ],
+ "per_source_columns": [
+  "source",
+  "events",
+  "fingerprints",
+  "generalizations",
+  "max_new_fp_one_hour_post_warmup"
+ ],
+ "established_sources_generalizations_total": 291,
+ "established_sources_decision_events_per_source_day": 3.034,
+ "max_decision_events_one_source_one_hour_post_warmup": [
+  "otel:load-generator",
+  115
+ ],
+ "established_sources_max_decision_events_one_source_one_hour": [
+  "otel:load-generator",
+  115
+ ],
+ "H1_counting_generalizations(R10)": "FAIL",
+ "H1_hit_rate_pass(>=99%)": true,
+ "H1_new_fp_rate_pass(<=20/h/source)": false,
+ "H1": "FAIL"
+}

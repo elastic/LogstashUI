@@ -1,0 +1,2900 @@
+{
+  "spike": "001",
+  "idea": "intent-decision-layer",
+  "name": "fingerprint-cardinality",
+  "verdict": "VALIDATED",
+  "criteria": {
+    "post_warmup_hit_rate_threshold_pct": 99.0,
+    "post_warmup_hit_rate_achieved_pct": 99.977,
+    "hit_rate_pass": true,
+    "max_new_fp_per_hour_threshold": 20,
+    "max_new_fp_per_hour_observed": {
+      "linux-syslog": 2,
+      "apache-web": 1,
+      "hdfs-storage": 0
+    },
+    "avg_new_fp_per_hour_observed": {
+      "linux-syslog": 0.09,
+      "apache-web": 0.01,
+      "hdfs-storage": 0.0
+    },
+    "fp_rate_pass": true
+  },
+  "totals": {
+    "total_hours": 168,
+    "total_events": 108652,
+    "post_warmup_events": 91516,
+    "cumulative_distinct_fingerprints": 156,
+    "per_source_fingerprints": {
+      "linux-syslog": 131,
+      "apache-web": 8,
+      "hdfs-storage": 17
+    }
+  },
+  "hourly_metrics": [
+    {
+      "hour": 0,
+      "timestamp": "2026-12-01T00:00:00",
+      "events": 270,
+      "hits": 219,
+      "misses": 51,
+      "hit_rate_pct": 81.11,
+      "cumulative_events": 270,
+      "cumulative_fingerprints": 37,
+      "new_fingerprints_total": 37,
+      "new_fps_by_source": {
+        "linux-syslog": 25,
+        "apache-web": 4,
+        "hdfs-storage": 8
+      }
+    },
+    {
+      "hour": 1,
+      "timestamp": "2026-12-01T01:00:00",
+      "events": 269,
+      "hits": 248,
+      "misses": 21,
+      "hit_rate_pct": 92.19,
+      "cumulative_events": 539,
+      "cumulative_fingerprints": 50,
+      "new_fingerprints_total": 13,
+      "new_fps_by_source": {
+        "linux-syslog": 11,
+        "apache-web": 1,
+        "hdfs-storage": 1
+      }
+    },
+    {
+      "hour": 2,
+      "timestamp": "2026-12-01T02:00:00",
+      "events": 268,
+      "hits": 257,
+      "misses": 11,
+      "hit_rate_pct": 95.9,
+      "cumulative_events": 807,
+      "cumulative_fingerprints": 59,
+      "new_fingerprints_total": 9,
+      "new_fps_by_source": {
+        "linux-syslog": 8,
+        "apache-web": 0,
+        "hdfs-storage": 1
+      }
+    },
+    {
+      "hour": 3,
+      "timestamp": "2026-12-01T03:00:00",
+      "events": 425,
+      "hits": 419,
+      "misses": 6,
+      "hit_rate_pct": 98.59,
+      "cumulative_events": 1232,
+      "cumulative_fingerprints": 63,
+      "new_fingerprints_total": 4,
+      "new_fps_by_source": {
+        "linux-syslog": 3,
+        "apache-web": 0,
+        "hdfs-storage": 1
+      }
+    },
+    {
+      "hour": 4,
+      "timestamp": "2026-12-01T04:00:00",
+      "events": 506,
+      "hits": 499,
+      "misses": 7,
+      "hit_rate_pct": 98.62,
+      "cumulative_events": 1738,
+      "cumulative_fingerprints": 69,
+      "new_fingerprints_total": 6,
+      "new_fps_by_source": {
+        "linux-syslog": 5,
+        "apache-web": 1,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 5,
+      "timestamp": "2026-12-01T05:00:00",
+      "events": 557,
+      "hits": 550,
+      "misses": 7,
+      "hit_rate_pct": 98.74,
+      "cumulative_events": 2295,
+      "cumulative_fingerprints": 72,
+      "new_fingerprints_total": 3,
+      "new_fps_by_source": {
+        "linux-syslog": 3,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 6,
+      "timestamp": "2026-12-01T06:00:00",
+      "events": 723,
+      "hits": 715,
+      "misses": 8,
+      "hit_rate_pct": 98.89,
+      "cumulative_events": 3018,
+      "cumulative_fingerprints": 80,
+      "new_fingerprints_total": 8,
+      "new_fps_by_source": {
+        "linux-syslog": 5,
+        "apache-web": 0,
+        "hdfs-storage": 3
+      }
+    },
+    {
+      "hour": 7,
+      "timestamp": "2026-12-01T07:00:00",
+      "events": 805,
+      "hits": 798,
+      "misses": 7,
+      "hit_rate_pct": 99.13,
+      "cumulative_events": 3823,
+      "cumulative_fingerprints": 85,
+      "new_fingerprints_total": 5,
+      "new_fps_by_source": {
+        "linux-syslog": 5,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 8,
+      "timestamp": "2026-12-01T08:00:00",
+      "events": 986,
+      "hits": 981,
+      "misses": 5,
+      "hit_rate_pct": 99.49,
+      "cumulative_events": 4809,
+      "cumulative_fingerprints": 90,
+      "new_fingerprints_total": 5,
+      "new_fps_by_source": {
+        "linux-syslog": 5,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 9,
+      "timestamp": "2026-12-01T09:00:00",
+      "events": 1038,
+      "hits": 1025,
+      "misses": 13,
+      "hit_rate_pct": 98.75,
+      "cumulative_events": 5847,
+      "cumulative_fingerprints": 100,
+      "new_fingerprints_total": 10,
+      "new_fps_by_source": {
+        "linux-syslog": 10,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 10,
+      "timestamp": "2026-12-01T10:00:00",
+      "events": 1137,
+      "hits": 1132,
+      "misses": 5,
+      "hit_rate_pct": 99.56,
+      "cumulative_events": 6984,
+      "cumulative_fingerprints": 104,
+      "new_fingerprints_total": 4,
+      "new_fps_by_source": {
+        "linux-syslog": 4,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 11,
+      "timestamp": "2026-12-01T11:00:00",
+      "events": 1158,
+      "hits": 1147,
+      "misses": 11,
+      "hit_rate_pct": 99.05,
+      "cumulative_events": 8142,
+      "cumulative_fingerprints": 112,
+      "new_fingerprints_total": 8,
+      "new_fps_by_source": {
+        "linux-syslog": 8,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 12,
+      "timestamp": "2026-12-01T12:00:00",
+      "events": 1192,
+      "hits": 1182,
+      "misses": 10,
+      "hit_rate_pct": 99.16,
+      "cumulative_events": 9334,
+      "cumulative_fingerprints": 120,
+      "new_fingerprints_total": 8,
+      "new_fps_by_source": {
+        "linux-syslog": 7,
+        "apache-web": 0,
+        "hdfs-storage": 1
+      }
+    },
+    {
+      "hour": 13,
+      "timestamp": "2026-12-01T13:00:00",
+      "events": 1186,
+      "hits": 1179,
+      "misses": 7,
+      "hit_rate_pct": 99.41,
+      "cumulative_events": 10520,
+      "cumulative_fingerprints": 127,
+      "new_fingerprints_total": 7,
+      "new_fps_by_source": {
+        "linux-syslog": 7,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 14,
+      "timestamp": "2026-12-01T14:00:00",
+      "events": 1158,
+      "hits": 1155,
+      "misses": 3,
+      "hit_rate_pct": 99.74,
+      "cumulative_events": 11678,
+      "cumulative_fingerprints": 129,
+      "new_fingerprints_total": 2,
+      "new_fps_by_source": {
+        "linux-syslog": 2,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 15,
+      "timestamp": "2026-12-01T15:00:00",
+      "events": 1012,
+      "hits": 1008,
+      "misses": 4,
+      "hit_rate_pct": 99.6,
+      "cumulative_events": 12690,
+      "cumulative_fingerprints": 132,
+      "new_fingerprints_total": 3,
+      "new_fps_by_source": {
+        "linux-syslog": 3,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 16,
+      "timestamp": "2026-12-01T16:00:00",
+      "events": 914,
+      "hits": 912,
+      "misses": 2,
+      "hit_rate_pct": 99.78,
+      "cumulative_events": 13604,
+      "cumulative_fingerprints": 134,
+      "new_fingerprints_total": 2,
+      "new_fps_by_source": {
+        "linux-syslog": 2,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 17,
+      "timestamp": "2026-12-01T17:00:00",
+      "events": 825,
+      "hits": 824,
+      "misses": 1,
+      "hit_rate_pct": 99.88,
+      "cumulative_events": 14429,
+      "cumulative_fingerprints": 134,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 18,
+      "timestamp": "2026-12-01T18:00:00",
+      "events": 754,
+      "hits": 752,
+      "misses": 2,
+      "hit_rate_pct": 99.73,
+      "cumulative_events": 15183,
+      "cumulative_fingerprints": 136,
+      "new_fingerprints_total": 2,
+      "new_fps_by_source": {
+        "linux-syslog": 1,
+        "apache-web": 0,
+        "hdfs-storage": 1
+      }
+    },
+    {
+      "hour": 19,
+      "timestamp": "2026-12-01T19:00:00",
+      "events": 623,
+      "hits": 623,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 15806,
+      "cumulative_fingerprints": 136,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 20,
+      "timestamp": "2026-12-01T20:00:00",
+      "events": 457,
+      "hits": 456,
+      "misses": 1,
+      "hit_rate_pct": 99.78,
+      "cumulative_events": 16263,
+      "cumulative_fingerprints": 137,
+      "new_fingerprints_total": 1,
+      "new_fps_by_source": {
+        "linux-syslog": 1,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 21,
+      "timestamp": "2026-12-01T21:00:00",
+      "events": 335,
+      "hits": 332,
+      "misses": 3,
+      "hit_rate_pct": 99.1,
+      "cumulative_events": 16598,
+      "cumulative_fingerprints": 139,
+      "new_fingerprints_total": 2,
+      "new_fps_by_source": {
+        "linux-syslog": 1,
+        "apache-web": 0,
+        "hdfs-storage": 1
+      }
+    },
+    {
+      "hour": 22,
+      "timestamp": "2026-12-01T22:00:00",
+      "events": 326,
+      "hits": 324,
+      "misses": 2,
+      "hit_rate_pct": 99.39,
+      "cumulative_events": 16924,
+      "cumulative_fingerprints": 141,
+      "new_fingerprints_total": 2,
+      "new_fps_by_source": {
+        "linux-syslog": 2,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 23,
+      "timestamp": "2026-12-01T23:00:00",
+      "events": 212,
+      "hits": 212,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 17136,
+      "cumulative_fingerprints": 141,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 24,
+      "timestamp": "2026-12-02T00:00:00",
+      "events": 207,
+      "hits": 207,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 17343,
+      "cumulative_fingerprints": 141,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 25,
+      "timestamp": "2026-12-02T01:00:00",
+      "events": 221,
+      "hits": 221,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 17564,
+      "cumulative_fingerprints": 141,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 26,
+      "timestamp": "2026-12-02T02:00:00",
+      "events": 315,
+      "hits": 315,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 17879,
+      "cumulative_fingerprints": 141,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 27,
+      "timestamp": "2026-12-02T03:00:00",
+      "events": 341,
+      "hits": 341,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 18220,
+      "cumulative_fingerprints": 141,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 28,
+      "timestamp": "2026-12-02T04:00:00",
+      "events": 500,
+      "hits": 500,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 18720,
+      "cumulative_fingerprints": 141,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 29,
+      "timestamp": "2026-12-02T05:00:00",
+      "events": 582,
+      "hits": 580,
+      "misses": 2,
+      "hit_rate_pct": 99.66,
+      "cumulative_events": 19302,
+      "cumulative_fingerprints": 143,
+      "new_fingerprints_total": 2,
+      "new_fps_by_source": {
+        "linux-syslog": 2,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 30,
+      "timestamp": "2026-12-02T06:00:00",
+      "events": 684,
+      "hits": 683,
+      "misses": 1,
+      "hit_rate_pct": 99.85,
+      "cumulative_events": 19986,
+      "cumulative_fingerprints": 144,
+      "new_fingerprints_total": 1,
+      "new_fps_by_source": {
+        "linux-syslog": 1,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 31,
+      "timestamp": "2026-12-02T07:00:00",
+      "events": 850,
+      "hits": 849,
+      "misses": 1,
+      "hit_rate_pct": 99.88,
+      "cumulative_events": 20836,
+      "cumulative_fingerprints": 145,
+      "new_fingerprints_total": 1,
+      "new_fps_by_source": {
+        "linux-syslog": 1,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 32,
+      "timestamp": "2026-12-02T08:00:00",
+      "events": 972,
+      "hits": 971,
+      "misses": 1,
+      "hit_rate_pct": 99.9,
+      "cumulative_events": 21808,
+      "cumulative_fingerprints": 146,
+      "new_fingerprints_total": 1,
+      "new_fps_by_source": {
+        "linux-syslog": 1,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 33,
+      "timestamp": "2026-12-02T09:00:00",
+      "events": 1079,
+      "hits": 1076,
+      "misses": 3,
+      "hit_rate_pct": 99.72,
+      "cumulative_events": 22887,
+      "cumulative_fingerprints": 148,
+      "new_fingerprints_total": 2,
+      "new_fps_by_source": {
+        "linux-syslog": 2,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 34,
+      "timestamp": "2026-12-02T10:00:00",
+      "events": 1129,
+      "hits": 1127,
+      "misses": 2,
+      "hit_rate_pct": 99.82,
+      "cumulative_events": 24016,
+      "cumulative_fingerprints": 150,
+      "new_fingerprints_total": 2,
+      "new_fps_by_source": {
+        "linux-syslog": 2,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 35,
+      "timestamp": "2026-12-02T11:00:00",
+      "events": 1144,
+      "hits": 1143,
+      "misses": 1,
+      "hit_rate_pct": 99.91,
+      "cumulative_events": 25160,
+      "cumulative_fingerprints": 151,
+      "new_fingerprints_total": 1,
+      "new_fps_by_source": {
+        "linux-syslog": 1,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 36,
+      "timestamp": "2026-12-02T12:00:00",
+      "events": 1195,
+      "hits": 1194,
+      "misses": 1,
+      "hit_rate_pct": 99.92,
+      "cumulative_events": 26355,
+      "cumulative_fingerprints": 151,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 37,
+      "timestamp": "2026-12-02T13:00:00",
+      "events": 1194,
+      "hits": 1192,
+      "misses": 2,
+      "hit_rate_pct": 99.83,
+      "cumulative_events": 27549,
+      "cumulative_fingerprints": 152,
+      "new_fingerprints_total": 1,
+      "new_fps_by_source": {
+        "linux-syslog": 1,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 38,
+      "timestamp": "2026-12-02T14:00:00",
+      "events": 1089,
+      "hits": 1089,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 28638,
+      "cumulative_fingerprints": 152,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 39,
+      "timestamp": "2026-12-02T15:00:00",
+      "events": 1065,
+      "hits": 1065,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 29703,
+      "cumulative_fingerprints": 152,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 40,
+      "timestamp": "2026-12-02T16:00:00",
+      "events": 976,
+      "hits": 976,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 30679,
+      "cumulative_fingerprints": 152,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 41,
+      "timestamp": "2026-12-02T17:00:00",
+      "events": 819,
+      "hits": 819,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 31498,
+      "cumulative_fingerprints": 152,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 42,
+      "timestamp": "2026-12-02T18:00:00",
+      "events": 737,
+      "hits": 737,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 32235,
+      "cumulative_fingerprints": 152,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 43,
+      "timestamp": "2026-12-02T19:00:00",
+      "events": 642,
+      "hits": 642,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 32877,
+      "cumulative_fingerprints": 152,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 44,
+      "timestamp": "2026-12-02T20:00:00",
+      "events": 460,
+      "hits": 460,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 33337,
+      "cumulative_fingerprints": 152,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 45,
+      "timestamp": "2026-12-02T21:00:00",
+      "events": 343,
+      "hits": 343,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 33680,
+      "cumulative_fingerprints": 152,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 46,
+      "timestamp": "2026-12-02T22:00:00",
+      "events": 279,
+      "hits": 279,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 33959,
+      "cumulative_fingerprints": 152,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 47,
+      "timestamp": "2026-12-02T23:00:00",
+      "events": 240,
+      "hits": 240,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 34199,
+      "cumulative_fingerprints": 152,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 48,
+      "timestamp": "2026-12-03T00:00:00",
+      "events": 228,
+      "hits": 228,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 34427,
+      "cumulative_fingerprints": 152,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 49,
+      "timestamp": "2026-12-03T01:00:00",
+      "events": 220,
+      "hits": 220,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 34647,
+      "cumulative_fingerprints": 152,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 50,
+      "timestamp": "2026-12-03T02:00:00",
+      "events": 329,
+      "hits": 328,
+      "misses": 1,
+      "hit_rate_pct": 99.7,
+      "cumulative_events": 34976,
+      "cumulative_fingerprints": 152,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 51,
+      "timestamp": "2026-12-03T03:00:00",
+      "events": 373,
+      "hits": 373,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 35349,
+      "cumulative_fingerprints": 152,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 52,
+      "timestamp": "2026-12-03T04:00:00",
+      "events": 449,
+      "hits": 449,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 35798,
+      "cumulative_fingerprints": 152,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 53,
+      "timestamp": "2026-12-03T05:00:00",
+      "events": 616,
+      "hits": 616,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 36414,
+      "cumulative_fingerprints": 152,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 54,
+      "timestamp": "2026-12-03T06:00:00",
+      "events": 714,
+      "hits": 714,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 37128,
+      "cumulative_fingerprints": 152,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 55,
+      "timestamp": "2026-12-03T07:00:00",
+      "events": 892,
+      "hits": 892,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 38020,
+      "cumulative_fingerprints": 152,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 56,
+      "timestamp": "2026-12-03T08:00:00",
+      "events": 930,
+      "hits": 930,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 38950,
+      "cumulative_fingerprints": 152,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 57,
+      "timestamp": "2026-12-03T09:00:00",
+      "events": 1051,
+      "hits": 1050,
+      "misses": 1,
+      "hit_rate_pct": 99.9,
+      "cumulative_events": 40001,
+      "cumulative_fingerprints": 153,
+      "new_fingerprints_total": 1,
+      "new_fps_by_source": {
+        "linux-syslog": 1,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 58,
+      "timestamp": "2026-12-03T10:00:00",
+      "events": 1136,
+      "hits": 1136,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 41137,
+      "cumulative_fingerprints": 153,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 59,
+      "timestamp": "2026-12-03T11:00:00",
+      "events": 1194,
+      "hits": 1194,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 42331,
+      "cumulative_fingerprints": 153,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 60,
+      "timestamp": "2026-12-03T12:00:00",
+      "events": 1230,
+      "hits": 1230,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 43561,
+      "cumulative_fingerprints": 153,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 61,
+      "timestamp": "2026-12-03T13:00:00",
+      "events": 1162,
+      "hits": 1162,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 44723,
+      "cumulative_fingerprints": 153,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 62,
+      "timestamp": "2026-12-03T14:00:00",
+      "events": 1115,
+      "hits": 1115,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 45838,
+      "cumulative_fingerprints": 153,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 63,
+      "timestamp": "2026-12-03T15:00:00",
+      "events": 1060,
+      "hits": 1059,
+      "misses": 1,
+      "hit_rate_pct": 99.91,
+      "cumulative_events": 46898,
+      "cumulative_fingerprints": 153,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 64,
+      "timestamp": "2026-12-03T16:00:00",
+      "events": 953,
+      "hits": 953,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 47851,
+      "cumulative_fingerprints": 153,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 65,
+      "timestamp": "2026-12-03T17:00:00",
+      "events": 814,
+      "hits": 814,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 48665,
+      "cumulative_fingerprints": 153,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 66,
+      "timestamp": "2026-12-03T18:00:00",
+      "events": 757,
+      "hits": 757,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 49422,
+      "cumulative_fingerprints": 153,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 67,
+      "timestamp": "2026-12-03T19:00:00",
+      "events": 583,
+      "hits": 583,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 50005,
+      "cumulative_fingerprints": 153,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 68,
+      "timestamp": "2026-12-03T20:00:00",
+      "events": 430,
+      "hits": 430,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 50435,
+      "cumulative_fingerprints": 153,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 69,
+      "timestamp": "2026-12-03T21:00:00",
+      "events": 419,
+      "hits": 419,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 50854,
+      "cumulative_fingerprints": 153,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 70,
+      "timestamp": "2026-12-03T22:00:00",
+      "events": 349,
+      "hits": 349,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 51203,
+      "cumulative_fingerprints": 153,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 71,
+      "timestamp": "2026-12-03T23:00:00",
+      "events": 261,
+      "hits": 261,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 51464,
+      "cumulative_fingerprints": 153,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 72,
+      "timestamp": "2026-12-04T00:00:00",
+      "events": 215,
+      "hits": 213,
+      "misses": 2,
+      "hit_rate_pct": 99.07,
+      "cumulative_events": 51679,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 2,
+      "new_fps_by_source": {
+        "linux-syslog": 1,
+        "apache-web": 1,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 73,
+      "timestamp": "2026-12-04T01:00:00",
+      "events": 305,
+      "hits": 305,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 51984,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 74,
+      "timestamp": "2026-12-04T02:00:00",
+      "events": 303,
+      "hits": 303,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 52287,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 75,
+      "timestamp": "2026-12-04T03:00:00",
+      "events": 422,
+      "hits": 422,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 52709,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 76,
+      "timestamp": "2026-12-04T04:00:00",
+      "events": 472,
+      "hits": 472,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 53181,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 77,
+      "timestamp": "2026-12-04T05:00:00",
+      "events": 576,
+      "hits": 576,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 53757,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 78,
+      "timestamp": "2026-12-04T06:00:00",
+      "events": 670,
+      "hits": 670,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 54427,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 79,
+      "timestamp": "2026-12-04T07:00:00",
+      "events": 838,
+      "hits": 838,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 55265,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 80,
+      "timestamp": "2026-12-04T08:00:00",
+      "events": 967,
+      "hits": 967,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 56232,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 81,
+      "timestamp": "2026-12-04T09:00:00",
+      "events": 1077,
+      "hits": 1076,
+      "misses": 1,
+      "hit_rate_pct": 99.91,
+      "cumulative_events": 57309,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 82,
+      "timestamp": "2026-12-04T10:00:00",
+      "events": 1098,
+      "hits": 1098,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 58407,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 83,
+      "timestamp": "2026-12-04T11:00:00",
+      "events": 1180,
+      "hits": 1180,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 59587,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 84,
+      "timestamp": "2026-12-04T12:00:00",
+      "events": 1181,
+      "hits": 1181,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 60768,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 85,
+      "timestamp": "2026-12-04T13:00:00",
+      "events": 1142,
+      "hits": 1142,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 61910,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 86,
+      "timestamp": "2026-12-04T14:00:00",
+      "events": 1135,
+      "hits": 1135,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 63045,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 87,
+      "timestamp": "2026-12-04T15:00:00",
+      "events": 1065,
+      "hits": 1065,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 64110,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 88,
+      "timestamp": "2026-12-04T16:00:00",
+      "events": 930,
+      "hits": 930,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 65040,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 89,
+      "timestamp": "2026-12-04T17:00:00",
+      "events": 855,
+      "hits": 855,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 65895,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 90,
+      "timestamp": "2026-12-04T18:00:00",
+      "events": 685,
+      "hits": 685,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 66580,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 91,
+      "timestamp": "2026-12-04T19:00:00",
+      "events": 589,
+      "hits": 589,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 67169,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 92,
+      "timestamp": "2026-12-04T20:00:00",
+      "events": 449,
+      "hits": 449,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 67618,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 93,
+      "timestamp": "2026-12-04T21:00:00",
+      "events": 350,
+      "hits": 350,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 67968,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 94,
+      "timestamp": "2026-12-04T22:00:00",
+      "events": 317,
+      "hits": 317,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 68285,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 95,
+      "timestamp": "2026-12-04T23:00:00",
+      "events": 281,
+      "hits": 281,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 68566,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 96,
+      "timestamp": "2026-12-05T00:00:00",
+      "events": 193,
+      "hits": 193,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 68759,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 97,
+      "timestamp": "2026-12-05T01:00:00",
+      "events": 187,
+      "hits": 187,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 68946,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 98,
+      "timestamp": "2026-12-05T02:00:00",
+      "events": 240,
+      "hits": 240,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 69186,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 99,
+      "timestamp": "2026-12-05T03:00:00",
+      "events": 242,
+      "hits": 242,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 69428,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 100,
+      "timestamp": "2026-12-05T04:00:00",
+      "events": 262,
+      "hits": 262,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 69690,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 101,
+      "timestamp": "2026-12-05T05:00:00",
+      "events": 374,
+      "hits": 374,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 70064,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 102,
+      "timestamp": "2026-12-05T06:00:00",
+      "events": 484,
+      "hits": 484,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 70548,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 103,
+      "timestamp": "2026-12-05T07:00:00",
+      "events": 527,
+      "hits": 527,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 71075,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 104,
+      "timestamp": "2026-12-05T08:00:00",
+      "events": 580,
+      "hits": 580,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 71655,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 105,
+      "timestamp": "2026-12-05T09:00:00",
+      "events": 690,
+      "hits": 690,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 72345,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 106,
+      "timestamp": "2026-12-05T10:00:00",
+      "events": 718,
+      "hits": 718,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 73063,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 107,
+      "timestamp": "2026-12-05T11:00:00",
+      "events": 801,
+      "hits": 801,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 73864,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 108,
+      "timestamp": "2026-12-05T12:00:00",
+      "events": 826,
+      "hits": 826,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 74690,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 109,
+      "timestamp": "2026-12-05T13:00:00",
+      "events": 800,
+      "hits": 800,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 75490,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 110,
+      "timestamp": "2026-12-05T14:00:00",
+      "events": 787,
+      "hits": 787,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 76277,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 111,
+      "timestamp": "2026-12-05T15:00:00",
+      "events": 701,
+      "hits": 701,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 76978,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 112,
+      "timestamp": "2026-12-05T16:00:00",
+      "events": 584,
+      "hits": 584,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 77562,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 113,
+      "timestamp": "2026-12-05T17:00:00",
+      "events": 537,
+      "hits": 537,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 78099,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 114,
+      "timestamp": "2026-12-05T18:00:00",
+      "events": 433,
+      "hits": 433,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 78532,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 115,
+      "timestamp": "2026-12-05T19:00:00",
+      "events": 387,
+      "hits": 387,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 78919,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 116,
+      "timestamp": "2026-12-05T20:00:00",
+      "events": 351,
+      "hits": 351,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 79270,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 117,
+      "timestamp": "2026-12-05T21:00:00",
+      "events": 276,
+      "hits": 276,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 79546,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 118,
+      "timestamp": "2026-12-05T22:00:00",
+      "events": 200,
+      "hits": 200,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 79746,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 119,
+      "timestamp": "2026-12-05T23:00:00",
+      "events": 160,
+      "hits": 160,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 79906,
+      "cumulative_fingerprints": 155,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 120,
+      "timestamp": "2026-12-06T00:00:00",
+      "events": 240,
+      "hits": 239,
+      "misses": 1,
+      "hit_rate_pct": 99.58,
+      "cumulative_events": 80146,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 1,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 1,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 121,
+      "timestamp": "2026-12-06T01:00:00",
+      "events": 215,
+      "hits": 215,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 80361,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 122,
+      "timestamp": "2026-12-06T02:00:00",
+      "events": 213,
+      "hits": 213,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 80574,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 123,
+      "timestamp": "2026-12-06T03:00:00",
+      "events": 199,
+      "hits": 199,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 80773,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 124,
+      "timestamp": "2026-12-06T04:00:00",
+      "events": 341,
+      "hits": 341,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 81114,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 125,
+      "timestamp": "2026-12-06T05:00:00",
+      "events": 389,
+      "hits": 389,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 81503,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 126,
+      "timestamp": "2026-12-06T06:00:00",
+      "events": 451,
+      "hits": 451,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 81954,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 127,
+      "timestamp": "2026-12-06T07:00:00",
+      "events": 597,
+      "hits": 597,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 82551,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 128,
+      "timestamp": "2026-12-06T08:00:00",
+      "events": 666,
+      "hits": 666,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 83217,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 129,
+      "timestamp": "2026-12-06T09:00:00",
+      "events": 737,
+      "hits": 737,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 83954,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 130,
+      "timestamp": "2026-12-06T10:00:00",
+      "events": 729,
+      "hits": 729,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 84683,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 131,
+      "timestamp": "2026-12-06T11:00:00",
+      "events": 742,
+      "hits": 742,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 85425,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 132,
+      "timestamp": "2026-12-06T12:00:00",
+      "events": 821,
+      "hits": 821,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 86246,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 133,
+      "timestamp": "2026-12-06T13:00:00",
+      "events": 815,
+      "hits": 815,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 87061,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 134,
+      "timestamp": "2026-12-06T14:00:00",
+      "events": 763,
+      "hits": 763,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 87824,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 135,
+      "timestamp": "2026-12-06T15:00:00",
+      "events": 733,
+      "hits": 733,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 88557,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 136,
+      "timestamp": "2026-12-06T16:00:00",
+      "events": 674,
+      "hits": 674,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 89231,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 137,
+      "timestamp": "2026-12-06T17:00:00",
+      "events": 583,
+      "hits": 583,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 89814,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 138,
+      "timestamp": "2026-12-06T18:00:00",
+      "events": 452,
+      "hits": 452,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 90266,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 139,
+      "timestamp": "2026-12-06T19:00:00",
+      "events": 369,
+      "hits": 369,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 90635,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 140,
+      "timestamp": "2026-12-06T20:00:00",
+      "events": 263,
+      "hits": 263,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 90898,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 141,
+      "timestamp": "2026-12-06T21:00:00",
+      "events": 250,
+      "hits": 250,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 91148,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 142,
+      "timestamp": "2026-12-06T22:00:00",
+      "events": 182,
+      "hits": 182,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 91330,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 143,
+      "timestamp": "2026-12-06T23:00:00",
+      "events": 145,
+      "hits": 145,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 91475,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 144,
+      "timestamp": "2026-12-07T00:00:00",
+      "events": 207,
+      "hits": 207,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 91682,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 145,
+      "timestamp": "2026-12-07T01:00:00",
+      "events": 295,
+      "hits": 295,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 91977,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 146,
+      "timestamp": "2026-12-07T02:00:00",
+      "events": 273,
+      "hits": 273,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 92250,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 147,
+      "timestamp": "2026-12-07T03:00:00",
+      "events": 377,
+      "hits": 377,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 92627,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 148,
+      "timestamp": "2026-12-07T04:00:00",
+      "events": 510,
+      "hits": 510,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 93137,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 149,
+      "timestamp": "2026-12-07T05:00:00",
+      "events": 586,
+      "hits": 586,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 93723,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 150,
+      "timestamp": "2026-12-07T06:00:00",
+      "events": 702,
+      "hits": 702,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 94425,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 151,
+      "timestamp": "2026-12-07T07:00:00",
+      "events": 849,
+      "hits": 849,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 95274,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 152,
+      "timestamp": "2026-12-07T08:00:00",
+      "events": 926,
+      "hits": 926,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 96200,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 153,
+      "timestamp": "2026-12-07T09:00:00",
+      "events": 1068,
+      "hits": 1068,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 97268,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 154,
+      "timestamp": "2026-12-07T10:00:00",
+      "events": 1154,
+      "hits": 1154,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 98422,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 155,
+      "timestamp": "2026-12-07T11:00:00",
+      "events": 1188,
+      "hits": 1188,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 99610,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 156,
+      "timestamp": "2026-12-07T12:00:00",
+      "events": 1246,
+      "hits": 1246,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 100856,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 157,
+      "timestamp": "2026-12-07T13:00:00",
+      "events": 1136,
+      "hits": 1136,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 101992,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 158,
+      "timestamp": "2026-12-07T14:00:00",
+      "events": 1133,
+      "hits": 1133,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 103125,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 159,
+      "timestamp": "2026-12-07T15:00:00",
+      "events": 1088,
+      "hits": 1088,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 104213,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 160,
+      "timestamp": "2026-12-07T16:00:00",
+      "events": 915,
+      "hits": 915,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 105128,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 161,
+      "timestamp": "2026-12-07T17:00:00",
+      "events": 806,
+      "hits": 806,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 105934,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 162,
+      "timestamp": "2026-12-07T18:00:00",
+      "events": 753,
+      "hits": 753,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 106687,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 163,
+      "timestamp": "2026-12-07T19:00:00",
+      "events": 643,
+      "hits": 643,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 107330,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 164,
+      "timestamp": "2026-12-07T20:00:00",
+      "events": 445,
+      "hits": 445,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 107775,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 165,
+      "timestamp": "2026-12-07T21:00:00",
+      "events": 333,
+      "hits": 333,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 108108,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 166,
+      "timestamp": "2026-12-07T22:00:00",
+      "events": 260,
+      "hits": 260,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 108368,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    },
+    {
+      "hour": 167,
+      "timestamp": "2026-12-07T23:00:00",
+      "events": 284,
+      "hits": 284,
+      "misses": 0,
+      "hit_rate_pct": 100.0,
+      "cumulative_events": 108652,
+      "cumulative_fingerprints": 156,
+      "new_fingerprints_total": 0,
+      "new_fps_by_source": {
+        "linux-syslog": 0,
+        "apache-web": 0,
+        "hdfs-storage": 0
+      }
+    }
+  ],
+  "top_templates": {
+    "linux-syslog": [
+      {
+        "id": 3,
+        "template": "ftpd[<PID>]: connection from <IP> <*> at <*> <*> <NUM> <NUM>:<NUM>:<NUM> <NUM>",
+        "count": 11187,
+        "sample": "Jul 25 23:24:09 combo ftpd[38345]: connection from 10.63.193.119 () at Mon Jul 25 23:24:09 2005"
+      },
+      {
+        "id": 5,
+        "template": "sshd(pam_unix)[<PID>]: authentication failure; logname= uid=<NUM> euid=<NUM> tty=NODEVssh ruser= <*> <*>",
+        "count": 4545,
+        "sample": "Jun 22 03:17:46 combo sshd(pam_unix)[61252]: authentication failure; logname= uid=0 euid=0 tty=NODEVssh ruser= rhost=n21"
+      },
+      {
+        "id": 1,
+        "template": "sshd[<PID>]: <*> password for <*> from <IP> port <NUM> ssh2",
+        "count": 4385,
+        "sample": "Dec 10 09:32:20 LabSZ sshd[63973]: Accepted password for fztu from 10.161.26.109 port 49116 ssh2"
+      },
+      {
+        "id": 4,
+        "template": "sshd[<PID>]: pam_unix(sshd:auth): authentication failure; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <*> <*>",
+        "count": 4231,
+        "sample": "Dec 10 07:13:31 LabSZ sshd[17976]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rho"
+      },
+      {
+        "id": 10,
+        "template": "sshd[<PID>]: Received disconnect from <IP>: <NUM>: <*> <*> <*>",
+        "count": 3814,
+        "sample": "Dec 10 09:45:06 LabSZ sshd[51750]: Received disconnect from 10.196.217.41: 11: disconnected by user"
+      },
+      {
+        "id": 12,
+        "template": "sshd[<PID>]: Failed <*> for invalid user <*> from <IP> port <NUM> ssh2",
+        "count": 1725,
+        "sample": "Dec 10 09:48:23 LabSZ sshd[26082]: Failed none for invalid user 0 from 10.102.128.8 port 51889 ssh2"
+      },
+      {
+        "id": 14,
+        "template": "sshd[<PID>]: pam_unix(sshd:auth): check pass; user unknown",
+        "count": 1638,
+        "sample": "Dec 10 09:17:21 LabSZ sshd[45796]: pam_unix(sshd:auth): check pass; user unknown"
+      },
+      {
+        "id": 21,
+        "template": "sshd[<PID>]: input_userauth_request: invalid user <*> [preauth]",
+        "count": 1419,
+        "sample": "Dec 10 09:12:22 LabSZ sshd[43959]: input_userauth_request: invalid user admin [preauth]"
+      },
+      {
+        "id": 7,
+        "template": "sshd[<PID>]: Invalid user <*> from <IP>",
+        "count": 1360,
+        "sample": "Dec 10 09:18:52 LabSZ sshd[11996]: Invalid user nagios1 from 10.66.197.95"
+      },
+      {
+        "id": 9,
+        "template": "sshd(pam_unix)[<PID>]: authentication failure; logname= uid=<NUM> euid=<NUM> tty=NODEVssh ruser= <*>",
+        "count": 1355,
+        "sample": "Jun 25 04:41:49 combo sshd(pam_unix)[25318]: authentication failure; logname= uid=0 euid=0 tty=NODEVssh ruser= rhost=mas"
+      }
+    ],
+    "apache-web": [
+      {
+        "id": 1,
+        "template": "[notice] jk2_init() Found child <NUM> in scoreboard slot <NUM>",
+        "count": 15911,
+        "sample": "[Mon Dec 05 18:56:03 2005] [notice] jk2_init() Found child 6740 in scoreboard slot 7"
+      },
+      {
+        "id": 2,
+        "template": "[notice] workerEnv.init() ok <PATH>",
+        "count": 10768,
+        "sample": "[Mon Dec 05 07:57:02 2005] [notice] workerEnv.init() ok /etc/httpd/conf/workers2.properties"
+      },
+      {
+        "id": 3,
+        "template": "[error] mod_jk child workerEnv in error state <NUM>",
+        "count": 10261,
+        "sample": "[Sun Dec 04 16:41:22 2005] [error] mod_jk child workerEnv in error state 6"
+      },
+      {
+        "id": 4,
+        "template": "[error] [client <IP>] Directory index forbidden by rule: <PATH>/",
+        "count": 611,
+        "sample": "[Sun Dec 04 07:45:45 2005] [error] [client 10.26.214.50] Directory index forbidden by rule: /var/www/html/"
+      },
+      {
+        "id": 5,
+        "template": "[error] jk2_init() Can't find child <NUM> in scoreboard",
+        "count": 224,
+        "sample": "[Sun Dec 04 20:47:17 2005] [error] jk2_init() Can't find child 2085 in scoreboard"
+      },
+      {
+        "id": 6,
+        "template": "[error] mod_jk child init <NUM> -<NUM>",
+        "count": 220,
+        "sample": "[Mon Dec 05 07:57:02 2005] [error] mod_jk child init 1 -2"
+      },
+      {
+        "id": 8,
+        "template": "[client <IP>] File does not exist: <PATH>",
+        "count": 71,
+        "sample": "[error] [client 203.0.113.88] File does not exist: /var/www/html/.env"
+      },
+      {
+        "id": 7,
+        "template": "[client <IP>] FastCGI: comm with server '<PATH>' aborted: error reading headers",
+        "count": 43,
+        "sample": "[error] [client 192.168.1.100] FastCGI: comm with server '/usr/lib/cgi-bin/app' aborted: error reading headers"
+      }
+    ],
+    "hdfs-storage": [
+      {
+        "id": 1,
+        "template": "dfs.DataNode$PacketResponder: PacketResponder <NUM> for block <*> terminating",
+        "count": 3381,
+        "sample": "081111 101115 26281 INFO dfs.DataNode$PacketResponder: PacketResponder 0 for block blk_712730845180531820 terminating"
+      },
+      {
+        "id": 5,
+        "template": "dfs.FSNamesystem: BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP>:<NUM> is added to <*> size <*>",
+        "count": 3352,
+        "sample": "081111 054449 26 INFO dfs.FSNamesystem: BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.101.77.209:50010 is added"
+      },
+      {
+        "id": 3,
+        "template": "dfs.DataNode$DataXceiver: Receiving block <*> src: /<IP>:<NUM> dest: /<IP>:<NUM>",
+        "count": 3049,
+        "sample": "081110 110324 8497 INFO dfs.DataNode$DataXceiver: Receiving block blk_8752665860595246441 src: /10.249.129.196:44006 des"
+      },
+      {
+        "id": 4,
+        "template": "dfs.DataNode$PacketResponder: Received block <*> of size <*> from /<IP>",
+        "count": 2913,
+        "sample": "081110 113407 10381 INFO dfs.DataNode$PacketResponder: Received block blk_3242229894054064344 of size 3540106 from /10.2"
+      },
+      {
+        "id": 6,
+        "template": "dfs.FSDataset: Deleting block <*> file <*>",
+        "count": 2860,
+        "sample": "081110 103442 19 INFO dfs.FSDataset: Deleting block blk_-7096508472270520039 file /mnt/hadoop/dfs/data/current/subdir20/"
+      },
+      {
+        "id": 2,
+        "template": "dfs.FSNamesystem: BLOCK* NameSystem.delete: <*> is added to invalidSet of <IP>:<NUM>",
+        "count": 2444,
+        "sample": "081110 103032 34 INFO dfs.FSNamesystem: BLOCK* NameSystem.delete: blk_2576408434603492552 is added to invalidSet of 10.1"
+      },
+      {
+        "id": 7,
+        "template": "dfs.FSNamesystem: BLOCK* NameSystem.allocateBlock: <PATH><NUM>. <*>",
+        "count": 1249,
+        "sample": "081111 045623 31 INFO dfs.FSNamesystem: BLOCK* NameSystem.allocateBlock: /user/root/rand5/_temporary/_task_200811101024_"
+      },
+      {
+        "id": 9,
+        "template": "dfs.DataNode$DataXceiver: <IP>:<NUM> Served block <*> to /<IP>",
+        "count": 858,
+        "sample": "081110 124158 11529 INFO dfs.DataNode$DataXceiver: 10.70.32.205:50010 Served block blk_-743349875664670637 to /10.70.32."
+      },
+      {
+        "id": 8,
+        "template": "dfs.DataNode$DataXceiver: <IP>:<NUM>:Got exception while serving <*> to /<IP>:",
+        "count": 845,
+        "sample": "081110 131950 11797 WARN dfs.DataNode$DataXceiver: 10.216.237.145:50010:Got exception while serving blk_8059204889272489"
+      },
+      {
+        "id": 11,
+        "template": "dfs.DataBlockScanner: Verification succeeded for <*>",
+        "count": 228,
+        "sample": "081111 093742 13 INFO dfs.DataBlockScanner: Verification succeeded for blk_-8347949825960763812"
+      }
+    ]
+  }
+}

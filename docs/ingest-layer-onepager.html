@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logstash ingest layer</title>
+<meta name="claude:search" content="A one-page explainer of the Logstash ingest layer and the decision layer that drives it: how a signed release travels from LogstashUI through the agent into Logstash, how each event is routed by a cached decision, what each flow can do, and what is measured, proven and still open. Dark navy header with key figures, a flow diagram of the release path and the per-event path, and short sections below. An architecture one-pager or system brief.">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#0b1220,#e8edf6);--mute:light-dark(#4d566b,#a3adc2);
+  --line:light-dark(#e3e7ef,#223049);--soft:light-dark(#f4f7fc,#111b2e);
+  --brand:light-dark(#0b5cff,#6f9cff);--teal:light-dark(#008a80,#2fd4c7);--red:light-dark(#b91c1c,#f19a9a);
+  --hero:#0b1220;--hero2:#10324a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+header{background:radial-gradient(900px 380px at 95% -40%,rgba(0,191,179,.28),transparent 60%),radial-gradient(800px 460px at -10% 130%,rgba(11,92,255,.42),transparent 60%),linear-gradient(135deg,var(--hero),#10203a 60%,var(--hero2));color:#fff}
+header .meta{font-size:14px;color:#9fd6e8;margin:0 0 10px}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 16px;letter-spacing:-.02em;max-width:22ch}
+header p.lede{font-size:17px;color:#cfe0ea;margin:0;max-width:66ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;margin-top:28px;border-top:1px solid rgba(255,255,255,.16)}
+.fig{padding:16px 18px 4px 0}
+.fig b{display:block;font-size:clamp(30px,3.4vw,40px);line-height:1;letter-spacing:-.02em;color:#fff}
+.fig b small{font-size:.5em;color:#7fe3da;font-weight:600;margin-left:4px}
+.fig span{display:block;font-size:14px;color:#b9cfdc;margin-top:8px;max-width:30ch}
+figure{margin:0}
+.dia{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:14px}
+.dia svg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink)}
+.dia .b{stroke:var(--brand)}.dia .bf{fill:var(--brand)}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px;max-width:80ch}
+h2{font-size:clamp(22px,2.4vw,28px);line-height:1.15;margin:0 0 14px;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(24px,4vw,48px)}
+p{margin:0 0 12px;max-width:70ch}
+.mute{color:var(--mute)}
+ul.flows{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+ul.flows li{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--soft);font-size:15px}
+ul.flows li b{display:block;font-size:16px;margin-bottom:2px}
+ul.plain{margin:0;padding-left:20px}ul.plain li{margin:6px 0;max-width:70ch}
+ul.plain li b{color:var(--ink)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0;border-top:3px solid var(--line)}
+.step{padding:14px 16px 4px 0;border-top:3px solid transparent;margin-top:-3px}
+.step.done{border-top-color:var(--teal)}
+.step h3{margin:0 0 4px;font-size:16px}
+.step .ph{font-size:14px;color:var(--mute)}
+.step.done .ph{color:var(--teal);font-weight:600}
+.step p{font-size:15px;color:var(--mute);margin:6px 0 0}
+.open{border-left:4px solid var(--red);padding-left:16px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+footer p{max-width:none}
+</style>
+</head>
+<body>
+
+<header class="band">
+ <div class="in">
+  <p class="meta">LogstashUI · intent decision layer · as of 21 December 2026 · phase 1 of 5 built</p>
+  <h1>Logstash routes every log by a cached, signed decision, for 43&nbsp;µs an event</h1>
+  <p class="lede">The ingest layer is an optional Logstash path for OTel logs: the collector sends to Logstash, and a generated pipeline sends high-value logs to Elasticsearch and the rest to object storage. It runs alongside native OTel volume control, not in place of it. That option drops and dedups; only Logstash archives. The decision layer is how Logstash knows which logs are which, without calling anything per event.</p>
+  <div class="figs">
+   <div class="fig"><b>43.3<small>µs</small></b><span>CPU per event for routing plus actions, against a 50&nbsp;µs budget (8 workers, 100k decisions loaded)</span></div>
+   <div class="fig"><b>787<small>ms</small></b><span>slowest of 5 live release swaps under load, against a 2&nbsp;s limit</span></div>
+   <div class="fig"><b>0<small>of 2M</small></b><span>events lost, or routed with one release's template and another's decision, across those swaps</span></div>
+   <div class="fig"><b>99.999<small>%</small></b><span>decision-cache hit rate once each source is established, replaying 14.6M real OTel records from 16 services in order</span></div>
+  </div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="in">
+  <h2>A decision is made once, signed, and enforced locally</h2>
+  <figure>
+   <div class="dia">
+   <svg viewBox="0 0 1120 420" role="img" aria-label="LogstashUI compiles flows and decisions into a signed release. The agent verifies and installs it and flips the current link. Logstash polls the link, checks the release and swaps it in whole, then fingerprints each event, looks up its flow and carries it out, sending it to Elasticsearch, object storage, a holding index when there is no decision yet, or a backstop. Logstash writes a status file back to the agent. Held events wait for a decision." font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Inter,Helvetica,Arial,sans-serif" font-size="13">
+    <defs>
+     <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+     <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="bf" d="M0 0L10 5L0 10z"/></marker>
+    </defs>
+    <g fill="none" stroke="currentColor" stroke-opacity=".25">
+     <rect x="10" y="20" width="240" height="330" rx="12"/><rect x="290" y="20" width="200" height="330" rx="12"/><rect x="530" y="20" width="580" height="330" rx="12"/>
+    </g>
+    <g fill="currentColor" font-weight="700" font-size="15"><text x="26" y="46">LogstashUI</text><text x="306" y="46">LogstashAgent</text><text x="546" y="46">Logstash 9.5, per event</text></g>
+    <g fill="currentColor" fill-opacity=".7" font-size="12"><text x="26" y="64">decides, off the event path</text><text x="306" y="64">relays, on each host</text><text x="546" y="64">enforces, in a JRuby filter</text></g>
+    <g fill="none" stroke="currentColor" stroke-opacity=".5">
+     <rect x="30" y="82" width="200" height="50" rx="8"/><rect x="30" y="150" width="200" height="50" rx="8"/>
+     <rect x="310" y="82" width="160" height="50" rx="8"/><rect x="310" y="150" width="160" height="50" rx="8"/>
+     <rect x="548" y="82" width="270" height="50" rx="8"/>
+     <rect x="548" y="150" width="128" height="50" rx="8"/><rect x="690" y="150" width="128" height="50" rx="8"/>
+     <rect x="832" y="150" width="128" height="50" rx="8"/><rect x="974" y="150" width="122" height="50" rx="8"/>
+    </g>
+    <g fill="currentColor">
+     <text x="44" y="103" font-weight="600">Flows and decisions</text><text x="44" y="121" fill-opacity=".7" font-size="12">fingerprint → flow, as data</text>
+     <text x="44" y="171" font-weight="600">Compile and sign</text><text x="44" y="189" fill-opacity=".7" font-size="12">Ed25519; key stays here</text>
+     <text x="324" y="103" font-weight="600">Verify signature</text><text x="324" y="121" fill-opacity=".7" font-size="12">seq must go up</text>
+     <text x="324" y="171" font-weight="600">Install, flip current</text><text x="324" y="189" fill-opacity=".7" font-size="12">atomic symlink</text>
+     <text x="562" y="103" font-weight="600">Snapshot of release N</text><text x="562" y="121" fill-opacity=".7" font-size="12">tested in JRuby, then swapped in whole</text>
+     <text x="560" y="171" font-weight="600">Fingerprint</text><text x="560" y="189" fill-opacity=".7" font-size="12">of each event</text>
+     <text x="702" y="171" font-weight="600">Look up flow</text><text x="702" y="189" fill-opacity=".7" font-size="12">fails closed</text>
+     <text x="844" y="171" font-weight="600">Action tail</text><text x="844" y="189" fill-opacity=".7" font-size="12">redact, sample</text>
+     <text x="986" y="171" font-weight="600">Outputs</text><text x="986" y="189" fill-opacity=".7" font-size="12">per event</text>
+    </g>
+    <g stroke="currentColor" fill="none">
+     <line x1="130" y1="132" x2="130" y2="148" marker-end="url(#ah)"/><line x1="390" y1="132" x2="390" y2="148" marker-end="url(#ah)"/>
+     <line x1="683" y1="132" x2="683" y2="148" marker-end="url(#ah)"/>
+     <line x1="676" y1="175" x2="688" y2="175" marker-end="url(#ah)"/><line x1="818" y1="175" x2="830" y2="175" marker-end="url(#ah)"/><line x1="960" y1="175" x2="972" y2="175" marker-end="url(#ah)"/>
+     <line x1="1035" y1="200" x2="1035" y2="210" marker-end="url(#ah)"/>
+     <line x1="600" y1="326" x2="600" y2="202" marker-end="url(#ah)"/>
+     <path d="M572 262 H476" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+    </g>
+    <g class="b" fill="none" stroke-width="2">
+     <line x1="230" y1="107" x2="308" y2="107" marker-end="url(#ahb)"/>
+     <path d="M470 175 H512 V107 H546" marker-end="url(#ahb)"/>
+    </g>
+    <text class="bf" x="240" y="98" font-size="12" font-weight="600">release</text>
+    <g class="bf" font-size="12" font-weight="600"><text x="310" y="226">Logstash polls current</text><text x="310" y="242">every 250 ms</text></g>
+    <g fill="currentColor" fill-opacity=".8" font-size="12"><text x="310" y="266">status file back:</text><text x="310" y="282">live, pending, failed</text></g>
+    <text x="548" y="342" fill="currentColor" font-size="12">event in, from OTel or Beats</text>
+    <g font-size="12.5" fill="currentColor">
+     <rect x="974" y="212" width="122" height="26" rx="6" fill="none" stroke="currentColor" stroke-opacity=".4"/><text x="984" y="230">Elasticsearch</text>
+     <rect x="974" y="244" width="122" height="26" rx="6" fill="none" stroke="currentColor" stroke-opacity=".4"/><text x="984" y="262">S3 archive, vault</text>
+     <rect class="b" x="974" y="276" width="122" height="26" rx="6" fill="none"/><text x="984" y="294">Holding</text>
+     <rect x="974" y="308" width="122" height="26" rx="6" fill="none" stroke="currentColor" stroke-opacity=".4"/><text x="984" y="326">Backstop</text>
+    </g>
+    <path class="b" d="M974 289 C 800 395, 250 400, 130 352" fill="none" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#ahb)"/>
+    <text class="bf" x="210" y="412" font-size="12" font-weight="600">held events wait for a decision: by people in phase 2, by a model in phase 4</text>
+   </svg>
+   </div>
+   <figcaption>No model or network call sits on the event path. Logstash holds a whole release in memory and swaps in a new one only after checking it, so every event is routed by one release, never half of two. An event with no decision yet is kept in a holding index rather than guessed at.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="in">
+  <h2>A flow is a row of data; Logstash carries out eight actions</h2>
+  <p class="mute">A fingerprint is the event's source identity, the set of fields it has, and its message template with version. Each fingerprint maps to a flow, and conditions on field values can pick a different flow by precedence. Adding a flow is a new release, not new pipeline code.</p>
+  <ul class="flows">
+   <li><b>Index</b>Send to an Elasticsearch index named by the flow.</li>
+   <li><b>Archive</b>Send to object storage under the flow's prefix.</li>
+   <li><b>Index and archive</b>Both at once, from the same event.</li>
+   <li><b>Raw vault</b>Keep an unredacted copy in the vault before anything else changes.</li>
+   <li><b>Redact</b>Remove named fields, in every shape they can be stored, plus the original text.</li>
+   <li><b>Sample</b>Keep a fixed share, keyed per event so identical lines are not all kept or all dropped.</li>
+   <li><b>Drop</b>Discard, or keep only the archive copy.</li>
+   <li><b>Shadow</b>Record what a flow would do, change nothing but redaction.</li>
+  </ul>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="in grid">
+  <div>
+   <h2>Built to fail closed</h2>
+   <ul class="plain">
+    <li><b>Only signed releases run.</b> LogstashUI signs with Ed25519, and only the public key leaves it. The agent refuses a bad signature or a sequence number that does not go up.</li>
+    <li><b>Each release is tested inside Logstash before it goes live.</b> Event, condition and precedence vectors run in JRuby. A wrong operator or resolver gets the release refused, and the previous one stays in force.</li>
+    <li><b>A missing or mistyped field never matches.</b> Conditions are three-valued, so <code>not</code> and <code>!=</code> cannot fire a destructive flow on data that is not there.</li>
+    <li><b>A redaction that fails drops the event</b> rather than delivering it with the secret in it. Malformed paths are refused when the release is compiled.</li>
+    <li><b>Only the agent's own record moves the release forward.</b> A Logstash status report is believed only when it names the release currently installed.</li>
+   </ul>
+  </div>
+  <div>
+   <h2>Measured, not assumed</h2>
+   <ul class="plain">
+    <li><b>Cost:</b> 41.4&nbsp;µs routing plus 1.9&nbsp;µs actions per event. The largest stages are the field-set hash (13.6), profile detection (10.9) and the template match (9.1). The budget is 50&nbsp;µs, set on 21 December; a deliberate slowdown to 145&nbsp;µs fails the gate.</li>
+    <li><b>Swaps:</b> 5 swaps of a 100k-decision release under 8-worker load took 514 to 787&nbsp;ms. Across five runs the slowest was 1,022&nbsp;ms. The limit is 2&nbsp;s.</li>
+    <li><b>Routing:</b> all eight actions checked end to end, plus a live Elasticsearch holding index, including replay after an outage.</li>
+    <li><b>Tests:</b> every fix from three review rounds has a test shown to fail when the fix is broken. 233 fast tests, 1,212 agent tests, a live end-to-end run, and 17 Logstash 9.5.2 container tests.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="in">
+  <h2>Phase 1 proves the path; who makes the decisions comes next</h2>
+  <div class="steps">
+   <div class="step done"><div class="ph">Phase 1 · built</div><h3>Contracts, relay, hot path</h3><p>Signed releases, agent relay, the Logstash engine and its gates. In review as draft PRs LogstashUI #229 and LogstashAgent #13.</p></div>
+   <div class="step"><div class="ph">Phase 2</div><h3>People decide</h3><p>Authoring flows by hand, assigning fingerprints, sensitive-field redaction, trust tiers, holding replay. Full value with no model.</p></div>
+   <div class="step"><div class="ph">Phase 3</div><h3>Ground truth and privacy</h3><p>A frozen evaluation set, and PII scrubbed before anything leaves for a model.</p></div>
+   <div class="step"><div class="ph">Phase 4</div><h3>A model recommends</h3><p>Off-path Elastic Inference Service suggestions of fingerprint to flow, and grouping of similar fingerprints.</p></div>
+   <div class="step"><div class="ph">Phase 5</div><h3>Pilot hardening</h3><p>Onboarding bursts, sources that never settle, log floods, OTLP and Filebeat parity.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="in open">
+  <h2>Not proven yet</h2>
+  <ul class="plain">
+   <li><b>No customer production logs have been tested.</b> The cache holds on OTel services and network syslog, but Mac device-management logs fail: tools that relay arbitrary text keep creating new templates.</li>
+   <li><b>Logstash's own <code>file</code> input sends no byte offset,</b> so a replay of a file after a crash can create duplicate held documents. Filebeat and Elastic Agent send the offset and are covered.</li>
+   <li><b>The check that stops a widened template carrying a flow onto new events is built but not called yet.</b> Phase 2 wires it in. Until then, any widening it is not told about goes to a person for re-decision.</li>
+   <li><b>The Logstash OTel receiver's interface is not confirmed yet:</b> transport, event shape and config block are still open questions for its owner.</li>
+   <li><b>Object storage means AWS today.</b> GCS needs two extra Elastic plugins, and Azure is blocked.</li>
+  </ul>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="in">
+  <p>Figures come from the phase-1 benchmark and test runs on 21 December 2026 (Logstash 9.5.2 in a container, Apple-silicon laptop), and from the spike 001 real-order replay. Sources in the repository: <code>.planning/phases/01-contract-relay-security-hot-path-release-mechanics/01-REVIEW-CLAUDE.md</code>, <code>.planning/spikes/001-fingerprint-cardinality/README.md</code>, <code>.planning/spikes/004-routing-hot-reload/README.md</code>, <code>.planning/OTEL-RULINGS.md</code> (R-08), <code>.planning/ROADMAP.md</code>.</p>
+ </div>
+</footer>
+
+</body>
+</html>

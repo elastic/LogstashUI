@@ -1,0 +1,120 @@
+{
+ "inputs": [
+  "otel_accounting.jsonl.gz",
+  "otel_ad.jsonl.gz",
+  "otel_cart.jsonl.gz",
+  "otel_checkout.jsonl.gz",
+  "otel_currency.jsonl.gz",
+  "otel_email.jsonl.gz",
+  "otel_fraud-detection.jsonl.gz",
+  "otel_frontend-proxy.jsonl.gz",
+  "otel_kafka.jsonl.gz",
+  "otel_load-generator.jsonl.gz",
+  "otel_payment.jsonl.gz",
+  "otel_product-catalog.jsonl.gz",
+  "otel_product-reviews.jsonl.gz",
+  "otel_quote.jsonl.gz",
+  "otel_recommendation.jsonl.gz",
+  "otel_shipping.jsonl.gz"
+ ],
+ "masking": false,
+ "release_hours": 1.0,
+ "warmup_hours": 24.0,
+ "events": 14647783,
+ "span_days": 14.0,
+ "sources": 1,
+ "top_sources_by_events": [
+  [
+   "otel:all-services",
+   14647783
+  ]
+ ],
+ "distinct_fingerprints": 773,
+ "fingerprints_per_source": [
+  [
+   "otel:all-services",
+   773
+  ]
+ ],
+ "template_generalizations": 643,
+ "post_warmup_hit_rate_pct": 99.993,
+ "max_new_fp_one_source_one_hour_post_warmup": [
+  "otel:all-services",
+  95
+ ],
+ "heaps_slope_second_half": 0.308,
+ "heaps_slope_all": 0.303,
+ "curve_points": 2931,
+ "new_fp_per_day": [
+  509,
+  16,
+  5,
+  27,
+  8,
+  11,
+  13,
+  154,
+  10,
+  4,
+  6,
+  3,
+  4,
+  3
+ ],
+ "template_generalizations_per_day": [
+  310,
+  35,
+  7,
+  44,
+  20,
+  14,
+  37,
+  85,
+  23,
+  6,
+  27,
+  7,
+  14,
+  14
+ ],
+ "established_hours": 72.0,
+ "established_sources_hit_rate_pct": 99.993,
+ "established_sources_new_fp_total": 243,
+ "established_source_days": 11.0,
+ "established_sources_new_fp_per_source_day": 22.091,
+ "established_sources_new_fp_per_day": 22.09,
+ "established_sources_max_new_fp_one_source_one_hour": [
+  "otel:all-services",
+  95
+ ],
+ "per_source": [
+  [
+   "otel:all-services",
+   14647783,
+   773,
+   643,
+   95
+  ]
+ ],
+ "per_source_columns": [
+  "source",
+  "events",
+  "fingerprints",
+  "generalizations",
+  "max_new_fp_one_hour_post_warmup"
+ ],
+ "established_sources_generalizations_total": 291,
+ "established_sources_decision_events_per_source_day": 48.546,
+ "max_decision_events_one_source_one_hour_post_warmup": [
+  "otel:all-services",
+  129
+ ],
+ "established_sources_max_decision_events_one_source_one_hour": [
+  "otel:all-services",
+  129
+ ],
+ "H1_counting_generalizations(R10)": "FAIL",
+ "H1_hit_rate_pass(>=99%)": true,
+ "H1_new_fp_rate_pass(<=20/h/source)": false,
+ "H1": "FAIL"
+}

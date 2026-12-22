@@ -818,3 +818,74 @@ def _stream_file(request, artifact, path, is_checksum):
     # FileResponse streams after the view returns, possibly for many minutes.
     django.db.connections.close_all()
     return response
+
+
+_DECISION_DIGEST8_RE = re.compile(r'^[0-9a-f]{8}$')
+
+
+@csrf_exempt
+def serve_decision_release(request, connection_id, release_seq, digest8=None):
+    """Stream a signed decision-layer release archive to an authenticated agent.
+
+    Authenticates via ``_authenticate_agent`` (``Authorization: ApiKey <key>``
+    matching ``connection_id``), validates ``digest8`` (8 lowercase hex chars),
+    verifies the archive exists in ``release_store_dir()``, and streams it under
+    the shared ``_serve_semaphore`` / ``_SemaphoreGuardedFile`` guard.
+    """
+    if request.method not in ('GET', 'HEAD'):
+        return JsonResponse({'success': False, 'error': 'Method not allowed'}, status=405)
+
+    _connection, error = _authenticate_agent(request, connection_id)
+    if error is not None:
+        return error
+
+    try:
+        seq_int = int(release_seq)
+    except (TypeError, ValueError):
+        return JsonResponse({'success': False, 'error': 'Invalid release_seq'}, status=404)
+    if seq_int <= 0:
+        return JsonResponse({'success': False, 'error': 'Invalid release_seq'}, status=404)
+
+    if digest8 is not None and not _DECISION_DIGEST8_RE.match(str(digest8)):
+        return JsonResponse({'success': False, 'error': 'Invalid digest8'}, status=404)
+
+    from PipelineManager.decision_layer.release_store import release_store_dir
+    from PipelineManager.models import DecisionRelease
+
+    qs = DecisionRelease.objects.filter(release_seq=seq_int)
+    if digest8 is not None:
+        qs = qs.filter(digest8=str(digest8))
+    release = qs.first()
+    if release is None:
+        return JsonResponse({'success': False, 'error': 'Decision release not found'}, status=404)
+
+    store_root = release_store_dir().resolve()
+    archive_path = (store_root / release.archive_filename).resolve()
+    if archive_path.parent != store_root or not archive_path.is_file():
+        return JsonResponse({'success': False, 'error': 'Decision release archive missing'}, status=404)
+
+    size = os.path.getsize(archive_path)
+    needs_slot = size > SMALL_FILE_BYTES
+    if needs_slot and not _serve_semaphore.acquire(blocking=False):
+        return _retry(429, {'status': 'busy'}, RETRY_AFTER_BUSY)
+    semaphore = _serve_semaphore if needs_slot else None
+
+    try:
+        handle = open(archive_path, 'rb')
+    except OSError:
+        if semaphore is not None:
+            semaphore.release()
+        return JsonResponse({'success': False, 'error': 'Decision release archive unreadable'}, status=404)
+
+    response = FileResponse(
+        _SemaphoreGuardedFile(handle, semaphore),
+        content_type='application/gzip',
+    )
+    response.block_size = SERVE_BLOCK_SIZE
+    response['Content-Length'] = str(size)
+    response['Content-Disposition'] = f'attachment; filename="{archive_path.name}"'
+    response['X-Decision-Release-Seq'] = str(release.release_seq)
+    response['X-Decision-Digest8'] = str(release.digest8)
+    django.db.connections.close_all()
+    return response
+

@@ -1,0 +1,67 @@
+{
+ "mode": "stall",
+ "arm": "snapshot",
+ "rows": 100000,
+ "mutant": null,
+ "oracle_mutant": false,
+ "no_swaps": true,
+ "image": "docker.elastic.co/logstash/logstash:9.5.2",
+ "run": {
+  "status": "OK",
+  "reason": null,
+  "eps_in": 166079.5,
+  "events": {
+   "queue_push_duration_in_millis": 5867,
+   "filtered": 4000000,
+   "duration_in_millis": 53693,
+   "in": 4000000,
+   "out": 2601020
+  },
+  "filters": {
+   "actions": {
+    "events_in": 3364892,
+    "us_per_event": 1.113
+   },
+   "lookup": {
+    "events_in": 4000000,
+    "us_per_event": 9.4
+   },
+   "action_drop": {
+    "events_in": 318582,
+    "us_per_event": 0.32
+   },
+   "probe_start": {
+    "events_in": 4000000,
+    "us_per_event": 1.021
+   },
+   "shadow_record": {
+    "events_in": 316526,
+    "us_per_event": 0.932
+   },
+   "probe_end": {
+    "events_in": 4000000,
+    "us_per_event": 1.535
+   }
+  },
+  "swaps": [],
+  "seconds": 35.7,
+  "snapshot_log": [
+   "h4 snapshot: registered, seq 1"
+  ],
+  "errors": []
+ },
+ "result": {
+  "steady": {
+   "seconds": 23,
+   "max_us": 23088,
+   "p99_us_le": 4096
+  },
+  "around_swaps": {
+   "seconds": 0,
+   "max_us": null,
+   "p99_us_le": null
+  },
+  "per_swap": [],
+  "swap_to_first_event_ms": {}
+ }
+}

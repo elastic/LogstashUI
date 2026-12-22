@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Intent decision layer — status</title>
+<style>
+  :root{
+    --ink:#0b1220; --mute:#5b6478; --soft:#8a93a6;
+    --panel:#ffffff; --line:#e3e7ef; --soft-bg:#f6f8fc;
+    --brand:#0b5cff; --accent:#00bfb3; --gold:#ffb020; --violet:#7c3aed;
+    --slate:#475569; --green:#16a34a; --amber:#b45309; --red:#b91c1c;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#eef2f7;color:var(--ink);
+    font:13.5px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
+  .page{width:1180px;margin:0 auto;background:var(--panel);
+    box-shadow:0 10px 40px rgba(15,23,42,.08);overflow:hidden}
+  .hero{padding:26px 40px 22px;background:
+      radial-gradient(1000px 360px at 90% -120%, rgba(185,28,28,.42), transparent 60%),
+      radial-gradient(800px 460px at -10% 120%, rgba(11,92,255,.4), transparent 60%),
+      linear-gradient(135deg,#0b1220 0%, #10203a 60%, #10324a 100%);
+    color:#fff;position:relative}
+  .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#9fd6e8;margin-bottom:8px}
+  .hero h1{font-size:27px;line-height:1.16;margin:0 0 8px;letter-spacing:-.015em;font-weight:700;max-width:860px}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p{font-size:13.5px;color:#cfe0ea;margin:0;max-width:860px}
+  .hero .ribbon{position:absolute;top:22px;right:40px;text-align:right}
+  .hero .ribbon .r1{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9fd6e8}
+  .hero .ribbon .r2{display:inline-block;margin-top:6px;font-size:10px;font-weight:700;letter-spacing:.08em;
+    text-transform:uppercase;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:4px;padding:3px 8px}
+  .metrics{display:grid;grid-template-columns:repeat(5,1fr);
+    border-top:1px solid rgba(255,255,255,.12);margin-top:18px;padding-top:12px}
+  .metric{padding:0 12px;border-right:1px solid rgba(255,255,255,.12)}
+  .metric:first-child{padding-left:0}
+  .metric:last-child{border-right:none}
+  .metric .num{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1}
+  .metric .num span{color:var(--accent)}
+  .metric .num.bad{color:#fca5a5}
+  .metric .lbl{font-size:10.5px;color:#9fd6e8;margin-top:4px;letter-spacing:.03em;line-height:1.3}
+  .metric .asof{display:block;color:#7fb6cc;font-size:9.5px;letter-spacing:.06em;margin-top:3px}
+  h3.sec{font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--soft);margin:0 0 12px;font-weight:600;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  h3.sec .note{font-size:10.5px;letter-spacing:0;text-transform:none;color:var(--soft);font-weight:500}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
+  .wrap{padding:20px 40px}
+  .wrap + .wrap{padding-top:4px}
+  .rule{height:1px;background:var(--line);margin:6px 40px}
+  .tag{display:inline-block;font-size:8.6px;font-weight:700;letter-spacing:.06em;
+    text-transform:uppercase;border-radius:3px;padding:1px 5px;margin-left:5px;vertical-align:middle;border:1px solid;white-space:nowrap}
+  .tag:first-child{margin-left:0}
+  .tag.live{background:#dcfce7;color:#15803d;border-color:#bbf7d0}
+  .tag.held{background:#fffbeb;color:#b45309;border-color:#fde68a}
+  .tag.gap{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+  .tag.notbuilt{background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe}
+  .tag.unknown{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--soft-bg)}
+  .card.bad{border-color:#fecaca;background:#fef7f7}
+  .card.warn{border-color:#fde68a;background:#fffdf5}
+  .card h4{margin:0 0 6px;font-size:12.5px;letter-spacing:-.01em}
+  .card p{margin:0;font-size:11.6px;color:var(--mute);line-height:1.45}
+  .card p + p{margin-top:5px}
+  .card .shape{color:var(--ink);font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:11.8px}
+  th{text-align:left;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);
+    font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+  td{padding:6px 8px;border-bottom:1px solid #f0f3f8;vertical-align:top}
+  td.k{font-weight:600;white-space:nowrap}
+  td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  th.n{text-align:right}
+  tr.mut td{color:var(--mute)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .node{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--soft-bg);position:relative}
+  .node h5{margin:0 0 4px;font-size:12px}
+  .node .who{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
+  .node p{margin:0;font-size:11px;color:var(--mute);line-height:1.4}
+  .node.hot{border-color:#bfdbfe;background:#f5f9ff}
+  .node.risk{border-color:#fecaca}
+  .foot{padding:14px 40px 26px;color:var(--soft);font-size:10.5px}
+  ul.tight{margin:0;padding-left:16px}
+  ul.tight li{margin:3px 0;font-size:11.8px;color:var(--mute)}
+  ul.tight li b{color:var(--ink);font-weight:600}
+  .legend{font-size:10.5px;color:var(--soft)}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="hero">
+  <div class="eyebrow">LogstashUI · Intent decision layer · status sheet</div>
+  <h1>On the lab's application logs the cache bet holds: <em>99.999%</em> hits after warm-up at 8–11 µs per event. Nothing is built, the model half is untested, and cached rules can widen silently.</h1>
+  <p>A local cache of decisions, keyed by event shape, handles nearly every event in the Logstash hot path. Only new
+     shapes go to an EIS decision model, and they are resolved off the event path, never per event. The
+     topology is decided. Two spikes have measured that the cache is feasible. H3 is exploratory only, H4 is measured in a spike, H5 has not been run, and nothing
+     has been built in LogstashUI. The passing workload is the synthetic OTel demo; no customer logs have been replayed.</p>
+  <div class="ribbon">
+    <div class="r1">As of 2026-12-21</div>
+    <div class="r2">Phase 1 built · all 13 review findings fixed and tested (uncommitted) · cost budget still open</div>
+  </div>
+  <div class="metrics">
+    <div class="metric"><div class="num">99.999<span>%</span></div>
+      <div class="lbl">Cache hit rate after warm-up, lab OTel demo logs (14.6M events, 14 days, synthetic workload)<span class="asof">H1 · PASS</span></div></div>
+    <div class="metric"><div class="num bad">98.12<span>%</span></div>
+      <div class="lbl">Hit rate on established sources, Mac install.log: never levels off<span class="asof">H1 · FAIL (relay sources)</span></div></div>
+    <div class="metric"><div class="num">2.45<span>/day</span></div>
+      <div class="lbl">New fingerprints on established OTel sources, i.e. calls to the decision model<span class="asof">vs EIS cap 600/min</span></div></div>
+    <div class="metric"><div class="num">8–11<span> µs</span></div>
+      <div class="lbl">Worker cost per event in Logstash 9.5.2 (match + rule lookup): 8.0–8.5 at 1 worker, 10.5–10.7 at 8<span class="asof">H2 · −33% when 1 worker is the bottleneck</span></div></div>
+    <div class="metric"><div class="num">204,000<span>/204k</span></div>
+      <div class="lbl">Node matcher agrees with the central miner on held-out lines. All 2,741 misses are synthetic: real lines had 0<span class="asof">3 mutants fail as they should</span></div></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <h3 class="sec">What is wrong or missing <span class="note">ranked: critical first. Each says what the gap is and why it is there.</span></h3>
+  <div class="cards">
+    <div class="card bad">
+      <h4><span class="tag gap">critical</span> Phase 1: one failed release locks a node out (C1)</h4>
+      <p>After a release fails, the agent reverts the next one too, because the failed status file is stale. By then the
+         watermark has already moved, so that release is refused for good. Reproduced 2026-12-21.</p>
+      <p><span class="shape">Shape:</span> a bug in agent <code>decision_bundle.py</code> reconcile, not a design gap. No test
+         reconciles with a stale status file after an install. Full list in
+         <code>.planning/phases/01-*/01-REVIEW-CLAUDE.md</code>.</p>
+    </div>
+    <div class="card bad">
+      <h4><span class="tag gap">important</span> Phase 1: secrets can still reach a normal sink (I2, I3, I4)</h4>
+      <p>Shadow rows skip redaction. Redaction misses OTel's <code>attributes.{"user.email"}</code> key shape. The template
+         scrubber misses full JWTs, <code>pwd=…</code> and <code>host=&lt;ip&gt;</code>. Its "0 remaining" figure re-runs the same
+         check on its own output.</p>
+      <p><span class="shape">Shape:</span> the tests only use fully nested fields and only check for detector types the
+         scrubber already finds, so they cannot fail on these.</p>
+    </div>
+    <div class="card bad">
+      <h4><span class="tag gap">important</span> Phase 1: the speed gates measure less than they say (M1–M3)</h4>
+      <p>The whole filter costs 41–43 µs per event, 4.5× the spike. The 10% throughput gate read +0.65%, −8.6% and −2.7% on
+         three runs. It is input-bound, so it can only catch a slowdown of about 1.2× or more. The 10.7 µs gate now
+         measures a narrower slice; like for like it is about 15.4 µs.</p>
+      <p><span class="shape">Shape:</span> a missing budget, not a code bug. MA has to set an acceptable cost per event and
+         the pipelines to measure it on (CPU-bound included).</p>
+    </div>
+    <div class="card bad">
+      <h4><span class="tag gap">important</span> Phase 1: the activation check tests no flow conditions (I5)</h4>
+      <p>All 316 shipped conformance vectors expect <code>holding</code> and evaluate 0 conditions, so a broken operator in
+         the Ruby engine would still go live. Offline parity does catch it.</p>
+      <p><span class="shape">Shape:</span> the vectors use a synthetic service that no binding matches.</p>
+    </div>
+    <div class="card bad">
+      <h4><span class="tag gap">critical</span> The model half is entirely untested (H3)</h4>
+      <p>No decision-model call has been made. Nobody knows whether answers are stable across sample draws or
+         agree with human labels.</p>
+      <p><span class="shape">Shape:</span> blocked on input, not effort. H3 needs 3 real intents written as
+         questions, and none exist yet (open question 1).</p>
+    </div>
+    <div class="card bad">
+      <h4><span class="tag gap">critical</span> The relay is a policy-injection surface (R9)</h4>
+      <p>Whoever writes the rule file decides routing and dropping on every node. LogstashAgent's port 9500 API had
+         no auth and a path-traversal write, confirmed live.</p>
+      <p><span class="shape">Shape:</span> the fix is merged (LogstashAgent#11, LogstashUI#218, 0.5.5, 2026-10-29)
+         and was verified against a live agent by phase 1&#39;s end-to-end test on 2026-12-21. Release signing is built: only the public key leaves LogstashUI. See C1 and I1 for the agent bugs that remain.</p>
+    </div>
+    <div class="card bad">
+      <h4><span class="tag gap">design gap</span> Cached rules widen without a new decision</h4>
+      <p>Drain rewrites an existing template to a wider one under the <b>same ID</b>. A rule keyed by that ID then
+         covers new text that nobody decided on. OTel: 227 generalizations, 46 after day 1. Syslog: 27, 17 of them on day 14. install.log: 259. <b>Counted as decisions, they turn syslog from PASS to FAIL</b> (24 in one hour).</p>
+      <p><span class="shape">Shape:</span> the design and H1 count only new IDs. A generalization needs a template
+         version in the key, or a re-decision. It is related to drift (R4).</p>
+    </div>
+    <div class="card bad">
+      <h4><span class="tag notbuilt">not built</span> Nothing exists outside the spike</h4>
+      <p>None of these exist in LogstashUI: resolver, holding pull, release signing, rule store, approval UI,
+         action tail, replay. The only code is the spike harness and a ruby filter used for benchmarking.</p>
+      <p><span class="shape">Shape:</span> deliberate. H1 was the gate, and the remaining kill criteria (H3) come
+         before building.</p>
+    </div>
+    <div class="card warn">
+      <h4><span class="tag unknown">untested</span> Two-thirds of the cache key never ran</h4>
+      <p>The key is source + field-set hash + template ID. H1 dropped every field but the message, so field-set
+         cardinality is unmeasured. H2 matched against one global tree on the message only, so per-source lookup and
+         field hashing are not in the 8–11 µs.</p>
+      <p><span class="shape">Shape:</span> a scope choice in both spikes, not a result.</p>
+    </div>
+    <div class="card warn">
+      <h4><span class="tag held">bias</span> H1 has never seen customer production logs</h4>
+      <p>The passing data is the OTel demo (load generator plus chaos flags) and polling-heavy lab syslog. Both lean
+         toward passing. Syslog jumped by 30 new fingerprints on day 14, its last day, and the cause is not explained.</p>
+      <p><span class="shape">Shape:</span> no access to customer data in the lab. The one real non-lab source (a
+         Mac) fails. 15M structured OTel records (the easier case) weren't replayed.</p>
+    </div>
+    <div class="card warn">
+      <h4><span class="tag held">design</span> Relay sources never level off (R8)</h4>
+      <p>install.log never levels off: its Heaps slope over the second half is 0.75 (all 27 sources).
+         <code>package_script_service</code>, which relays arbitrary script output, is the clearest case: 243
+         fingerprints, and a peak of 46 new in one hour while established. Of established events, 1.9% go to holding
+         for good.</p>
+      <p><span class="shape">Shape:</span> high-variety detection and the H1b onboarding-batch measure are not in
+         the replay yet.</p>
+    </div>
+    <div class="card warn">
+      <h4><span class="tag unknown">unknown</span> EIS terms for customers (R3, R7)</h4>
+      <p>US-only. GA/preview status differs between doc pages. No price is stated. The docs say "search time
+         only". Self-hostable weights are non-commercial.</p>
+      <p><span class="shape">Shape:</span> nobody has asked Elastic yet. That decides whether EU or regulated
+         customers can use this at all.</p>
+    </div>
+    <div class="card">
+      <h4><span class="tag held">cost</span> Single-worker pipelines lose a third</h4>
+      <p>Match + rule lookup cost 8.0–8.5 µs per event at 1 worker and 10.5–10.7 µs at 8 workers. With 1 worker,
+         throughput falls 171.5k → 115.2k eps. A CPU-bound pipeline keeps loss ≤ 10% only if its own cost is
+         ≥ ~75 µs/event (1 worker) or ≥ ~95 µs (8 workers). Eight workers showed no loss only because the input
+         was the bottleneck.</p>
+      <p><span class="shape">Shape:</span> the review fixes added ~2 µs. About 0.8 µs is the lookaround masks; the
+         rest is unattributed, and the whitespace fold is not it. A Java filter is not built.</p>
+    </div>
+    <div class="card">
+      <h4><span class="tag held">spike only</span> Routing works as data; one stalled sink stops every flow (H4, H5)</h4>
+      <p>Spike 004 (12-20): a fixed tail carried out all eight actions from flow rows. A single-snapshot reload swapped
+         100k rows with no stall above control noise and was live within 0.62&nbsp;s. <code>translate</code> fails
+         (2.0&nbsp;s late, ~0.5&nbsp;s stall at 100k, no template reload). Untested: a real ES/S3 sink blocking all
+         flows (the cost of D-17), and the Java plugin. Today the snapshot filter is ruby, and its threads leak on reload.</p>
+      <p><span class="shape">Shape:</span> the routing shape is settled (D-17, D-07). Sink isolation is unmeasured
+         because the spike used file/null outputs. H5 still needs the OTel input plugin.</p>
+    </div>
+    <div class="card">
+      <h4><span class="tag held">hygiene</span> Lab exporter defaults to a broad key</h4>
+      <p><code>lab_export/es.py</code> reads the RCA dev key, which can deploy agents. The client now refuses
+         anything but search, ES|QL and PIT, and the key source can be set by env var.</p>
+      <p><span class="shape">Shape:</span> no read-scoped key exists yet. Creating one is MA's call.</p>
+    </div>
+    <div class="card">
+      <h4><span class="tag held">test design</span> Only synthetic lines test the miss path</h4>
+      <p>The 200,000 real held-out OTel lines produced <b>0</b> misses against the frozen release. All 2,741 misses in
+         the conformance sample are synthetic (shuffled lines). The mutant that gives a miss the nearest fingerprint
+         scores 100% on real lines.</p>
+      <p><span class="shape">Shape:</span> every release check must keep synthetic misses, or it can't see that
+         defect.</p>
+    </div>
+  </div>
+</div>
+
+<div class="rule"></div>
+
+<div class="wrap">
+  <h3 class="sec">Hypotheses <span class="note">H1 is the gate. Thresholds are proposed in design §8; MA sets the final ones.</span></h3>
+  <table>
+    <tr><th style="width:44px">#</th><th style="width:250px">Hypothesis</th><th style="width:150px">State</th><th>Evidence</th><th style="width:260px">Gap</th></tr>
+    <tr><td class="k">H1</td><td>Distinct fingerprints per source level off</td>
+      <td><span class="tag live">pass</span><span class="tag gap">fail</span><br><span class="legend">depends on source</span></td>
+      <td>OTel app logs PASS per service (worst hour 7 of 20). Syslog PASS, but FAIL once generalizations count (R10). Mac OS/MDM logs FAIL. The control passes, and the no-masking mutation fails on one service alone.</td>
+      <td>Customer production logs; field-set cardinality; a decision on R10; relay-source detection; onboarding bursts measured as batches.</td></tr>
+    <tr><td class="k">H2</td><td>Template matching runs at pipeline throughput</td>
+      <td><span class="tag live">pass w/ conditions</span></td>
+      <td>No loss when the input is the bottleneck (8 workers here). −33% with 1 CPU-bound worker. Exact match
+          with drain3 on 204k held-out lines (misses synthetic).</td>
+      <td>Java filter; source + field-set in the key; more than 431 templates; the action tail actually routing.</td></tr>
+    <tr><td class="k">H3</td><td>Decision-model answers are stable and right</td>
+      <td><span class="tag held">exploratory</span></td>
+      <td>Exploratory run (Claude's draft labels), not the verdict: jina-decision-v1, 576 calls in 50 s. Security 90% per question style, 10/10 if either style says security. Flows 77–83%. Noise vs signal 74–77%. Sensitive data 25%: catches visible emails and IPs, misses attributes and usernames. Borderline answers vary between identical calls. typesafe-jev-1.14: similar flows and security; sensitive data 67% but unsure on most rows without any, so it would over-redact. typesafe-jev-1.13 behaves like 1.14. Chat models (11 complete runs): flows top out at 77–84% strict whatever the model, expensive tiers included, so the labels and descriptions are the limit. With record attributes in the input (42 of 64 rows now get three different inputs): flows up to 88% strict (GPT-6.2 sol, Gemini Flash), attribute-held sensitive data found (GPT-6.2 sol 28/28, Gemini Flash 27/28). After two code reviews, 7 rows' examples were re-fetched (fixtures v2, v3): 3 had found nothing through a broken search phrase, 3 had taken records of other templates, 1 could not be checked; every OTel example in v3 now matches its template. 13 rows have a single example because their records are identical, so they test no stability; GPT-6.2 sol's security 10/10 was one of those and is 9/10 again. MA labelled the payment rows sensitive (card number, CVV, last four digits in attributes); clean-row false alarms are now 0–1. No model passes H3: closest are GPT-6.2 sol and Gemini Flash at 3 of 5 bars, both short on flows (0.88 vs 0.90). One row, the scanner probes, separates the models on security. A fourth review of the fetch code fixed 6 findings (paging that could repeat records on the live index, phrase fallback, re-fetch on relabel, splice checks); a fifth review of those fixes found 6 more, now fixed (the label check matched names too strictly for the real labels). Each fix is mutation-checked; the last round is not yet reviewed. Fixtures can't be re-fetched to the same result: the window is the last 14 days, and <code>checkout:8</code>'s only record has already left it, so v3 is the record.</td><td>MA to settle the remaining unsure labels; reword flow descriptions with a held-out set (flows are the bar every model fails); design must feed record attributes to the model.</td></tr>
+    <tr><td class="k">H4</td><td>A fixed tail enforces flows as data; releases reload under load</td>
+      <td><span class="tag live">pass</span><span class="tag gap">fail</span><br><span class="legend">snapshot passes, translate fails</span></td>
+      <td>Spike 004, Logstash 9.5.2, 8 workers. Correctness on 204k events: routing, drop, sample, redact and shadow all exact in both arms. Snapshot arm (one AtomicReference): swap stall 20–35 ms per batch at 10k–100k rows against a 23 ms control. Live in ≤ 0.62 s, no skew across renumbered releases, no lost events, 9.4 µs/event. translate: stall 309–497 ms at 100k (grows ~3–5 µs/row), rows applied up to 2.0 s late, default <code>merge</code> keeps revoked rows, 16.6 µs/event. Each check mutation-proven at its own assertion; code-reviewed (3 fixed, 3 accepted).</td><td>Sinks were file/null: a stalled ES or S3 sink blocking every flow is unmeasured. A Java plugin is needed (ruby threads leak on reload). D-03 keys and D-13 conditions are not on this path yet.</td></tr>
+    <tr><td class="k">H5</td><td>One intent works across inputs</td>
+      <td><span class="tag unknown">not run</span></td>
+      <td>—</td><td>Needs an OTLP and a Beats source end to end.</td></tr>
+  </table>
+</div>
+
+<div class="wrap">
+  <div class="two">
+    <div>
+      <h3 class="sec">H1 · real-order replay <span class="note">hourly frozen release; established = 7 days for Mac, 3 days for lab</span></h3>
+      <table>
+        <tr><th>Input</th><th class="n">Events</th><th class="n">FPs</th><th class="n">Hit, estab.</th><th class="n">New/src·d</th><th class="n">Worst hr</th><th class="n">+ gen.</th><th>H1</th><th>R10</th></tr>
+        <tr><td class="k">OTel demo, 16 services</td><td class="n">14,647,783</td><td class="n">446</td><td class="n">99.999%</td><td class="n">0.15</td><td class="n">7</td><td class="n">7</td><td><span class="tag live">pass</span></td><td><span class="tag live">pass</span></td></tr>
+        <tr><td class="k">Lab network syslog</td><td class="n">723,724</td><td class="n">82</td><td class="n">99.86%</td><td class="n">0.10</td><td class="n">14</td><td class="n">24</td><td><span class="tag live">pass</span></td><td><span class="tag gap">fail</span></td></tr>
+        <tr><td class="k">Mac install.log</td><td class="n">133,702</td><td class="n">1,008</td><td class="n">98.12%</td><td class="n">0.45</td><td class="n">46</td><td class="n">61</td><td><span class="tag gap">fail</span></td><td><span class="tag gap">fail</span></td></tr>
+        <tr><td class="k">Mac jamf.log</td><td class="n">74,116</td><td class="n">630</td><td class="n">99.47%</td><td class="n">0.04</td><td class="n">54</td><td class="n">59</td><td><span class="tag gap">fail</span></td><td><span class="tag gap">fail</span></td></tr>
+        <tr><td class="k">Mac, both</td><td class="n">207,818</td><td class="n">1,638</td><td class="n">98.70%</td><td class="n">0.09</td><td class="n">66</td><td class="n">78</td><td><span class="tag gap">fail</span></td><td><span class="tag gap">fail</span></td></tr>
+        <tr class="mut"><td class="k">control: 3 days × 6</td><td class="n">254,868</td><td class="n">450</td><td class="n">100.00%</td><td class="n">0</td><td class="n">5</td><td class="n">5</td><td><span class="tag live">pass</span></td><td><span class="tag live">pass</span></td></tr>
+        <tr class="mut"><td class="k">mutation: OTel, no masking</td><td class="n">14,647,783</td><td class="n">773</td><td class="n">99.993%</td><td class="n">1.38</td><td class="n">90</td><td class="n">115</td><td><span class="tag gap">fail</span></td><td><span class="tag gap">fail</span></td></tr>
+      </table>
+      <p class="legend" style="margin:8px 0 0">Pass if ≥ 99% of events hit and no source adds more than 20 fingerprints in one hour after warm-up.
+        <b>New/src·d</b> = new fingerprints per source per day once established. <b>+ gen.</b> and <b>R10</b> also
+        count template generalizations as decisions. jamf's 54 and "both"'s 66 are onboarding hours (16 and 46 once
+        established). The no-masking failure is a single service: load-generator, 90 new in one hour. Lumping
+        all 16 services into one source on the same data gives identical totals (446, 227) and a worst hour of 10.
+        Mac logs are live, so counts grow between runs.</p>
+    </div>
+    <div>
+      <h3 class="sec">H2 · inside Logstash 9.5.2 <span class="note">2M held-out OTel events, 431 templates, 3 reps, median</span></h3>
+      <table>
+        <tr><th>Workers</th><th class="n">Baseline eps</th><th class="n">Matcher eps</th><th class="n">Loss</th><th class="n">Worker util.</th></tr>
+        <tr><td class="k">1</td><td class="n">171,536</td><td class="n">115,161</td><td class="n"><b style="color:var(--red)">32.9%</b></td><td class="n">~94%</td></tr>
+        <tr><td class="k">8</td><td class="n">168,055</td><td class="n">188,294</td><td class="n">none</td><td class="n">~21%</td></tr>
+        <tr class="mut"><td class="k">sensitivity, 1‡</td><td class="n">183,585</td><td class="n">36,750</td><td class="n">80.0%</td><td class="n">99%</td></tr>
+      </table>
+      <h3 class="sec" style="margin-top:16px">Release conformance <span class="note">agreement with drain3 match(), in Logstash · <code>logstash/conformance.py</code> · real lines: 0 misses</span></h3>
+      <table>
+        <tr><th>Matcher</th><th class="n">All</th><th class="n">Misses</th><th class="n">NBSP lines</th></tr>
+        <tr><td class="k">real <code>template_match.rb</code></td><td class="n">100%</td><td class="n">100%</td><td class="n">100%</td></tr>
+        <tr class="mut"><td>mutant: no <code>&lt;*&gt;</code> routing fallback</td><td class="n">81.2%</td><td class="n">100%</td><td class="n">76.5%</td></tr>
+        <tr class="mut"><td>mutant: a miss gets the nearest FP</td><td class="n">99.6%</td><td class="n">67.8%</td><td class="n">100%</td></tr>
+        <tr class="mut"><td>mutant: no whitespace fold</td><td class="n">99.5%</td><td class="n">100%</td><td class="n">0%</td></tr>
+      </table>
+      <p class="legend" style="margin:8px 0 0">Consequence for the design: a release must ship drain3's routing tree,
+        tie-break rule, masks and whitespace class, plus this held-out conformance test. Shipping templates alone
+        mis-fingerprints about 1 event in 5. ‡ The sensitivity row is 1 rep with the part 2 matcher and template set,
+        kept only as proof that the benchmark detects worker-bound loss.</p>
+    </div>
+  </div>
+</div>
+
+<div class="rule"></div>
+
+<div class="wrap">
+  <h3 class="sec">Topology <span class="tag live">decided 2026-12-18</span> <span class="note">a Logstash / LogstashUI feature. Every role lands on a component that already exists.</span></h3>
+  <div class="flow">
+    <div class="node hot"><div class="who">Logstash</div><h5>Hot path, local only</h5>
+      <p>Fingerprint → rule lookup → <code>@metadata</code> decision → fixed action tail. On a miss, the source's default
+         policy routes to holding. It never calls ES or EIS per event.</p></div>
+    <div class="node risk"><div class="who">LogstashAgent</div><h5>Relay + local set</h5>
+      <p>Pulls the signed release, checks the signature, writes the template set and rule table, and reports the
+         applied version. <b style="color:var(--red)">Auth fix merged, not verified live.</b> Also unverified: whether it
+         can deliver a standalone dictionary file, or only pipeline config (then every release reloads the pipeline).</p></div>
+    <div class="node"><div class="who">Elasticsearch</div><h5>Control plane</h5>
+      <p>Versioned rules index, template set, intents, holding data stream. One designated cluster.</p></div>
+    <div class="node"><div class="who">LogstashUI</div><h5>Deterministic resolver</h5>
+      <p>Mining, dedupe, turning answers into rules, trust tiers and approval, signing, enforcement files, moving
+         held events.</p></div>
+    <div class="node"><div class="who">Agent on Elastic</div><h5>Inference only</h5>
+      <p>Calls EIS <code>_inference/decision</code> with redacted samples. It proposes answers; it never writes
+         rules.</p></div>
+  </div>
+  <p class="legend" style="margin:10px 0 0">Trust tiers: low (tag, enrich, route) automatic · medium (restricted route, redact) shadow first ·
+     high (drop, sample, retention) human approval. Nodes may differ by one poll interval; high-tier releases activate at a set time.</p>
+</div>
+
+<div class="wrap">
+  <div class="two">
+    <div>
+      <h3 class="sec">Open decisions for MA</h3>
+      <ul class="tight">
+        <li><b>The intents.</b> 3–5 real ones, written as predicate or choice questions. Who writes them? This blocks H3.</li>
+        <li><b>Default policy on a miss</b>, per source: hold in Elasticsearch, or in object storage (adds an output and a breaker)?</li>
+        <li><b>EIS for customers:</b> is US-only acceptable? If not, which model, and where?</li>
+        <li><b>Streams:</b> should the same rule table also drive Streams routing?</li>
+        <li><b>A full raw archive:</b> wanted for its own sake, independent of this design?</li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="sec">Where things are</h3>
+      <ul class="tight">
+        <li><b>Design doc r3.2:</b> vault <code>LogstashUI/intent-decision-layer-cached-model-decisions-design-2026-12-18.md</code></li>
+        <li><b>Spike code:</b> <code>LogstashUI-otel</code>, branch <code>spike/intent-decision-layer</code>, commit <code>7eaffc6</code>, not pushed</li>
+        <li><b>H1:</b> <code>.planning/spikes/001-fingerprint-cardinality/</code> (<code>replay_real_order.py</code>, <code>lab_export/</code>)</li>
+        <li><b>H2:</b> <code>.planning/spikes/002-template-matching-throughput/</code> (<code>h2_prepare.py</code>, <code>logstash/</code>)</li>
+        <li><b>Rung:</b> spike harnesses PROVEN (control and mutants fail correctly) and REVIEWED (<code>/code-review</code> high, 9 findings fixed; goldfish, findings folded in). Conformance reruns from the repo with <code>conformance.py</code>. The product itself is not started, so it isn't even WRITTEN.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="foot">
+  As of 2026-12-20. Every figure was re-derived from the outputs (<code>001…/output/real_order_*_R1*.json</code>, <code>004…/output/*.json</code>,
+  <code>002…/output/logstash_bench_full.json</code>, <code>002…/output/conformance.json</code>). The OTel H1 figures come from a per-service re-export on 2026-12-19 (14-day window). Checked by a
+  goldfish review (6 Gemini runs) on 2026-12-18. Corrections applied. Lab data
+  is held outside the repo. Mac figures come from one machine.
+</div>
+
+</div>
+</body>
+</html>

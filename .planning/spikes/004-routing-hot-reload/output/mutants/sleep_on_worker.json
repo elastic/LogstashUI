@@ -1,0 +1,133 @@
+{
+ "mode": "stall",
+ "arm": "snapshot",
+ "rows": 10000,
+ "mutant": "sleep_on_worker",
+ "oracle_mutant": false,
+ "no_swaps": false,
+ "image": "docker.elastic.co/logstash/logstash:9.5.2",
+ "run": {
+  "status": "OK",
+  "reason": null,
+  "eps_in": 167811.6,
+  "events": {
+   "in": 4000000,
+   "duration_in_millis": 59557,
+   "out": 2955028,
+   "filtered": 4000000,
+   "queue_push_duration_in_millis": 5418
+  },
+  "filters": {
+   "probe_start": {
+    "events_in": 4000000,
+    "us_per_event": 0.926
+   },
+   "actions": {
+    "events_in": 2997644,
+    "us_per_event": 0.888
+   },
+   "lookup": {
+    "events_in": 4000000,
+    "us_per_event": 11.323
+   },
+   "shadow_record": {
+    "events_in": 517885,
+    "us_per_event": 1.074
+   },
+   "action_drop": {
+    "events_in": 484471,
+    "us_per_event": 0.215
+   },
+   "probe_end": {
+    "events_in": 4000000,
+    "us_per_event": 1.385
+   }
+  },
+  "swaps": [
+   {
+    "seq": 2,
+    "t_ms": 1797796507367
+   },
+   {
+    "seq": 3,
+    "t_ms": 1797796510648
+   },
+   {
+    "seq": 4,
+    "t_ms": 1797796513328
+   },
+   {
+    "seq": 5,
+    "t_ms": 1797796516491
+   },
+   {
+    "seq": 6,
+    "t_ms": 1797796519708
+   },
+   {
+    "seq": 7,
+    "t_ms": 1797796522363
+   },
+   {
+    "seq": 8,
+    "t_ms": 1797796525554
+   }
+  ],
+  "seconds": 34.9,
+  "snapshot_log": [
+   "h4 snapshot: registered, seq 1"
+  ],
+  "errors": []
+ },
+ "result": {
+  "steady": {
+   "seconds": 5,
+   "max_us": 13859,
+   "p99_us_le": 4096
+  },
+  "around_swaps": {
+   "seconds": 18,
+   "max_us": 507973,
+   "p99_us_le": 4096
+  },
+  "per_swap": [
+   {
+    "seq": 2,
+    "max_us": 502540
+   },
+   {
+    "seq": 3,
+    "max_us": 504201
+   },
+   {
+    "seq": 4,
+    "max_us": 504441
+   },
+   {
+    "seq": 5,
+    "max_us": 507973
+   },
+   {
+    "seq": 6,
+    "max_us": 501223
+   },
+   {
+    "seq": 7,
+    "max_us": 501417
+   },
+   {
+    "seq": 8,
+    "max_us": 503128
+   }
+  ],
+  "swap_to_first_event_ms": {
+   "2": 146,
+   "3": 407,
+   "4": 246,
+   "5": 105,
+   "6": 411,
+   "7": 277,
+   "8": 114
+  }
+ }
+}

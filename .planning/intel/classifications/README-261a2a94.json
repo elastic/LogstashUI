@@ -1,0 +1,26 @@
+{
+  "source_path": "/Users/michaelalbert/Documents/Claude/Projects/LogstashUI-otel/.planning/spikes/003-decision-model-agreement/README.md",
+  "type": "DOC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Spike 003 — decision-model agreement (H3)",
+  "summary": "Spike 003 evaluation of EIS decision and chat models on cached event-fingerprint flow routing and sensitive-data detection (H3).",
+  "scope": [
+    "EIS decision model",
+    "chat models",
+    "event fingerprints",
+    "flow routing",
+    "sensitive-data detection",
+    "decision cache",
+    "OTel attributes",
+    "H3 scorer"
+  ],
+  "cross_refs": [
+    "intent-decision-layer-cached-model-decisions-design-2026-12-18",
+    "LogstashUI/h3-labelled-set-2026-12-19.json",
+    "h3-labelled-set-draft-2026-12-19.md"
+  ],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

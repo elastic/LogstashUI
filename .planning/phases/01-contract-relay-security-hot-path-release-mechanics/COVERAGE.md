@@ -1,0 +1,1 @@
+No external API integration: Phase 1 builds internal LogstashUI <-> LogstashAgent Ed25519 bundle delivery and local Logstash JRuby AtomicReference routing; zero external third-party or EIS API calls per ADR-01 and ADR-04.
