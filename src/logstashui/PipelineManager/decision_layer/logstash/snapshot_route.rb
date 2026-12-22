@@ -459,11 +459,21 @@ def load_and_verify(target)
     vectors.each_with_index do |vec, idx|
       ev = vec['event']
       exp = vec['expected']
-      unless ev.is_a?(Hash) && exp.is_a?(Hash)
+      unless ev.is_a?(Hash) && (exp.is_a?(Hash) || (vec['kind'] == 'ast' && (exp == true || exp == false)))
         return [:failed, "conformance_malformed_vector: #{idx}", release_seq]
       end
-      actual = evaluate_hash(snap, ev)
-      mismatch = compare_conformance_vector(actual, exp)
+      # Engine self-tests (finding I5): conditions and precedence are checked directly, because a
+      # release's event vectors may never reach a bound fingerprint.
+      mismatch =
+        case vec['kind']
+        when 'ast'
+          eval_ast(vec['node'], ev) == exp ? nil : 'ast'
+        when 'resolve'
+          flows = vec['flows'].is_a?(Hash) ? vec['flows'] : {}
+          resolve_bindings(vec['bindings'], flows, ev) == exp ? nil : 'resolve'
+        else
+          compare_conformance_vector(evaluate_hash(snap, ev), exp)
+        end
       if mismatch
         vid = vec['id'] || idx
         return [:failed, "conformance_mismatch: vector=#{vid} #{mismatch}", release_seq]
@@ -803,98 +813,124 @@ def strict_equal?(left, right)
   left == right
 end
 
-def eval_ast(node, event)
-  return true if node.nil?
-  return false unless node.is_a?(Hash)
+DL_MAX_AST_DEPTH = 64 unless defined?(DL_MAX_AST_DEPTH)
+
+def comparable?(left, right)
+  lb = left.equal?(true) || left.equal?(false)
+  rb = right.equal?(true) || right.equal?(false)
+  return lb && rb if lb || rb
+  return true if finite_number?(left) && finite_number?(right)
+  left.class == right.class
+end
+
+# Three-valued evaluation, identical to ast_eval._eval3: true, false, or nil for unknown
+# (missing field, type mismatch, malformed node). Unknown propagates through not; all is
+# false if any child is false; any is true if any child is true. Top level: unknown = no match.
+def eval3(node, event, depth)
+  return nil if depth > DL_MAX_AST_DEPTH || !node.is_a?(Hash)
   op = node['op']
   case op
-  when 'all'
+  when 'all', 'any'
     args = node['args']
-    return false unless args.is_a?(Array)
-    args.all? { |c| eval_ast(c, event) }
-  when 'any'
-    args = node['args']
-    return false unless args.is_a?(Array)
-    args.any? { |c| eval_ast(c, event) }
+    return nil unless args.is_a?(Array) && !args.empty?
+    unknown = false
+    args.each do |c|
+      r = eval3(c, event, depth + 1)
+      return false if op == 'all' && r.equal?(false)
+      return true if op == 'any' && r.equal?(true)
+      unknown = true if r.nil?
+    end
+    return nil if unknown
+    op == 'all'
   when 'not'
-    arg = node['arg']
-    return false if arg.nil?
-    !eval_ast(arg, event)
-  when 'exists'
-    field = node['field']
-    return false unless field.is_a?(String)
-    val = get_nested_dotted(event, field)
-    !val.equal?(DL_MISSING) && !val.nil?
+    r = eval3(node['arg'], event, depth + 1)
+    r.nil? ? nil : !r
   else
     field = node['field']
-    return false unless field.is_a?(String)
+    return nil unless field.is_a?(String) && !field.empty?
     val = get_nested_dotted(event, field)
-    return false if val.equal?(DL_MISSING) || val.nil?
+    if op == 'exists'
+      return !val.equal?(DL_MISSING) && !val.nil?
+    end
+    return nil if val.equal?(DL_MISSING) || val.nil?
 
     case op
-    when 'eq'
-      strict_equal?(val, node['value'])
-    when 'neq'
-      !strict_equal?(val, node['value'])
+    when 'eq', 'neq'
+      target = node['value']
+      return nil unless comparable?(val, target)
+      eq = strict_equal?(val, target)
+      op == 'eq' ? eq : !eq
     when 'in'
       values = node.key?('values') ? node['values'] : node['value']
-      return false unless values.is_a?(Array)
-      values.any? { |item| strict_equal?(val, item) }
-    when 'gt'
+      return nil unless values.is_a?(Array)
+      any_comparable = false
+      values.each do |item|
+        next unless comparable?(val, item)
+        any_comparable = true
+        return true if strict_equal?(val, item)
+      end
+      any_comparable ? false : nil
+    when 'gt', 'gte', 'lt', 'lte'
       target = node['value']
-      finite_number?(val) && finite_number?(target) && val > target
-    when 'gte'
+      return nil unless finite_number?(val) && finite_number?(target)
+      case op
+      when 'gt' then val > target
+      when 'gte' then val >= target
+      when 'lt' then val < target
+      else val <= target
+      end
+    when 'prefix', 'suffix', 'contains'
       target = node['value']
-      finite_number?(val) && finite_number?(target) && val >= target
-    when 'lt'
-      target = node['value']
-      finite_number?(val) && finite_number?(target) && val < target
-    when 'lte'
-      target = node['value']
-      finite_number?(val) && finite_number?(target) && val <= target
-    when 'prefix'
-      target = node['value']
-      val.is_a?(String) && target.is_a?(String) && val.start_with?(target)
-    when 'suffix'
-      target = node['value']
-      val.is_a?(String) && target.is_a?(String) && val.end_with?(target)
-    when 'contains'
-      target = node['value']
-      val.is_a?(String) && target.is_a?(String) && val.include?(target)
+      return nil unless val.is_a?(String) && target.is_a?(String)
+      case op
+      when 'prefix' then val.start_with?(target)
+      when 'suffix' then val.end_with?(target)
+      else val.include?(target)
+      end
     when 'byte_len'
-      return false unless val.is_a?(String)
+      return nil unless val.is_a?(String)
       blen = val.bytesize
       %w[min gte gt max lte lt eq].each do |bkey|
         next unless node.key?(bkey)
         bval = node[bkey]
-        return false unless finite_number?(bval)
-        case bkey
-        when 'min', 'gte' then return false unless blen >= bval
-        when 'gt' then return false unless blen > bval
-        when 'max', 'lte' then return false unless blen <= bval
-        when 'lt' then return false unless blen < bval
-        when 'eq' then return false unless blen == bval
-        end
+        return nil unless finite_number?(bval)
+        ok = case bkey
+             when 'min', 'gte' then blen >= bval
+             when 'gt' then blen > bval
+             when 'max', 'lte' then blen <= bval
+             when 'lt' then blen < bval
+             else blen == bval
+             end
+        return false unless ok
       end
       true
     else
-      false
+      nil
     end
   end
 end
 
-def resolve_winning_flow(snap, fp_key, event)
-  binding_list = snap[:bindings][fp_key]
-  return DL_HOLDING_ROW if binding_list.nil? || binding_list.empty?
+def eval_ast(node, event)
+  return true if node.nil?
+  eval3(node, event, 0).equal?(true)
+end
+
+def resolve_bindings(binding_list, flows, event)
+  return DL_HOLDING_ROW if !binding_list.is_a?(Array) || binding_list.empty?
 
   binding_list.each do |b|
+    next unless b.is_a?(Hash)
     w = b['when']
     if w.nil? || eval_ast(w, event)
-      row = snap[:flows][b['flow']]
+      row = flows[b['flow']]
       return row if row
     end
   end
   DL_HOLDING_ROW
+end
+
+def resolve_winning_flow(snap, fp_key, event)
+  resolve_bindings(snap[:bindings][fp_key], snap[:flows], event)
 end
 
 def escape_source_identity(src)
@@ -1021,31 +1057,77 @@ def canonical_json_obj(obj)
   end
 end
 
-def has_position?(event_hash, prof)
-  return false if prof.nil?
+# The first position group whose fields are all present, as [[path, value], ...], or nil.
+def position_values(event_hash, prof)
+  return nil if prof.nil?
   prof[:position_fields].each do |group|
     next if group.empty?
-    all_present = group.all? do |full_p, parts|
+    vals = group.map do |full_p, parts|
       v = get_nested_compiled(event_hash, full_p, parts)
-      !v.equal?(DL_MISSING) && !v.nil?
+      break nil if v.equal?(DL_MISSING) || v.nil?
+      [full_p, v]
     end
-    return true if all_present
+    return vals if vals
   end
-  false
+  nil
 end
 
-def compute_event_identity(event_hash, prof)
-  clean = {}
-  event_hash.each do |k, v|
-    ks = k.to_s
-    next if ks == '@version' || ks == '@metadata'
-    clean[ks] = v
-  end
-  payload = JSON.generate(canonical_json_obj(clean))
-  unless has_position?(event_hash, prof)
-    payload = "#{payload}\0#{SecureRandom.uuid}"
-  end
+def has_position?(event_hash, prof)
+  !position_values(event_hash, prof).nil?
+end
+
+# Stable identity for a held or sampled event.
+#
+# With a position (file path + offset, broker partition + offset) the identity is the source
+# identity, that position, the fields naming its origin and the record's content, so a redelivered
+# record gets the same id even though Logstash gives it a new @timestamp (review finding I11), and
+# two different records at the same position do not (fix review, 2026-12-21). Without one it is the whole event plus a per-event uuid,
+# so identical lines never collapse into one holding document (D-11).
+# It never raises and never returns nil: if the event cannot be serialized (NaN, Infinity, invalid
+# UTF-8) it falls back to a uuid, so holding_doc_id and sample_key are always set (finding I9).
+# Fields that tell two sources apart when they report the same position: the host or agent (two
+# hosts can read the same path), the file itself (a rotated file reuses its path and restarts its
+# offsets) and the Kafka topic (partition and offset repeat across topics). Each is used only if
+# present. Ephemeral ids are left out on purpose: they change when the shipper restarts, which is
+# exactly when it redelivers.
+# ECS events carry these at the top; OTel-native events carry the host in resource.attributes
+# and the file in attributes, so both layouts are listed.
+DL_POSITION_ORIGIN_PATHS = %w[
+  host.id host.name agent.id
+  log.file.inode log.file.device_id log.file.fingerprint
+  kafka.topic
+  resource.attributes.host.id resource.attributes.host.name
+  resource.attributes.service.instance.id resource.attributes.agent.id
+  attributes.log.file.inode attributes.log.file.device_id attributes.log.file.fingerprint
+  attributes.kafka.topic
+].map { |p| [p, p.split('.').freeze].freeze }.freeze
+
+def compute_event_identity(event_hash, prof, source_identity = nil)
+  pos = position_values(event_hash, prof)
+  payload =
+    if pos
+      origin = DL_POSITION_ORIGIN_PATHS.map do |full_p, parts|
+        v = get_nested_compiled(event_hash, full_p, parts)
+        v.equal?(DL_MISSING) ? nil : canonical_json_obj(v)
+      end
+      # The record's own content goes in too, so two different records that still share every
+      # field above (for example the first line of each rotated file, with no inode) stay apart;
+      # a redelivery repeats its content exactly.
+      body = extract_body_value(event_hash, prof)
+      JSON.generate(['pos', source_identity.to_s, pos.map { |path, v| [path, canonical_json_obj(v)] },
+                     origin, canonical_json_obj(body)])
+    else
+      clean = {}
+      event_hash.each do |k, v|
+        ks = k.to_s
+        next if ks == '@version' || ks == '@metadata'
+        clean[ks] = v
+      end
+      "#{JSON.generate(canonical_json_obj(clean))}\0#{SecureRandom.uuid}"
+    end
   sha256_hex(payload)[0, 32]
+rescue StandardError
+  sha256_hex("unserializable\0#{SecureRandom.uuid}")[0, 32]
 end
 
 def filter(event)
@@ -1053,6 +1135,17 @@ def filter(event)
   h = event.to_hash
   res = evaluate_hash(snap, h)
   row = res[:row]
+
+  # Compute everything before the first event.set, so an exception can never leave a holding
+  # row stamped without its document id or a sampled row without its key (finding I9).
+  holding_doc_id = nil
+  sample_key = nil
+  need_id = row['flow'] == 'holding' || (row['sample_permille'] && row['sample_permille'] < 1000)
+  if need_id
+    ev_id = compute_event_identity(h, res[:profile], res[:source_identity])
+    holding_doc_id = sha256_hex("#{res[:fp_key]}#{ev_id}") if row['flow'] == 'holding'
+    sample_key = ev_id if row['sample_permille'] && row['sample_permille'] < 1000
+  end
 
   event.set('[@metadata][d]', row)
   event.set('[@metadata][release_seq]', snap[:release_seq])
@@ -1067,16 +1160,8 @@ def filter(event)
       'release_seq' => snap[:release_seq]
     }
   )
-
-  ev_id = nil
-  if row['flow'] == 'holding'
-    ev_id = compute_event_identity(h, res[:profile])
-    event.set('[@metadata][holding_doc_id]', sha256_hex("#{res[:fp_key]}#{ev_id}"))
-  end
-  if row['sample_permille'] && row['sample_permille'] < 1000
-    ev_id ||= compute_event_identity(h, res[:profile])
-    event.set('[@metadata][sample_key]', ev_id)
-  end
+  event.set('[@metadata][holding_doc_id]', holding_doc_id) if holding_doc_id
+  event.set('[@metadata][sample_key]', sample_key) if sample_key
 
   [event]
 end

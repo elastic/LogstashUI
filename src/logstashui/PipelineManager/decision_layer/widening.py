@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Sequence
+from typing import Sequence, Iterable
 
 from PipelineManager.decision_layer.drain_engine import validate_non_empty_tokens
 
@@ -100,7 +100,19 @@ class WideningTracker:
         flow_trust_tier: str = "standard",
         flow_drop: bool = False,
         flow_sample_permille: int = 1000,
+        flow_redact: bool = False,
+        flow_archive_payload_mode: str = "redacted",
+        flow_name: str | None = None,
+        absorbed_flows: Iterable[str | None] | None = None,
     ) -> tuple[str, ...]:
+        """Return the reasons a widening must be pinned for human re-decision (empty = benign).
+
+        ``absorbed_flows`` has one entry per OTHER template/fingerprint whose events the
+        widened template now also matches: the flow that other template was bound to, or
+        ``None`` if it was unbound. The widened template's own flow is ``flow_name``. Pass an
+        empty list when it absorbs nothing; omitting it (``None``) means unknown and forces a
+        re-decision.
+        """
         reasons: list[str] = []
         tier = (flow_trust_tier or "standard").strip().lower()
         if tier == "high":
@@ -109,6 +121,23 @@ class WideningTracker:
             reasons.append("lossy_drop_flow")
         if flow_sample_permille < 1000:
             reasons.append("lossy_sample_flow")
+        raw_vault = (flow_archive_payload_mode or "").strip().lower() == "raw_vault"
+        if flow_redact:
+            reasons.append("redacting_flow")
+        if raw_vault:
+            reasons.append("raw_vault_flow")
+        # A caller that does not say what the widened template absorbs gets a re-decision, never a
+        # silent auto-carry: unknown is treated as risky (fail closed).
+        if absorbed_flows is None:
+            reasons.append("absorbed_flows_unknown")
+        absorbed = list(absorbed_flows or ())
+        if any(f is None or f != flow_name for f in absorbed):
+            reasons.append("absorbs_other_flow_events")
+        destructive = (
+            flow_drop or flow_sample_permille < 1000 or flow_redact or raw_vault
+        )
+        if absorbed and destructive:
+            reasons.append("destructive_flow_absorbs_events")
         if old_tokens and new_tokens and old_tokens[0] != self.param_str and new_tokens[0] == self.param_str:
             reasons.append("head_token_widened_to_wildcard")
 
@@ -131,6 +160,10 @@ class WideningTracker:
         flow_trust_tier: str = "standard",
         flow_drop: bool = False,
         flow_sample_permille: int = 1000,
+        flow_redact: bool = False,
+        flow_archive_payload_mode: str = "redacted",
+        flow_name: str | None = None,
+        absorbed_flows: Iterable[str | None] | None = None,
     ) -> WideningDecision:
         if not window_id:
             raise ValueError("window_id must be non-empty")
@@ -153,6 +186,10 @@ class WideningTracker:
             flow_trust_tier=flow_trust_tier,
             flow_drop=flow_drop,
             flow_sample_permille=flow_sample_permille,
+            flow_redact=flow_redact,
+            flow_archive_payload_mode=flow_archive_payload_mode,
+            flow_name=flow_name,
+            absorbed_flows=absorbed_flows,
         )
 
         # If already awaiting approval or if risk reasons trigger, keep active_version pinned

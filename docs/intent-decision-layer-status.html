@@ -95,8 +95,8 @@
      topology is decided. Two spikes have measured that the cache is feasible. H3 is exploratory only, H4 is measured in a spike, H5 has not been run, and nothing
      has been built in LogstashUI. The passing workload is the synthetic OTel demo; no customer logs have been replayed.</p>
   <div class="ribbon">
-    <div class="r1">As of 2026-12-20</div>
-    <div class="r2">Proposal · spike only</div>
+    <div class="r1">As of 2026-12-21</div>
+    <div class="r2">Phase 1 built · all 13 review findings fixed and tested (uncommitted) · cost budget still open</div>
   </div>
   <div class="metrics">
     <div class="metric"><div class="num">99.999<span>%</span></div>
@@ -116,6 +116,36 @@
   <h3 class="sec">What is wrong or missing <span class="note">ranked: critical first. Each says what the gap is and why it is there.</span></h3>
   <div class="cards">
     <div class="card bad">
+      <h4><span class="tag gap">critical</span> Phase 1: one failed release locks a node out (C1)</h4>
+      <p>After a release fails, the agent reverts the next one too, because the failed status file is stale. By then the
+         watermark has already moved, so that release is refused for good. Reproduced 2026-12-21.</p>
+      <p><span class="shape">Shape:</span> a bug in agent <code>decision_bundle.py</code> reconcile, not a design gap. No test
+         reconciles with a stale status file after an install. Full list in
+         <code>.planning/phases/01-*/01-REVIEW-CLAUDE.md</code>.</p>
+    </div>
+    <div class="card bad">
+      <h4><span class="tag gap">important</span> Phase 1: secrets can still reach a normal sink (I2, I3, I4)</h4>
+      <p>Shadow rows skip redaction. Redaction misses OTel's <code>attributes.{"user.email"}</code> key shape. The template
+         scrubber misses full JWTs, <code>pwd=…</code> and <code>host=&lt;ip&gt;</code>. Its "0 remaining" figure re-runs the same
+         check on its own output.</p>
+      <p><span class="shape">Shape:</span> the tests only use fully nested fields and only check for detector types the
+         scrubber already finds, so they cannot fail on these.</p>
+    </div>
+    <div class="card bad">
+      <h4><span class="tag gap">important</span> Phase 1: the speed gates measure less than they say (M1–M3)</h4>
+      <p>The whole filter costs 41–43 µs per event, 4.5× the spike. The 10% throughput gate read +0.65%, −8.6% and −2.7% on
+         three runs. It is input-bound, so it can only catch a slowdown of about 1.2× or more. The 10.7 µs gate now
+         measures a narrower slice; like for like it is about 15.4 µs.</p>
+      <p><span class="shape">Shape:</span> a missing budget, not a code bug. MA has to set an acceptable cost per event and
+         the pipelines to measure it on (CPU-bound included).</p>
+    </div>
+    <div class="card bad">
+      <h4><span class="tag gap">important</span> Phase 1: the activation check tests no flow conditions (I5)</h4>
+      <p>All 316 shipped conformance vectors expect <code>holding</code> and evaluate 0 conditions, so a broken operator in
+         the Ruby engine would still go live. Offline parity does catch it.</p>
+      <p><span class="shape">Shape:</span> the vectors use a synthetic service that no binding matches.</p>
+    </div>
+    <div class="card bad">
       <h4><span class="tag gap">critical</span> The model half is entirely untested (H3)</h4>
       <p>No decision-model call has been made. Nobody knows whether answers are stable across sample draws or
          agree with human labels.</p>
@@ -127,7 +157,7 @@
       <p>Whoever writes the rule file decides routing and dropping on every node. LogstashAgent's port 9500 API had
          no auth and a path-traversal write, confirmed live.</p>
       <p><span class="shape">Shape:</span> the fix is merged (LogstashAgent#11, LogstashUI#218, 0.5.5, 2026-10-29)
-         but has <b>never been verified against a running agent</b>. Release signing is designed but not written.</p>
+         and was verified against a live agent by phase 1&#39;s end-to-end test on 2026-12-21. Release signing is built: only the public key leaves LogstashUI. See C1 and I1 for the agent bugs that remain.</p>
     </div>
     <div class="card bad">
       <h4><span class="tag gap">design gap</span> Cached rules widen without a new decision</h4>

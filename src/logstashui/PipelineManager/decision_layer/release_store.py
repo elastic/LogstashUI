@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from django.conf import settings
-from django.db import OperationalError
+from django.db import IntegrityError, OperationalError
 
 from PipelineManager.decision_layer import bundle_compiler, conformance, pipeline_render
 from PipelineManager.decision_layer.drain_engine import validate_non_empty_tokens
@@ -32,6 +32,8 @@ from PipelineManager.decision_layer.scrubber import (
 from PipelineManager.decision_layer import bundle_signer
 
 logger = logging.getLogger(__name__)
+
+_MAX_PUBLISH_ATTEMPTS = 64
 
 REQUIRED_COMPILED_FILES = (
     "schema_profiles.json",
@@ -173,40 +175,46 @@ def _retry_db_write(fn, *, max_retries: int = 32):
             time.sleep(min(0.05, 0.002 * (attempt + 1)) + random.uniform(0.0, 0.005))
 
 
-def _claim_next_release_seq(*, max_retries: int = 64) -> tuple[int, Any]:
-    """Claim the next strictly increasing release_seq via conditional UPDATE."""
-    from PipelineManager.models import DecisionReleaseState
+def _next_candidate_release_seq(state: Any) -> int:
+    """Return the next unused release_seq WITHOUT publishing it as the served seq.
 
-    state = bundle_signer.get_or_create_signing_state()
-    for attempt in range(max_retries):
-        try:
-            observed = (
-                DecisionReleaseState.objects.filter(pk=state.pk)
-                .values_list("current_release_seq", flat=True)
-                .first()
-            )
-            if observed is None:
-                state = bundle_signer.get_or_create_signing_state()
-                observed = state.current_release_seq
-            next_seq = int(observed) + 1
-            updated = DecisionReleaseState.objects.filter(
-                pk=state.pk,
-                current_release_seq=observed,
-            ).update(current_release_seq=next_seq)
-            if updated == 1:
-                state.refresh_from_db()
-                return next_seq, state
-        except OperationalError:
-            # SQLite write-lock contention under concurrent threads
-            pass
-        time.sleep(min(0.05, 0.002 * (attempt + 1)) + random.uniform(0.0, 0.003))
-    raise RuntimeError("Failed to claim monotonic release_seq after concurrent retries")
+    ``DecisionReleaseState.current_release_seq`` is the *served* pointer and only moves
+    once a release's archive and row both exist. The candidate is therefore derived from
+    the higher of that pointer and the highest ``DecisionRelease`` row ever written, so a
+    seq whose publish failed halfway is never served and a seq with a row is never reused.
+    The ``DecisionRelease.release_seq`` UNIQUE constraint is the actual claim.
+    """
+    from django.db.models import Max
+    from PipelineManager.models import DecisionRelease, DecisionReleaseState
+
+    served = (
+        DecisionReleaseState.objects.filter(pk=state.pk)
+        .values_list("current_release_seq", flat=True)
+        .first()
+    ) or 0
+    highest_row = DecisionRelease.objects.aggregate(m=Max("release_seq"))["m"] or 0
+    return max(int(served), int(highest_row)) + 1
+
+
+def _discard_orphan_archive(dest_path: Path, release_seq: int) -> None:
+    """Best-effort removal of an archive no DecisionRelease row points at."""
+    from PipelineManager.models import DecisionRelease
+
+    try:
+        if DecisionRelease.objects.filter(
+            release_seq=release_seq, archive_filename=dest_path.name
+        ).exists():
+            return
+        dest_path.unlink(missing_ok=True)
+    except Exception:  # pragma: no cover - cleanup must never mask the original error
+        logger.warning("could not remove orphan release archive %s", dest_path, exc_info=True)
 
 
 def _write_archive_atomically(dest_path: Path, members: Mapping[str, bytes]) -> tuple[str, int]:
     """Write a deterministic .tar.gz through <dest>.part, fsync, and os.replace."""
     dest_path.parent.mkdir(parents=True, exist_ok=True)
-    part_path = Path(f"{dest_path}.part")
+    # Unique per writer: two publishers may race to the same seq/digest filename.
+    part_path = Path(f"{dest_path}.{os.getpid()}-{threading.get_ident()}-{random.getrandbits(32):08x}.part")
     try:
         with open(part_path, "wb") as raw_fh:
             with gzip.GzipFile(fileobj=raw_fh, mode="wb", mtime=0) as gz_fh:
@@ -305,55 +313,79 @@ def publish_compiled_release(
         for name, data in sorted(payload_members.items())
     }
 
-    release_seq, state = _claim_next_release_seq()
+    state = bundle_signer.get_or_create_signing_state()
+    release_row = None
+    release_seq = 0
+    digest8 = ""
+    for attempt in range(_MAX_PUBLISH_ATTEMPTS):
+        release_seq = _next_candidate_release_seq(state)
+        manifest = {
+            "format": 1,
+            "release_seq": release_seq,
+            "engine_id": engine_id,
+            "sink_ids": resolved_sinks,
+            "files": file_hashes,
+        }
+        manifest_bytes = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        manifest_sha256 = hashlib.sha256(manifest_bytes).hexdigest()
+        digest8 = manifest_sha256[:8]
+        sig_bytes = bundle_signer.sign_manifest_bytes(state.encrypted_private_key, manifest_bytes)
 
-    manifest = {
-        "format": 1,
-        "release_seq": release_seq,
-        "engine_id": engine_id,
-        "sink_ids": resolved_sinks,
-        "files": file_hashes,
-    }
-    manifest_bytes = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    manifest_sha256 = hashlib.sha256(manifest_bytes).hexdigest()
-    digest8 = manifest_sha256[:8]
-    sig_bytes = bundle_signer.sign_manifest_bytes(state.encrypted_private_key, manifest_bytes)
+        archive_members = {
+            **payload_members,
+            "manifest.json": manifest_bytes,
+            "manifest.sig": sig_bytes,
+        }
+        archive_name = release_archive_filename(release_seq, digest8)
+        dest_path = release_store_dir() / archive_name
+        archive_sha256, archive_size = _write_archive_atomically(dest_path, archive_members)
 
-    archive_members = {
-        **payload_members,
-        "manifest.json": manifest_bytes,
-        "manifest.sig": sig_bytes,
-    }
-    archive_name = release_archive_filename(release_seq, digest8)
-    dest_path = release_store_dir() / archive_name
-    archive_sha256, archive_size = _write_archive_atomically(dest_path, archive_members)
+        try:
+            # Only OperationalError (lock contention, nothing committed) is retried inside
+            # _retry_db_write; a duplicate release_seq raises IntegrityError and is handled
+            # here by re-deriving a fresh seq and re-signing, never by re-running the create.
+            release_row = _retry_db_write(
+                lambda: DecisionRelease.objects.create(
+                    release_seq=release_seq,
+                    digest8=digest8,
+                    engine_id=engine_id,
+                    sink_ids=resolved_sinks,
+                    archive_filename=archive_name,
+                    archive_sha256=archive_sha256,
+                    archive_size_bytes=archive_size,
+                    manifest_sha256=manifest_sha256,
+                    rollback_from_seq=rollback_from_seq,
+                )
+            )
+        except IntegrityError:
+            _discard_orphan_archive(dest_path, release_seq)
+            time.sleep(min(0.05, 0.002 * (attempt + 1)) + random.uniform(0.0, 0.003))
+            continue
+        except BaseException:
+            _discard_orphan_archive(dest_path, release_seq)
+            raise
+        break
+    if release_row is None:
+        raise RuntimeError("Failed to claim monotonic release_seq after concurrent retries")
 
-    release_row = _retry_db_write(
-        lambda: DecisionRelease.objects.create(
-            release_seq=release_seq,
-            digest8=digest8,
-            engine_id=engine_id,
-            sink_ids=resolved_sinks,
-            archive_filename=archive_name,
-            archive_sha256=archive_sha256,
-            archive_size_bytes=archive_size,
-            manifest_sha256=manifest_sha256,
-            rollback_from_seq=rollback_from_seq,
-        )
-    )
-
-    _retry_db_write(
+    # Publish: move the served pointer to this release only now that its archive and row
+    # exist. Conditional on "lower than" so the pointer is strictly monotonic and a slow
+    # older publish can never move it backwards.
+    moved = _retry_db_write(
         lambda: DecisionReleaseState.objects.filter(
             pk=state.pk,
-            current_release_seq=release_seq,
+            current_release_seq__lt=release_seq,
         ).update(
+            current_release_seq=release_seq,
             current_digest8=digest8,
             current_engine_id=engine_id,
             current_sink_ids=resolved_sinks,
         )
     )
 
-    if notify:
+    # A slower publish overtaken by a higher seq is stored but never served; poking agents toward
+    # it would only make them fetch a seq their watermark refuses.
+    if notify and moved:
         notify_agents_of_release(release_seq)
 
     return release_row

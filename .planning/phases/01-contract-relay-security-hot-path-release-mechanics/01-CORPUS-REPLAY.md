@@ -74,9 +74,11 @@ Adding `source_identity` adds only `+4` combinations over `template_only` (templ
 | Withheld singletons | 13 |
 | Promoted literal tokens | 3 (`high_entropy`: 3) |
 | Empty-token violations (`validate_non_empty_tokens`) | 0 |
-| Detected PII literals remaining in kept templates | 0 |
+| Scrubber idempotence: classifier re-run on its own output (`scrubber_idempotence_classifier_rerun_hits`) | 0 (by construction; not PII-absence evidence) |
 
-**Scope of "0 detected PII literals remaining":** Verified exclusively for the six regex/heuristic detectors implemented in `src/logstashui/PipelineManager/decision_layer/scrubber.py`: `email`, `ip_literal`, `luhn_pan`, `secret_prefix`, `secret_kv`, and `high_entropy`. This metric does not claim detection of unstructured free-text personal names, physical addresses, or domain-specific identifiers outside those six detectors.
+**What the `0` does and does not mean:** `scrubber_idempotence_classifier_rerun_hits` (formerly `detected_pii_literals_remaining`, still emitted as a legacy alias) re-runs `scrubber.classify_literal_pii` over the output of the same scrubber, so it is `0` by construction. It shows the scrub pass is idempotent; it is **not** independent evidence that no PII/secret survives. No independent PII measurement was made in this replay. The detectors cover `email`, `ip_literal`, `luhn_pan`, `secret_prefix`, `secret_kv`, `high_entropy` and do not detect free-text names, addresses or domain-specific identifiers.
+
+**Classifier hardening (review finding I4, measured 2026-12-21):** the classifier previously let through 3-part JWTs, `key=value` secrets for most secret-named keys, `key=IP[:port]`, bracketed/bare IPv6, `user@localhost` and `user%40host`, 32-char digit-free random strings and 32+ hex digests. These are now classified (covered by unit tests with synthetic probes). Measured over all template tokens, before vs after the change: the 14-day bundle (419 templates, 10,011 tokens, 2,285 unique) had 0 classified tokens before and 0 after (0 newly caught, 0 false positives, 0 empty-token violations); the 431 spike-002 templates (9,539 tokens, 2,034 unique) had 4 before and 4 after (0 newly caught, 0 new false positives). Zero newly caught means the shipped bundles contained no instance of the newly covered shapes (they are already scrubbed output), so this is a no-regression result, not a detection-rate result. The new long-alphanumeric rule (>=32 chars, digit-free, entropy >=4.4 bits/char) is not exercised by either corpus (no such tokens present); its false-positive margin rests on synthetic CamelCase identifiers (3.9-4.1 bits/char).
 
 ## 7. JRuby Parity Sample (`snapshot_route.rb` in Logstash 9.5.2)
 

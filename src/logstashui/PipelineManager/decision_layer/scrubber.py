@@ -23,6 +23,11 @@ _PLACEHOLDER_TOKENS = frozenset(
 )
 
 _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
+# Single-label hosts (user@localhost) and URL-encoded '@' (user%40example.com). The local
+# part must be >=2 chars so decorator-like tokens ("@timestamp", "x@") stay unclassified.
+# The host must start with a letter, so package specs like react@18.2.0 are not emails.
+_EMAIL_LOCALHOST_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+\-]+@[A-Za-z][A-Za-z0-9\-]*(?:\.[A-Za-z0-9\-]+)*")
+_EMAIL_PCT_RE = re.compile(r"[A-Za-z0-9._+\-]+%40[A-Za-z0-9][A-Za-z0-9.\-]*[A-Za-z0-9]", re.IGNORECASE)
 _IPV4_PORT_RE = re.compile(r"^((?:[0-9]{1,3}\.){3}[0-9]{1,3})(?::[0-9]{1,5})?$")
 _SECRET_PREFIX_RE = re.compile(
     r"^(?:"
@@ -33,15 +38,21 @@ _SECRET_PREFIX_RE = re.compile(
     r"|xox[baprs]-[A-Za-z0-9\-]{10,}"
     r"|A[KS]IA[0-9A-Z]{16}"
     r"|AIza[0-9A-Za-z_\-]{20,}"
-    r"|eyJ[A-Za-z0-9_\-]{6,}\.eyJ[A-Za-z0-9_\-]{6,}"
+    r"|eyJ[A-Za-z0-9_\-]{6,}\.eyJ[A-Za-z0-9_\-]{6,}(?:\.[A-Za-z0-9_\-]*)?"
     r"|bearer_[A-Za-z0-9._\-]{8,}"
     r")$",
     re.IGNORECASE,
 )
-_KV_SECRET_RE = re.compile(
-    r"^(?:api_?key|secret|token|password|passwd|auth|bearer)[=:](.+)$",
-    re.IGNORECASE,
+# key=value / key:value where the KEY names a secret. Keys are matched whole (after
+# lowercasing and '-' -> '_'), optionally with a snake/kebab prefix (db_password, x_api_key),
+# so "bypass" / "tokenizer" / "sessions" do not match.
+_SECRET_KEY_NAME_RE = re.compile(
+    r"^(?:[a-z0-9]+_)*(?:password|passwd|pwd|pass|secret|token|api_?key|auth|authorization"
+    r"|bearer|credentials?|private_?key|access_?key|session)$"
 )
+_KV_SPLIT_RE = re.compile(r"^([A-Za-z0-9_\-\"']{2,40})[=:](.+)$")
+_HEX_DIGEST_RE = re.compile(r"^[0-9a-fA-F]{32,}$")
+_ALNUM_RE = re.compile(r"^[A-Za-z0-9]+$")
 _PAN_CANDIDATE_RE = re.compile(r"^[0-9][0-9\-]{11,22}[0-9]$")
 
 
@@ -95,13 +106,27 @@ def is_luhn_pan(token: str) -> bool:
     return total % 10 == 0
 
 
+_IPV6_BRACKET_RE = re.compile(r"^\[([0-9A-Fa-f:.%a-zA-Z]+)\](?::[0-9]{1,5})?$")
+
+
 def _is_ip_literal(token: str) -> bool:
-    candidate = token.strip("[]\"',;:")
+    candidate = token.strip("\"',;")
+    # key=value (host=10.0.0.5, src=10.0.0.5:443): inspect the value
+    m_kv = _KV_SPLIT_RE.match(candidate)
+    if m_kv and "=" in candidate:
+        candidate = m_kv.group(2).strip("\"',;")
+    # user@host where the host is an IP (root@10.0.0.5, admin@192.168.1.1:22) carries the IP.
+    # A package spec such as react@18.2.0 has only three parts, so it is not an IP below.
+    if "@" in candidate:
+        candidate = candidate.rsplit("@", 1)[1]
+    m6 = _IPV6_BRACKET_RE.match(candidate)
+    if m6:
+        candidate = m6.group(1)
+    else:
+        candidate = candidate.strip("[]:")
     m = _IPV4_PORT_RE.match(candidate)
     if m:
         candidate = m.group(1)
-    elif candidate.startswith("[") and "]:" in candidate:
-        candidate = candidate[1:].split("]:", 1)[0]
     if "/" in candidate and candidate.count("/") == 1:
         host, prefix = candidate.split("/", 1)
         if prefix.isdigit():
@@ -113,6 +138,8 @@ def _is_ip_literal(token: str) -> bool:
         return False
 
 
+_LONG_ALNUM_MIN_LEN = 32
+_LONG_ALNUM_ENTROPY = 4.4
 _SECRET_ALPHABET_RE = re.compile(r"^[A-Za-z0-9_/+=-]+$")
 
 
@@ -131,6 +158,17 @@ def _is_high_entropy_secret(
         cleaned = rhs.strip("\"'`,;:()[]{}.")
         if len(cleaned) < min_entropy_len:
             return False
+    if _HEX_DIGEST_RE.match(cleaned):
+        # MD5/SHA-1/SHA-256/session-id style hex blobs: classify regardless of entropy
+        return True
+    if (
+        len(cleaned) >= _LONG_ALNUM_MIN_LEN
+        and _ALNUM_RE.match(cleaned)
+        and shannon_entropy(cleaned) >= _LONG_ALNUM_ENTROPY
+    ):
+        # Long digit-free random alnum string. Natural-language CamelCase identifiers sit
+        # around 3.5-4.1 bits/char; random base62 of this length is >= 4.5.
+        return True
     if not _SECRET_ALPHABET_RE.match(cleaned):
         return False
     # Base64 '=' padding may appear only at the tail
@@ -164,7 +202,7 @@ def classify_literal_pii(
     if not core or core in _PLACEHOLDER_TOKENS:
         return None
 
-    if _EMAIL_RE.search(core):
+    if _EMAIL_RE.search(core) or _EMAIL_LOCALHOST_RE.fullmatch(core) or _EMAIL_PCT_RE.fullmatch(core):
         return "email"
     if _is_ip_literal(token):
         return "ip_literal"
@@ -172,10 +210,13 @@ def classify_literal_pii(
         return "luhn_pan"
     if _SECRET_PREFIX_RE.match(core):
         return "secret_prefix"
-    kv_m = _KV_SECRET_RE.match(core)
+    # Use the unmodified token for key/value so "password=<*>" keeps its placeholder intact
+    # (core strips the trailing '>' which would turn "<*>" into "<*").
+    kv_m = _KV_SPLIT_RE.match(token.strip("\"'`,;()"))
     if kv_m:
-        rhs = kv_m.group(1)
-        if rhs and rhs not in _PLACEHOLDER_TOKENS:
+        key = kv_m.group(1).strip("\"'").lower().replace("-", "_")
+        rhs = kv_m.group(2).strip("\"'`,;()")
+        if _SECRET_KEY_NAME_RE.match(key) and rhs and rhs not in _PLACEHOLDER_TOKENS:
             return "secret_kv"
     if _is_high_entropy_secret(
         core, entropy_threshold=entropy_threshold, min_entropy_len=min_entropy_len

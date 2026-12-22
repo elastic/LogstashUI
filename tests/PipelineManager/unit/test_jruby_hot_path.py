@@ -1090,8 +1090,8 @@ def test_parity_204k_corpus_and_synthetic_structured_plus_ast_mutation():
     try:
         mut_rb = work / "snapshot_route.rb"
         orig = SNAPSHOT_ROUTE_RB.read_text(encoding="utf-8")
-        needle = "when 'gte'\n      target = node['value']\n      finite_number?(val) && finite_number?(target) && val >= target"
-        replacement = "when 'gte'\n      target = node['value']\n      finite_number?(val) && finite_number?(target) && val > target"
+        needle = "when 'gte' then val >= target"
+        replacement = "when 'gte' then val > target"
         assert needle in orig
         mut_rb.write_text(orig.replace(needle, replacement, 1), encoding="utf-8")
 

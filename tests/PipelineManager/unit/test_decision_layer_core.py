@@ -645,6 +645,7 @@ def test_widening_r10_intra_window_dedup_and_pinning_lifecycle():
         flow_trust_tier="standard",
         flow_drop=False,
         flow_sample_permille=1000,
+        absorbed_flows=[],
     )
     assert ev1.auto_carried is True
     assert ev1.active_version == 2
@@ -658,6 +659,7 @@ def test_widening_r10_intra_window_dedup_and_pinning_lifecycle():
         flow_trust_tier="standard",
         flow_drop=False,
         flow_sample_permille=1000,
+        absorbed_flows=[],
     )
     # Ratio is 2/4 = 0.50 (<= 0.50) and delta is 0.25 (<= 0.25), benign tail-slot -> auto-carried
     assert ev2.auto_carried is True
@@ -674,6 +676,7 @@ def test_widening_r10_intra_window_dedup_and_pinning_lifecycle():
         flow_trust_tier="standard",
         flow_drop=False,
         flow_sample_permille=1000,
+        absorbed_flows=[],
     )
     # Ratio 0.75 > 0.5 -> pinned at v3 while v4 awaits approval
     active_key, active_ver, active_tokens = tracker.get_active_template("t1")
@@ -694,6 +697,7 @@ def test_widening_r10_intra_window_dedup_and_pinning_lifecycle():
         flow_trust_tier="high",
         flow_drop=False,
         flow_sample_permille=1000,
+        absorbed_flows=[],
     )
     assert ev_high.auto_carried is False
     assert ev_high.active_version == 1
@@ -710,6 +714,7 @@ def test_widening_r10_intra_window_dedup_and_pinning_lifecycle():
         flow_trust_tier="standard",
         flow_drop=False,
         flow_sample_permille=1000,
+        absorbed_flows=[],
     )
     assert ev_head.auto_carried is False
     assert tracker.get_active_template("t3")[1] == 1
@@ -775,3 +780,194 @@ def test_scrubber_promotes_pii_rebuckets_token0_and_withholds_unpinned_singleton
     assert matcher.match("Rare singleton event") is None
     assert matcher.match("Pinned singleton event") == 7
 
+
+
+# ---------------------------------------------------------------------------
+# I4: scrubber classifier coverage (review findings) + known-safe identifiers
+# ---------------------------------------------------------------------------
+
+_JWT_HEADER = "eyJhbGciOiJIUzI1NiJ9"
+_JWT_PAYLOAD = "eyJzdWIiOiIxMjM0NTY3ODkwIn0"
+
+_PII_PROBES = [
+    f"{_JWT_HEADER}.{_JWT_PAYLOAD}.sig",
+    f"{_JWT_HEADER}.{_JWT_PAYLOAD}.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
+    "host=10.0.0.5",
+    "src=10.0.0.5:443",
+    "[2001:db8::1]:8080",
+    "2001:db8::1",
+    "john.doe@localhost",
+    "user%40example.com",
+    "abcdefghABCDEFGHijklmnopQRSTUVWX",
+    "deadbeefdeadbeefdeadbeefdeadbeef",
+]
+_SECRET_KEYS = [
+    "password", "passwd", "pwd", "pass", "secret", "token", "api_key", "api-key",
+    "apikey", "x-api-key", "auth", "authorization", "credential", "private_key",
+    "access_key", "session",
+]
+_SAFE_IDENTIFIERS = [
+    "NullPointerException",
+    "AbstractSingletonProxyFactoryBean",
+    "ServiceAccountTokenControllerManager",
+    "DefaultAuthenticationEventPublisher",
+    "org.apache.logging.log4j.core.Appender",
+    "kube-system-controller-manager-node",
+    "kubernetes-dashboard-metrics-scraper",
+    "password", "pass", "token", "session", "auth", "authorization",
+    "password=<*>", "token:<*>", "api_key=<*>", "token=", "password:",
+    "status=200", "level=info", "duration=15ms", "@timestamp", "user@",
+    "12:30:45", "std::string", "::", "v1.2.3", "<*>", "<IP>", "<UUID>",
+    "ReconcilerLoopWorkerThreadPoolExecutor",
+    "com-example-service-handler-factory",
+]
+
+
+@pytest.mark.parametrize("token", _PII_PROBES)
+def test_scrubber_classifies_review_probes(token):
+    from PipelineManager.decision_layer import scrubber
+
+    assert scrubber.classify_literal_pii(token) is not None, token
+
+
+@pytest.mark.parametrize("sep", ["=", ":"])
+@pytest.mark.parametrize("key", _SECRET_KEYS)
+def test_scrubber_classifies_secret_named_key_value(key, sep):
+    from PipelineManager.decision_layer import scrubber
+
+    assert scrubber.classify_literal_pii(f"{key}{sep}hunter2xyz") is not None
+    assert scrubber.classify_literal_pii(f"{key.upper()}{sep}hunter2xyz") is not None
+    assert scrubber.classify_literal_pii(f"{key}{sep}<*>") is None
+
+
+@pytest.mark.parametrize("token", _SAFE_IDENTIFIERS)
+def test_scrubber_known_safe_identifiers_stay_unclassified(token):
+    from PipelineManager.decision_layer import scrubber
+
+    assert scrubber.classify_literal_pii(token) is None, token
+
+
+def test_scrubber_promotes_review_probes_in_bundle():
+    from PipelineManager.decision_layer import scrubber
+
+    toks = [f"{_JWT_HEADER}.{_JWT_PAYLOAD}.sig", "host=10.0.0.5", "deadbeefdeadbeefdeadbeefdeadbeef"]
+    templates = [{"id": 1, "version": 1, "tokens": ["Conn", *toks, "ok"], "size": 5}]
+    tree = {"5": {"ids": [], "children": {"Conn": [1]}}}
+    res = scrubber.scrub_bundle_templates(templates, tree, min_support=2)
+    assert res.templates[0]["tokens"] == ["Conn", "<*>", "<*>", "<*>", "ok"]
+
+
+# ---------------------------------------------------------------------------
+# I10: widening must not auto-carry through redact/raw_vault flows or absorbed events
+# ---------------------------------------------------------------------------
+
+def _benign_widen(tracker, key="t1", **kw):
+    tracker.register_template(key, ("GET", "/orders", "status", "200"))
+    return tracker.record_widening(
+        fingerprint_base=f"svc|abc|{key}",
+        template_key=key,
+        old_tokens=("GET", "/orders", "status", "200"),
+        new_tokens=("GET", "/orders", "status", "<*>"),
+        window_id="w1",
+        **{"absorbed_flows": [], **kw},
+    )
+
+
+def test_widening_baseline_benign_still_auto_carries():
+    from PipelineManager.decision_layer import widening
+
+    ev = _benign_widen(widening.WideningTracker(), flow_name="f_a", absorbed_flows=())
+    assert ev.auto_carried is True
+
+
+@pytest.mark.parametrize(
+    "kw,reason",
+    [
+        ({"flow_redact": True}, "redacting_flow"),
+        ({"flow_archive_payload_mode": "raw_vault"}, "raw_vault_flow"),
+    ],
+)
+def test_widening_never_auto_carries_redact_or_raw_vault_flow(kw, reason):
+    from PipelineManager.decision_layer import widening
+
+    ev = _benign_widen(widening.WideningTracker(), flow_name="f_a", **kw)
+    assert ev.auto_carried is False
+    assert reason in ev.reasons
+    assert ev.active_version == 1 and ev.pending_version == 2
+
+
+def test_widening_absorbing_other_flow_events_forces_redecision():
+    from PipelineManager.decision_layer import widening
+
+    ev = _benign_widen(widening.WideningTracker(), flow_name="f_a", absorbed_flows=("f_b",))
+    assert ev.auto_carried is False
+    assert "absorbs_other_flow_events" in ev.reasons
+    # unbound (None) absorbed events also count as a different flow
+    ev2 = _benign_widen(widening.WideningTracker(), flow_name="f_a", absorbed_flows=(None,))
+    assert ev2.auto_carried is False
+
+
+def test_widening_absorbing_same_flow_events_on_nondestructive_flow_auto_carries():
+    from PipelineManager.decision_layer import widening
+
+    ev = _benign_widen(widening.WideningTracker(), flow_name="f_a", absorbed_flows=("f_a", "f_a"))
+    assert ev.auto_carried is True
+
+
+@pytest.mark.parametrize(
+    "kw",
+    [{"flow_drop": True}, {"flow_sample_permille": 100}, {"flow_redact": True},
+     {"flow_archive_payload_mode": "raw_vault"}],
+)
+def test_widening_destructive_flow_absorbing_any_events_forces_redecision(kw):
+    from PipelineManager.decision_layer import widening
+
+    ev = _benign_widen(widening.WideningTracker(), flow_name="f_a", absorbed_flows=("f_a",), **kw)
+    assert ev.auto_carried is False
+    assert "destructive_flow_absorbs_events" in ev.reasons
+
+
+def test_widening_with_unknown_absorbed_set_is_never_auto_carried():
+    """Fail closed: a caller that omits absorbed_flows gets a re-decision (fix review, 2026-12-21)."""
+    from PipelineManager.decision_layer import widening
+
+    tracker = widening.WideningTracker(max_wildcard_ratio=0.5, max_wildcard_delta=0.25)
+    tracker.register_template("t9", ("GET", "/orders", "status", "200"))
+    dec = tracker.record_widening(
+        fingerprint_base="svc|abc|t9",
+        template_key="t9",
+        old_tokens=("GET", "/orders", "status", "200"),
+        new_tokens=("GET", "/orders", "status", "<*>"),
+        window_id="w1",
+    )
+    assert dec.auto_carried is False
+
+
+def test_scrubber_package_spec_is_not_an_email():
+    from PipelineManager.decision_layer import scrubber
+
+    assert scrubber.classify_literal_pii("react@18.2.0") is None
+    assert scrubber.classify_literal_pii("john.doe@localhost") is not None
+    assert scrubber.classify_literal_pii("lodash@4.17.21") is None
+    # A user at an IP still carries the IP (fix review of F8).
+    for tok in ("root@10.0.0.5", "admin@192.168.1.1:22", "svc@[2001:db8::1]"):
+        assert scrubber.classify_literal_pii(tok) is not None, tok
+
+
+@pytest.mark.parametrize("bad", [".", "a..b", "[a][b", "a.[b]", "a.", ".a", "[]"])
+def test_flow_redact_path_must_be_a_valid_reference(standard_registry, bad):
+    """Fix review 2026-12-21: a malformed redact path would make the engine's removal raise."""
+    with pytest.raises(ValueError, match="dotted path"):
+        contracts.compile_flow_row(
+            contracts.FlowDefinition(flow="r", precedence=1, out={"es_main": "logs-r"}, redact=[bad]),
+            standard_registry,
+        )
+
+
+def test_flow_redact_path_accepts_dotted_and_bracketed(standard_registry):
+    row = contracts.compile_flow_row(
+        contracts.FlowDefinition(flow="r", precedence=1, out={"es_main": "logs-r"},
+                                 redact=["attributes.user.email", "[a][b]", "attributes.list.0"]),
+        standard_registry,
+    )
+    assert row["redact"] == ["attributes.user.email", "[a][b]", "attributes.list.0"]

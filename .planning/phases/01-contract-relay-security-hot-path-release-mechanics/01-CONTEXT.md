@@ -196,3 +196,10 @@ None — all surfaced gray areas belonged directly to Phase 1's contract, finger
 
 *Phase: 1-Contract, Relay Security & Hot-Path Release Mechanics*
 *Context gathered: 2026-12-19*
+
+### Review corrections, 2026-12-21 (after phase 1 execution; see 01-REVIEW-CLAUDE.md)
+- **D-14 holds under negation.** Conditions are three-valued: a missing field or a type mismatch is *unknown*. `not` of unknown is unknown, `all` is false if any child is false, and `any` is true if any child is true. At the top, unknown is no match. Before this, `neq` and `not` matched on a missing or mistyped field, so a destructive flow could fire on the wrong events.
+- **Shadow rows are redacted.** Shadow skips drop and sampling only. Its events are still delivered, so redaction must run.
+- **The activation check tests the engine, not just the release.** `conformance.json` also carries condition (`ast`) and precedence (`resolve`) vectors, because a release's event vectors may never reach a bound fingerprint.
+- **A held event's id comes from its position when it has one** (source identity plus position values), not from the whole event, which includes a fresh `@timestamp` on redelivery.
+- **Only `current` decides.** The agent acts on a status report only if it names the release `current` points to, and moves the watermark only from releases it verified itself.

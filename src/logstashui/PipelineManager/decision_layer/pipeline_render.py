@@ -55,7 +55,12 @@ def _escape_lscl(value: Any) -> str:
     text = str(value)
     if "\n" in text or "\r" in text or "\x00" in text:
         raise ValueError(f"LSCL string value contains forbidden control character: {text!r}")
-    return text.replace("\\", "\\\\").replace('"', '\\"')
+    # Logstash's config grammar reads \" as an escaped quote but has no escape for a backslash, so a
+    # value ending in \ would swallow its closing quote and let the next value parse as config.
+    # Escaping cannot be made safe; refuse both characters instead (review finding I12).
+    if "\\" in text or '"' in text:
+        raise ValueError(f"LSCL string value contains a forbidden character (backslash or double quote): {text!r}")
+    return text
 
 
 def _validate_safe_id(value: str, label: str) -> str:
@@ -312,11 +317,15 @@ def render_decision_pipeline(
         elif sink.is_archive:
             sink_conditions.append(f"[@metadata][d][out][{sink.id}]")
 
+    holding_cond = '[@metadata][d][flow] == "holding" and [@metadata][holding_doc_id]'
     if sink_conditions:
         joined = " or ".join(f"({c})" for c in sink_conditions)
         backstop_cond = f'[@metadata][d][flow] != "holding" and !({joined})'
     else:
         backstop_cond = '[@metadata][d][flow] != "holding"'
+    # A held event whose id could not be computed must not reach the create-only holding output,
+    # where an unset %{...} would become one literal id shared by every such event (finding I9).
+    backstop_cond = f'({backstop_cond}) or ([@metadata][d][flow] == "holding" and ![@metadata][holding_doc_id])'
 
     # Input section
     stripped_input = input_block.strip()
@@ -340,18 +349,20 @@ def render_decision_pipeline(
         f'      "poll_ms" => "{poll_ms}"',
         "    }",
         "  }",
+        # Shadow rows are tagged and still run actions.rb: it skips drop and sampling for shadow
+        # rows but always applies redaction, because a shadow row's event is still delivered to the
+        # sinks it names (review finding I2).
         "  if [@metadata][d][shadow] {",
         "    mutate {",
         '      id => "decision_layer_shadow_tag"',
         '      add_tag => ["would_apply"]',
         "    }",
-        "  } else {",
-        "    ruby {",
-        '      id => "decision_layer_actions"',
-        f'      path => "{actions_path}"',
-        "      script_params => {",
-        f'        "archive_sinks" => "{_escape_lscl(archive_sinks_csv)}"',
-        "      }",
+        "  }",
+        "  ruby {",
+        '    id => "decision_layer_actions"',
+        f'    path => "{actions_path}"',
+        "    script_params => {",
+        f'      "archive_sinks" => "{_escape_lscl(archive_sinks_csv)}"',
         "    }",
         "  }",
         '  if [@metadata][d][flow] == "holding" {',
@@ -423,7 +434,7 @@ def render_decision_pipeline(
         output_lines.append("  }")
 
     # Holding branch
-    output_lines.append('  if [@metadata][d][flow] == "holding" {')
+    output_lines.append(f"  if {holding_cond} {{")
     h_ov = overrides.get("holding")
     if h_ov is not None:
         if isinstance(h_ov, Mapping) and h_ov.get("type") == "file":

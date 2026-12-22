@@ -14,6 +14,10 @@ from typing import Any, Mapping
 _SINK_ID_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 _ALLOWED_TRUST_TIERS = frozenset({"low", "standard", "medium", "high"})
 _ALLOWED_ARCHIVE_MODES = frozenset({"redacted", "raw_vault"})
+# A redact path the engine can always turn into valid Logstash field references: non-empty
+# dot-separated segments with no brackets, or a well-formed bracketed reference.
+_REDACT_DOTTED_RE = re.compile(r"[^.\[\]\s][^.\[\]]*(?:\.[^.\[\]\s][^.\[\]]*)*")
+_REDACT_BRACKET_RE = re.compile(r"(?:\[[^\[\]]+\])+")
 _FORBIDDEN_FANOUT_OPS = frozenset({"clone", "send_to"})
 
 _SHARED_IGNORED_PREFIXES = [
@@ -401,6 +405,11 @@ def compile_flow_row(
     for field_ref in fd.redact:
         if not isinstance(field_ref, str) or not field_ref.strip():
             raise ValueError(f"Flow {fd.flow!r} redact entries must be non-empty strings")
+        if not (_REDACT_DOTTED_RE.fullmatch(field_ref) or _REDACT_BRACKET_RE.fullmatch(field_ref)):
+            raise ValueError(
+                f"Flow {fd.flow!r} redact entry {field_ref!r} must be a dotted path (a.b.c) "
+                "or a field reference ([a][b])"
+            )
         redact_list.append(field_ref)
 
     return {

@@ -438,3 +438,59 @@ def test_poke_decision_release_sends_only_seq_and_ignores_failures(policy_and_ag
     with patch("requests.post", side_effect=OSError("connection refused")):
         ok_fail = poke_decision_release(conn, 42, async_spawn=False)
     assert ok_fail is False
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("fail_point", ["sign", "archive", "row"])
+def test_failed_publish_after_claim_keeps_previous_release_served(release_dir, fail_point):
+    rel1 = release_store.publish_release(_sample_release_input())
+    assert rel1.release_seq == 1
+
+    ri2 = _sample_release_input()
+    target = {
+        "sign": ("PipelineManager.decision_layer.release_store.bundle_signer.sign_manifest_bytes", {}),
+        "archive": ("PipelineManager.decision_layer.release_store._write_archive_atomically", {}),
+        "row": ("PipelineManager.models.DecisionRelease.objects.create", {}),
+    }[fail_point]
+    with patch(target[0], side_effect=RuntimeError("boom")):
+        with pytest.raises(RuntimeError, match="boom"):
+            release_store.publish_release(ri2)
+
+    state = DecisionReleaseState.objects.get(pk=1)
+    # The served seq must still name a release whose row and archive exist.
+    assert state.current_release_seq == 1
+    assert state.current_digest8 == rel1.digest8
+    served = DecisionRelease.objects.get(release_seq=state.current_release_seq)
+    assert (release_dir / served.archive_filename).is_file()
+    assert DecisionRelease.objects.filter(release_seq__gt=1).count() == 0
+
+    # A later successful publish still succeeds, strictly above anything ever claimed.
+    rel_next = release_store.publish_release(_sample_release_input())
+    assert rel_next.release_seq > 1
+    state.refresh_from_db()
+    assert state.current_release_seq == rel_next.release_seq
+    assert (release_dir / rel_next.archive_filename).is_file()
+
+
+@pytest.mark.django_db
+def test_overtaken_publish_does_not_poke_agents_toward_older_seq(release_dir):
+    """Fix review 2026-12-21: a publish overtaken by a higher seq is stored but never served,
+    so agents must not be poked toward it (their watermark would refuse it)."""
+    release_store.publish_release(_sample_release_input())
+    real_create = DecisionRelease.objects.create
+
+    def _create_after_a_faster_publish(*args, **kwargs):
+        # A concurrent publish claimed and served a higher seq while this one was in flight.
+        DecisionReleaseState.objects.filter(pk=1).update(current_release_seq=50)
+        return real_create(*args, **kwargs)
+
+    with patch("PipelineManager.decision_layer.release_store.notify_agents_of_release") as poke, \
+            patch("PipelineManager.models.DecisionRelease.objects.create", side_effect=_create_after_a_faster_publish):
+        rel = release_store.publish_release(_sample_release_input(), notify=True)
+    assert rel.release_seq < 50
+    assert DecisionReleaseState.objects.get(pk=1).current_release_seq == 50
+    poke.assert_not_called()
+
+    with patch("PipelineManager.decision_layer.release_store.notify_agents_of_release") as poke2:
+        rel_hi = release_store.publish_release(_sample_release_input(), notify=True)
+    poke2.assert_called_once_with(rel_hi.release_seq)

@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from PipelineManager.decision_layer import (
+    ast_eval,
     bundle_compiler,
     contracts,
     pipeline_render,
@@ -234,7 +235,134 @@ def _compute_expected(compiled: bundle_compiler.CompiledRelease, ev: Mapping[str
         "template_version": ver,
         "fingerprint_key": fp_key,
         "flow": row["flow"],
+        # The whole row, so a JRuby divergence in any action field fails activation (finding I5).
+        "out": row.get("out", {}),
+        "drop": row.get("drop", False),
+        "shadow": row.get("shadow", False),
+        "sample_permille": row.get("sample_permille", 1000),
+        "redact": row.get("redact", []),
     }
+
+
+# Fixed operator library for the in-JRuby activation check (review finding I5). Every operator is
+# probed with a match, a non-match, a type mismatch and a missing field, and with not/all/any over
+# unknown children, because the release's own vectors may contain no conditions at all.
+_AST_LIBRARY_NODES: tuple[dict[str, Any], ...] = (
+    {"op": "eq", "field": "attributes.code", "value": 503},
+    {"op": "neq", "field": "attributes.code", "value": 500},
+    {"op": "in", "field": "attributes.env", "values": ["prod", "stage"]},
+    {"op": "gt", "field": "attributes.code", "value": 499},
+    {"op": "gte", "field": "attributes.code", "value": 503},
+    {"op": "lt", "field": "attributes.code", "value": 504},
+    {"op": "lte", "field": "attributes.code", "value": 502},
+    {"op": "prefix", "field": "attributes.env", "value": "pr"},
+    {"op": "suffix", "field": "attributes.env", "value": "od"},
+    {"op": "contains", "field": "attributes.env", "value": "ro"},
+    {"op": "exists", "field": "attributes.env"},
+    {"op": "byte_len", "field": "attributes.env", "min": 2, "max": 4},
+    {"op": "eq", "field": "attributes.user.email", "value": "dl@synth.invalid"},
+    {"op": "not", "arg": {"op": "eq", "field": "attributes.code", "value": 503}},
+    {"op": "not", "arg": {"op": "gte", "field": "attributes.code", "value": 500}},
+    {"op": "all", "args": [{"op": "gte", "field": "attributes.code", "value": 500},
+                           {"op": "eq", "field": "attributes.env", "value": "prod"}]},
+    {"op": "any", "args": [{"op": "lt", "field": "attributes.code", "value": 400},
+                           {"op": "prefix", "field": "attributes.env", "value": "st"}]},
+    {"op": "not", "arg": {"op": "all", "args": [{"op": "eq", "field": "attributes.code", "value": 1},
+                                                {"op": "exists", "field": "attributes.env"}]}},
+)
+_AST_LIBRARY_EVENTS: tuple[dict[str, Any], ...] = (
+    {"attributes": {"code": 503, "env": "prod", "user.email": "dl@synth.invalid"}},
+    {"attributes": {"code": 500, "env": "stage"}},
+    {"attributes": {"code": 503.0, "env": "dev"}},
+    {"attributes": {"code": "503", "env": 7}},
+    {"attributes": {"code": True, "env": None}},
+    {"attributes": {"user": {"email": "dl@synth.invalid"}}},
+    {},
+)
+
+
+def _ast_vectors(compiled: bundle_compiler.CompiledRelease, limit: int = 400) -> list[dict[str, Any]]:
+    """Condition vectors evaluated directly by the engine's eval_ast, from the library and the release."""
+    pairs: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    for node in _AST_LIBRARY_NODES:
+        for ev in _AST_LIBRARY_EVENTS:
+            pairs.append((node, ev))
+    bindings_map = compiled.decisions.get("bindings", {}) if isinstance(compiled.decisions, Mapping) else {}
+    for _fp_key, rows in sorted(bindings_map.items()):
+        for row in rows if isinstance(rows, list) else ():
+            when = row.get("when") if isinstance(row, Mapping) else None
+            if isinstance(when, Mapping):
+                for ev in _ast_probe_values(str(when.get("op", "")), when):
+                    pairs.append((dict(when), ev))
+    out = []
+    seen: set[str] = set()
+    for node, ev in pairs:
+        key = json.dumps([node, ev], sort_keys=True, default=str)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({"kind": "ast", "node": node, "event": ev, "expected": ast_eval.eval_ast(node, ev)})
+        if len(out) >= limit:
+            break
+    return out
+
+
+def _resolve_vectors(compiled: bundle_compiler.CompiledRelease, limit: int = 200) -> list[dict[str, Any]]:
+    """Binding-resolution vectors: ordered bindings + their flow rows + an event -> the winning row.
+
+    These run the engine's precedence logic and compare the whole row, so a broken resolver or a
+    divergent row field fails activation even when no shipped event reaches a bound fingerprint.
+    """
+    flows_all = compiled.decisions.get("flows", {}) if isinstance(compiled.decisions, Mapping) else {}
+    holding = dict(bundle_compiler.HOLDING_ROW)
+    cases: list[tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]]] = []
+    # Synthetic precedence cases that hold whatever the release contains.
+    syn_flows = {
+        "dl_syn_hi": dict(holding, flow="dl_syn_hi", drop=True),
+        "dl_syn_fb": dict(holding, flow="dl_syn_fb", out={"dl_sink": "dl-idx"}, redact=["attributes.secret"]),
+    }
+    syn_bindings = [
+        {"flow": "dl_syn_missing", "when": None},
+        {"flow": "dl_syn_hi", "when": {"op": "gte", "field": "attributes.code", "value": 500}},
+        {"flow": "dl_syn_fb", "when": None},
+    ]
+    only_conditional = [{"flow": "dl_syn_hi", "when": {"op": "eq", "field": "attributes.env", "value": "prod"}}]
+    for ev in _AST_LIBRARY_EVENTS:
+        cases.append((syn_bindings, syn_flows, ev))
+        cases.append((only_conditional, syn_flows, ev))
+    # The release's own bindings and the rows they name.
+    bindings_map = compiled.decisions.get("bindings", {}) if isinstance(compiled.decisions, Mapping) else {}
+    for _fp_key, rows in sorted(bindings_map.items()):
+        if not isinstance(rows, list) or not any(isinstance(r, Mapping) and r.get("when") for r in rows):
+            continue
+        flows = {r["flow"]: flows_all[r["flow"]] for r in rows if isinstance(r, Mapping) and r.get("flow") in flows_all}
+        probes: list[dict[str, Any]] = [{}]
+        for r in rows:
+            when = r.get("when") if isinstance(r, Mapping) else None
+            if isinstance(when, Mapping):
+                probes.extend(_ast_probe_values(str(when.get("op", "")), when))
+        for ev in probes:
+            cases.append((rows, flows, ev))
+    out = []
+    seen: set[str] = set()
+    for bindings, flows, ev in cases:
+        key = json.dumps([bindings, ev], sort_keys=True, default=str)
+        if key in seen:
+            continue
+        seen.add(key)
+        if len(out) >= limit:
+            break
+        row = ast_eval.resolve_winning_flow(bindings, flows, ev)
+        out.append(
+            {
+                "kind": "resolve",
+                "bindings": bindings,
+                "flows": flows,
+                "event": ev,
+                "expected": row if row is not None else holding,
+            }
+        )
+    return out
 
 
 def build_conformance_vectors(
@@ -368,6 +496,9 @@ def build_conformance_vectors(
                 "expected": _compute_expected(compiled, ev),
             }
         )
+    for extra in (*_ast_vectors(compiled), *_resolve_vectors(compiled)):
+        extra["id"] = f"v{len(vectors)}"
+        vectors.append(extra)
     return {"format": 1, "vectors": vectors}
 
 

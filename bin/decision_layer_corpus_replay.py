@@ -939,6 +939,9 @@ def replay_corpus(
                             old_tokens=res["prev_template_tokens"],
                             new_tokens=res["template_tokens"],
                             window_id=f"w{window_idx}",
+                            # The replay binds no flows, so a widening here absorbs no flow's
+                            # events: this measures structural widening risk only (I10 is phase 2).
+                            absorbed_flows=[],
                         )
                         if dec.auto_carried:
                             auto_carried_widenings += 1
@@ -1055,7 +1058,11 @@ def replay_corpus(
     )
 
     empty_token_violations = 0
-    detected_pii_remaining = 0
+    # SELF-CONSISTENCY CHECK ONLY: this re-runs the same classifier the scrubber just used
+    # on the scrubber's own output, so it is 0 by construction. It proves the scrub pass is
+    # idempotent, not that PII is absent. Independent evidence needs a separate detector
+    # or labelled data.
+    classifier_rerun_hits_on_scrubbed_output = 0
     for tpl in final_scrub.templates:
         try:
             drain_engine.validate_non_empty_tokens(tpl["tokens"], context="final_scrub")
@@ -1063,7 +1070,7 @@ def replay_corpus(
             empty_token_violations += 1
         for tok in tpl["tokens"]:
             if scrubber.classify_literal_pii(tok) is not None:
-                detected_pii_remaining += 1
+                classifier_rerun_hits_on_scrubbed_output += 1
 
     promo_by_reason = Counter(p.reason for p in final_scrub.promotions)
     templates_awaiting_approval = sum(
@@ -1122,7 +1129,10 @@ def replay_corpus(
             ],
         },
         "empty_token_violations": empty_token_violations,
-        "detected_pii_literals_remaining": detected_pii_remaining,
+        "scrubber_idempotence_classifier_rerun_hits": classifier_rerun_hits_on_scrubbed_output,
+        # Legacy alias (same value, same circularity). Kept only because
+        # test_decision_corpus_replay.py still reads it; remove once that test is updated.
+        "detected_pii_literals_remaining": classifier_rerun_hits_on_scrubbed_output,
         "held_out_tail": {
             "tail_fraction": tail_fraction,
             "tail_events": tail_events,

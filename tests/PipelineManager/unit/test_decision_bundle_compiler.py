@@ -183,6 +183,7 @@ def test_compile_release_keeps_pinned_v1_and_rewrites_auto_carried_v2(standard_r
         old_tokens=["auth", "login", "succeeded"],
         new_tokens=["<*>", "login", "succeeded"],
         window_id="w1",
+        absorbed_flows=[],
     )
     assert d1.active_version == 1 and d1.pending_version == 2
 
@@ -193,6 +194,7 @@ def test_compile_release_keeps_pinned_v1_and_rewrites_auto_carried_v2(standard_r
         old_tokens=["cache", "hit", "region", "us-east"],
         new_tokens=["cache", "hit", "region", "<*>"],
         window_id="w1",
+        absorbed_flows=[],
     )
     assert d2.active_version == 2 and d2.pending_version is None
 
