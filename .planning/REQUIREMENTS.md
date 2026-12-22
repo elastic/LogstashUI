@@ -7,26 +7,26 @@
 
 ### Security & Hot-Path Release Mechanics (`SEC`)
 
-- [ ] **SEC-01**: Live security verification suite confirms `LogstashAgent` port 9500 authentication and path-traversal protections (`LogstashAgent#11` / `LogstashUI#218`) reject unauthenticated requests, replay tampering, and out-of-directory writes (`R9`).
-- [ ] **SEC-02**: `LogstashUI` cryptographically signs released decision bundles (frozen templates, Drain routing tree, masks, conformance vectors, and flow decisions). `LogstashAgent` verifies signature, sequence and file integrity before the atomic file swap, and Logstash itself runs the conformance vectors before the release goes live (`R9`).
-- [ ] **SEC-03**: Logstash 9.5+ hot path executes JRuby template matching and decision lookup in one atomically swapped snapshot at 10k–100k rows (match and lookup `<= 10.7 µs/event`, 100% Python-to-JRuby conformance), with `< 1s` reload, zero pipeline restart and `<= 10%` throughput loss on an input-bound pipeline (`H4`). The whole filter's cost, including field-set hashing and conditions, is measured and reported; MA sets its budget. (`translate` was ruled out by spike 004.)
+- [x] **SEC-01**: Live security verification suite confirms `LogstashAgent` port 9500 authentication and path-traversal protections (`LogstashAgent#11` / `LogstashUI#218`) reject unauthenticated requests, replay tampering, and out-of-directory writes (`R9`).
+- [x] **SEC-02**: `LogstashUI` cryptographically signs released decision bundles (frozen templates, Drain routing tree, masks, conformance vectors, and flow decisions). `LogstashAgent` verifies signature, sequence and file integrity before the atomic file swap, and Logstash itself runs the conformance vectors before the release goes live (`R9`).
+- [x] **SEC-03**: Logstash 9.5+ hot path executes JRuby template matching and decision lookup in one atomically swapped snapshot at 10k–100k rows (match and lookup `<= 10.7 µs/event`, 100% Python-to-JRuby conformance), with `< 1s` reload, zero pipeline restart and `<= 10%` throughput loss on an input-bound pipeline (`H4`). The whole filter's cost, including field-set hashing and conditions, is measured and reported; MA sets its budget. (`translate` was ruled out by spike 004.)
 
 ### Universal Fingerprinting & Widening (`FPR`)
 
-- [ ] **FPR-01**: Fingerprint key generator produces deterministic `source identity + normalized field-set hash + message template id` keys for both unstructured text logs and empty/structured-body OTel records (closing Spike 001's 15.1M/29.7M structured-record gap without optional-attribute cardinality explosion).
-- [ ] **FPR-02**: Single-token regex pre-masking (`\b` + `[0-9]` boundary invariant) and Python whitespace-class folding preserve 100% cross-runtime matching parity across frozen Drain3 routing trees and tie-break rules (`H2`).
-- [ ] **FPR-03**: Explicit template-widening lifecycle (`R10` / `Q3`) detects Drain3 token generalizations, prevents silent semantic drift into destructive or lower-sensitivity flows, and bounds unnecessary re-decision storms (including validated R10 event counting).
+- [x] **FPR-01**: Fingerprint key generator produces deterministic `source identity + normalized field-set hash + message template id` keys for both unstructured text logs and empty/structured-body OTel records (closing Spike 001's 15.1M/29.7M structured-record gap without optional-attribute cardinality explosion).
+- [x] **FPR-02**: Single-token regex pre-masking (`\b` + `[0-9]` boundary invariant) and Python whitespace-class folding preserve 100% cross-runtime matching parity across frozen Drain3 routing trees and tie-break rules (`H2`).
+- [x] **FPR-03**: Explicit template-widening lifecycle (`R10` / `Q3`) detects Drain3 token generalizations, prevents silent semantic drift into destructive or lower-sensitivity flows, and bounds unnecessary re-decision storms (including validated R10 event counting).
 
 ### Privacy & Redaction Guardrails (`PRIV`)
 
-- [ ] **PRIV-01**: Literal PII sanitizer inspects newly mined Drain3 template strings before bundle compilation so ungeneralized secrets, emails, tokens, or customer identifiers are scrubbed or quarantined before shipping to fleet Logstash nodes (`Q5`).
+- [x] **PRIV-01**: Literal PII sanitizer inspects newly mined Drain3 template strings before bundle compilation so ungeneralized secrets, emails, tokens, or customer identifiers are scrubbed or quarantined before shipping to fleet Logstash nodes (`Q5`).
 - [ ] **PRIV-02**: Flow redaction executor enforces `sensitive_where` targeting across structured attributes (`checkout:1`, `email:1`, `payment:1`, `payment:2` per `ADR-06`), message bodies, or both, and applies the configured S3 archive privacy contract (`Q2`: raw recoverable vs. pre-archive redacted).
 - [ ] **PRIV-03**: Pre-egress classification scrubber performs deterministic, fail-closed redaction on both sample attribute/body values and literal template tokens before any payload leaves the cluster for EIS (`Q5`).
 - [ ] **PRIV-04**: Regionality and entitlement gate enforces explicit operator opt-in for AWS `us-east-1` Cloud Connect EIS egress, verifies commercial endpoint entitlement (`jina-decision-v1`), and falls back cleanly to the deterministic no-model floor when disabled (`ADR-04`).
 
 ### Flow Authoring & Deterministic Floor (`FLOW`)
 
-- [ ] **FLOW-01**: Flow contract schema defines human-authored data-handling actions (drop, redact, route to ES vs. S3 archive, run processor), natural-language intent description, deterministic precedence order, value conditions, and single-winner vs. multi-flow distributor semantics (`ADR-02`, `ADR-03`, `Q1`).
+- [x] **FLOW-01**: Flow contract schema defines human-authored data-handling actions (drop, redact, route to ES vs. S3 archive, run processor), natural-language intent description, deterministic precedence order, value conditions, and single-winner vs. multi-flow distributor semantics (`ADR-02`, `ADR-03`, `Q1`).
 - [ ] **FLOW-02**: Operators can create, reorder, edit, and version flows with human-written value conditions in `LogstashUI` without writing raw Logstash ruby/grok filter chains (`ADR-03`).
 - [ ] **FLOW-03**: Operators can browse discovered fingerprints in `LogstashUI` (with redacted sample attributes/bodies and volume metrics) and manually assign, override, or pin fingerprint-to-flow bindings with zero AI/EIS dependency (`ADR-04`).
 
@@ -78,14 +78,14 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SEC-01 | Phase 1 | Pending |
-| SEC-02 | Phase 1 | Pending |
-| SEC-03 | Phase 1 | Pending |
-| FPR-01 | Phase 1 | Pending |
-| FPR-02 | Phase 1 | Pending |
-| FPR-03 | Phase 1 | Pending |
-| PRIV-01 | Phase 1 | Pending |
-| FLOW-01 | Phase 1 | Pending |
+| SEC-01 | Phase 1 | Complete |
+| SEC-02 | Phase 1 | Complete |
+| SEC-03 | Phase 1 | Complete |
+| FPR-01 | Phase 1 | Complete |
+| FPR-02 | Phase 1 | Complete |
+| FPR-03 | Phase 1 | Complete |
+| PRIV-01 | Phase 1 | Complete |
+| FLOW-01 | Phase 1 | Complete |
 | FLOW-02 | Phase 2 | Pending |
 | FLOW-03 | Phase 2 | Pending |
 | PRIV-02 | Phase 2 | Pending |

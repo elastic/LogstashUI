@@ -6,7 +6,7 @@ Following **ADR-04** (boundary-finding progression), this roadmap proves every u
 
 ## Phases
 
-- [ ] **Phase 1: Contract, Relay Security & Hot-Path Release Mechanics** - Lock flow/fingerprint/widening contracts (including structured/bodyless OTel logs and literal template PII scrubbing) and prove signed `LogstashAgent` delivery + 10k–100k-row hot reload (`R9`, `H4`)
+- [x] **Phase 1: Contract, Relay Security & Hot-Path Release Mechanics** - Lock flow/fingerprint/widening contracts (including structured/bodyless OTel logs and literal template PII scrubbing) and prove signed `LogstashAgent` delivery + 10k–100k-row hot reload (`R9`, `H4`) (completed 2026-12-21)
 - [ ] **Phase 2: Deterministic No-Model Floor & Holding-Stream Lifecycle** - Deliver end-to-end human flow authoring, manual fingerprint assignment, `sensitive_where` redaction/archival, trust-tier governance, and idempotent holding-stream replay in `LogstashUI`
 - [ ] **Phase 3: Ground-Truth Adjudication & Fail-Closed Egress Privacy** - Adjudicate `H3` benchmark labels into a frozen held-out evaluation split and enforce fail-closed template/sample redaction plus `us-east-1` EIS opt-in gating
 - [ ] **Phase 4: Calibrated Off-Path EIS Classification & Sibling Grouping** - Automate off-path fingerprint-to-flow recommendations via calibrated non-reasoning EIS models and bulk sibling fingerprint grouping in `LogstashUI`
@@ -23,7 +23,7 @@ Following **ADR-04** (boundary-finding progression), this roadmap proves every u
   2. Deploying an updated signed bundle (frozen Drain tree, masks, conformance suite, and 10k–100k flow decisions) updates active Logstash 9.5+ worker routing in `< 1s`, with or without traffic, with zero pipeline restart, match and lookup `<= 10.7 µs/event`, `<= 10%` throughput loss, and 100% Python-to-JRuby conformance (`H2`, `H4`). Every routed event reaches the sink its flow names.
   3. Replaying mixed OTel logs—including the 50.8% empty/structured-body records skipped in Spike 001—produces deterministic `source identity + normalized field-set hash + template id` keys without optional-attribute cardinality explosion.
   4. Newly mined Drain3 templates containing ungeneralized literal PII/secrets are scrubbed or quarantined prior to bundle compilation (`Q5`), and template generalizations follow an explicit widening policy (`R10`/`Q3`) that blocks silent drift into destructive flows.
-**Plans**: 4/4 plans executed
+**Plans**: 4/4 plans complete
 
 Plans:
 - [x] 01-01-PLAN.md — (wave 1) Contracts and flow-row shape, fingerprinter, condition AST, Drain engine proven equal to `drain3`, `R10` widening, `PRIV-01` scrubber, release compiler. Needs MA's `D-02` approval
