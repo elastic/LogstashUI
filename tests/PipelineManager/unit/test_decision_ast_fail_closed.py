@@ -87,3 +87,24 @@ def test_resolve_skips_a_binding_whose_flow_row_is_missing():
     flows = {"keep": {"flow": "keep"}}
     bindings = [{"flow": "gone", "when": None}, {"flow": "keep", "when": None}]
     assert resolve_winning_flow(bindings, flows, EVENT) == {"flow": "keep"}
+
+
+@pytest.mark.parametrize(
+    "node",
+    [
+        {"op": "eq", "field": "a", "value": [True]},
+        {"op": "neq", "field": "a", "value": {"k": 1}},
+        {"op": "in", "field": "a", "values": ["x", [1]]},
+        {"op": "eq", "field": "a", "value": float("nan")},
+    ],
+)
+def test_validate_refuses_container_and_non_finite_targets(node):
+    """Python and Ruby compare containers differently, so a container target is refused."""
+    with pytest.raises(ValueError):
+        validate_ast(node)
+
+
+def test_validate_accepts_scalar_targets():
+    for v in ("s", 3, 2.5, True, None):
+        validate_ast({"op": "eq", "field": "a", "value": v})
+    validate_ast({"op": "in", "field": "a", "values": ["x", 1, False, None]})

@@ -50,6 +50,20 @@ def _comparable(left: Any, right: Any) -> bool:
     return type(left) is type(right)
 
 
+def _require_scalar_literal(op: str, value: Any) -> None:
+    """Comparison targets are scalars only. Lists and dicts are refused because Python and Ruby
+    compare containers differently ([True] == [1] in Python, not in Ruby), so the enforced
+    result could differ from the one the release was checked against."""
+    if value is None or isinstance(value, (str, bool)):
+        return
+    if _is_number(value):
+        return
+    raise ValueError(
+        f"AST operator {op!r} compares against a {type(value).__name__}; only strings, numbers, "
+        "booleans and null are allowed"
+    )
+
+
 def validate_ast(node: dict[str, Any] | None, *, _depth: int = 0) -> None:
     """Validate that an AST uses only bounded linear-time operators (no regex, no eval)."""
     if node is None:
@@ -90,6 +104,8 @@ def validate_ast(node: dict[str, Any] | None, *, _depth: int = 0) -> None:
         values = node.get("values", node.get("value"))
         if not isinstance(values, (list, tuple)):
             raise ValueError("AST operator 'in' requires a list 'values'")
+        for item in values:
+            _require_scalar_literal(op, item)
         return
 
     if op in _NUMERIC_OPS:
@@ -105,6 +121,7 @@ def validate_ast(node: dict[str, Any] | None, *, _depth: int = 0) -> None:
     if op in ("eq", "neq"):
         if "value" not in node:
             raise ValueError(f"AST operator {op!r} requires 'value'")
+        _require_scalar_literal(op, node["value"])
         return
 
     if op == "byte_len":

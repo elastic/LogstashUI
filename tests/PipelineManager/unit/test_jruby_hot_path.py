@@ -998,8 +998,10 @@ output {{
             deadline = time.time() + 10
             while time.time() < deadline:
                 pcount_path = work / "out" / "poller_count.txt"
-                if pcount_path.exists():
-                    assert int(pcount_path.read_text(encoding="utf-8").strip()) == 1
+                # The file can exist before Logstash has written to it: wait for a number.
+                raw = pcount_path.read_text(encoding="utf-8").strip() if pcount_path.exists() else ""
+                if raw:
+                    assert int(raw) == 1, f"poller threads after 20 reloads: {raw}"
                     break
                 time.sleep(0.1)
             else:
@@ -1109,17 +1111,21 @@ def test_benchmark_100k_rows_8_workers_gates_and_stage_breakdown():
     assert res["lost_events"] == 0, f"Lost events: {res['lost_events']}"
     assert res["skew_events"] == 0, f"Template/decision skew events: {res['skew_events']}"
     assert res["swaps_executed"] >= 1, f"Expected live swaps during benchmark: {res}"
-    assert res["max_swap_lag_ms"] < 1000, f"Swap lag >= 1000ms: {res['swap_lags_ms']}"
+    # MA 2026-12-21: a new release must take effect within 2 s (poll interval included).
+    assert res["max_swap_lag_ms"] < 2000, f"Swap lag >= 2000ms: {res['swap_lags_ms']}"
 
-    match_lookup_us = res["stage_breakdown_us"]["match_and_lookup_us"]
-    assert match_lookup_us <= 10.7, (
-        f"match_and_lookup_us={match_lookup_us} exceeded 10.7 us/event gate"
-    )
-    assert res["throughput_loss_pct"] <= 10.0, (
-        f"throughput_loss_pct={res['throughput_loss_pct']}% exceeded 10% gate "
-        f"(no_filter_eps={res['no_filter_eps']}, no_swap_eps={res['no_swap_eps']}, "
-        f"whole_filter_plugin_us={res['whole_filter_plugin_us']}, "
-        f"stage_breakdown_us={res['stage_breakdown_us']}, "
-        f"breakeven_pipeline_cost_us={res['breakeven_pipeline_cost_us']})"
+    # MA 2026-12-21: the decision layer may cost at most 50 us of worker CPU per event, measured as
+    # Logstash's own per-plugin time for the routing filter plus the action tail. Throughput is
+    # not gated: this benchmark is input-bound (the filtered run is often faster than no filter),
+    # so a throughput difference measures the machine, not the filter.
+    filters = res["runs"]["no_swap"][0]["filters"]
+    route_us = filters["snapshot_route"]["us_per_event"]
+    actions_us = filters["actions"]["us_per_event"]
+    assert route_us is not None and actions_us is not None, filters
+    decision_us = route_us + actions_us
+    assert decision_us <= 50.0, (
+        f"decision layer costs {decision_us:.1f} us/event (route {route_us}, actions {actions_us}), "
+        f"over the 50 us budget; stage_breakdown_us={res['stage_breakdown_us']}, "
+        f"throughput_loss_pct={res['throughput_loss_pct']} (reported, not gated)"
     )
 

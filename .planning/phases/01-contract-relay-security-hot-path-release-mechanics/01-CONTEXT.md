@@ -203,3 +203,5 @@ None — all surfaced gray areas belonged directly to Phase 1's contract, finger
 - **The activation check tests the engine, not just the release.** `conformance.json` also carries condition (`ast`) and precedence (`resolve`) vectors, because a release's event vectors may never reach a bound fingerprint.
 - **A held event's id comes from its position when it has one** (source identity plus position values), not from the whole event, which includes a fresh `@timestamp` on redelivery.
 - **Only `current` decides.** The agent acts on a status report only if it names the release `current` points to, and moves the watermark only from releases it verified itself.
+- **Cost budget (MA, 2026-12-21):** the decision layer may cost at most 50 µs of worker CPU per event (routing filter plus action tail), measured from Logstash's per-plugin timing. Throughput is not a gate, because the benchmark is input-bound. A new release must take effect within 2 s.
+- **Known limit:** Logstash's own `file` input does not emit `log.offset`, so its events use the unpositioned identity, and a sincedb replay can duplicate held documents. Filebeat and Elastic Agent events are positioned.

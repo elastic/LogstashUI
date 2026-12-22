@@ -164,3 +164,15 @@ The 2 failures in the full run:
 - **Benchmark swap limit:** 1,022 ms against a 1,000 ms limit. Measured slowest swap so far: 786, 1,022 and 920 ms. The limit has almost no margin, and these fixes do not touch the swap path.
 
 Both are flaky. Phase 2 should fix the race and set the swap margin together with M1-M3.
+
+## Open items, worked through 2026-12-21
+
+| Item | Outcome | Evidence |
+|---|---|---|
+| M1-M3 cost budget | **MA decided:** the decision layer (routing filter plus action tail) may cost **at most 50 µs of worker CPU per event**, from Logstash's own per-plugin timing. Throughput is reported, not gated, because the benchmark is input-bound. The match-only 10.7 µs gate is removed; the per-stage breakdown is still printed. | Measured on current code: 41.3 + 2.0 = 43.3 µs. The largest stages are field-set hash 14.8, profile detection 10.7 and match 9.2. A busy-loop mutation gives 145 µs and goes red at the budget assertion. |
+| Swap limit | **MA decided: 2 s** (was 1 s), poll included. Events in between keep the previous release whole, so a slower swap costs no correctness. | Slowest swap per run: 760, 786, 920, 1,022 ms. |
+| Reload test race | **Fixed.** The test waits for a number in `poller_count.txt`, not just for the file to exist. | — |
+| Status dir on Linux as root | **Verified.** | `python:3.12-slim` running as root, with the agent's own `_ensure_bundles_layout` called on a pre-existing `0777` dir: the result is `2770`, group `logstash`. The `logstash` user can write a status file, which inherits group `logstash`; another user is refused. |
+| Does the `file` input emit `log.offset`? | **No.** `logstash-input-file` 4.4.7 in 9.5.2 sets only `[host][name]` and `[log][file][path]` (`file.rb:332-380`). | Events read by Logstash's own `file` input are never positioned, so a sincedb replay after a crash creates duplicate held documents. Filebeat and Elastic Agent send `log.offset` and are covered. **Known limit, phase 2:** add the offset ourselves, or document it. |
+| Python/Ruby container compare | **Fixed by refusal.** `eq`/`neq`/`in` targets must be a string, finite number, boolean or null. Lists, dicts and NaN are rejected when a release is compiled, so they never reach Ruby. | Unit tests plus a mutation. |
+| I10 widening wiring | **Phase 2.** It needs bundle_compiler to compute what each widening absorbs. | — |
