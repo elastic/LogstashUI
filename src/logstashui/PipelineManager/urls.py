@@ -35,6 +35,7 @@ urlpatterns = [
     path("UpgradeAgent/<int:connection_id>/", connections_crud.UpgradeAgent, name="UpgradeAgent"),
     path("ChangeConnectionPolicy/", connections_crud.change_connection_policy, name="ChangeConnectionPolicy"),
     path("RestartLogstash/", connections_crud.restart_logstash, name="RestartLogstash"),
+    path("ApprovePipelineOverwrite/", connections_crud.approve_pipeline_overwrite, name="ApprovePipelineOverwrite"),
     path("GetPipelines/<int:connection_id>/", connections_crud.GetPipelines, name="GetPipelines"),
     path("GetPolicyPipelines/", connections_crud.GetPolicyPipelines, name="GetPolicyPipelines"),
     

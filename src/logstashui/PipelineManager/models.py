@@ -351,6 +351,13 @@ class Connection(models.Model):
         default=False,
         help_text="If true, instructs the agent to restart Logstash on its next check-in"
     )
+    # None, or {"pipelines": [names], "approved": bool, "delivered": bool}.
+    # See agent_api._pipeline_overwrite_held.
+    pipeline_hold = models.JSONField(
+        null=True,
+        blank=True,
+        help_text="Host pipelines the agent did not create, and whether an admin approved overwriting them"
+    )
     allow_self_signed_certs = models.BooleanField(
         default=True,
         help_text=(

@@ -6,6 +6,7 @@
 
 from django.http import JsonResponse
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.views.decorators.csrf import csrf_exempt
 
 from datetime import datetime, timezone
@@ -379,6 +380,71 @@ def _snmp_changes_available(connection, policy, agent_rollup):
     desired_pipelines, desired_keystore = _snmp_desired_hashes(connection, policy)
     expected_rollup = _managed_rollup(desired_pipelines, desired_keystore)
     return expected_rollup != (agent_rollup or _managed_rollup({}, {}))
+
+
+def _unowned_pipelines(policy, agent_pipelines):
+    """Return the names of reported pipelines that the agent did not create.
+
+    Agents store the server's ``pipeline_hash`` for every pipeline they write,
+    so an empty ``config_hash`` means the file was already on the host or was
+    added by hand. SIMULATE agents are skipped: they write unhashed simulation
+    files into their own isolated ``conf.d``.
+
+    Args:
+        policy: Policy assigned to the connection.
+        agent_pipelines: ``{name: {"config_hash": str, ...}}`` from the agent.
+
+    Returns:
+        Sorted list of pipeline names.
+
+    Examples:
+        >>> _unowned_pipelines(policy, {"a": {"config_hash": ""}, "b": {"config_hash": "x"}})
+        ['a']
+    """
+    if normalize_policy_type(policy.policy_type) == Policy.PolicyType.SIMULATE:
+        return []
+    return sorted(
+        name for name, entry in agent_pipelines.items() if not (entry or {}).get("config_hash")
+    )
+
+
+def _pipeline_overwrite_held(connection, unowned):
+    """Record unowned pipelines and decide whether the sync must wait.
+
+    An approval covers only the pipeline names the admin saw; any other name
+    starts a new hold. It stays valid until the agent has applied the policy,
+    because one rollout can take several fetches (for example while a Logstash
+    version downloads). ``check_in`` clears it afterwards.
+
+    Args:
+        connection: Agent ``Connection`` requesting its changes.
+        unowned: Names from ``_unowned_pipelines``.
+
+    Returns:
+        True when nothing may be sent to the agent yet.
+    """
+    with transaction.atomic():
+        rows = ConnectionTable.objects.filter(pk=connection.pk)
+        hold = rows.select_for_update().values_list("pipeline_hold", flat=True).get()
+
+        if not unowned:
+            if hold is not None:
+                rows.update(pipeline_hold=None)
+            return False
+
+        if hold and hold.get("approved") and set(unowned) <= set(hold["pipelines"]):
+            if not hold.get("delivered"):
+                rows.update(pipeline_hold={**hold, "delivered": True})
+            return False
+
+        if not hold or hold.get("approved") or hold["pipelines"] != unowned:
+            rows.update(pipeline_hold={"pipelines": unowned, "approved": False, "delivered": False})
+            logger.warning(
+                "Holding policy sync for connection %s: approval needed to overwrite existing pipelines %r",
+                connection.pk,
+                unowned,
+            )
+        return True
 
 
 @csrf_exempt
@@ -796,6 +862,17 @@ def check_in(request):
             "snmp": _snmp_changes_available(connection, policy, managed_state_hashes.get("snmp")),
         }
 
+        # The agent has applied what an admin approved, so the approval is used up.
+        # Pipelines added to the host later need a new one.
+        hold = connection.pipeline_hold
+        if (
+            hold
+            and hold.get("delivered")
+            and data.get("revision_number") == policy.current_revision_number
+            and not managed_changes_available["snmp"]
+        ):
+            ConnectionTable.objects.filter(pk=connection.pk).update(pipeline_hold=None)
+
         iid = connection.instance_id
         response_payload = {
             "success": True,
@@ -860,6 +937,12 @@ def get_config_changes(request):
     ride the policy channel; SNMP deltas are included in the same response
     when that source is dirty. Unchanged fields are ``false``.
 
+    While the host has pipelines the agent did not create and no admin has
+    approved overwriting them, nothing is sent. The reply is then
+    ``{success: false, held: true, message, pipelines}`` with status 200.
+    ``success`` must be false: agents record the revision as applied after any
+    successful reply, even an empty one, and would stop asking.
+
     Returns:
         JSON ``{success, changes, policy_name, current_revision}`` plus
         optional ``snmp_changes``; 400/401/404/405/500 on error.
@@ -922,6 +1005,22 @@ def get_config_changes(request):
             return JsonResponse({"success": False, "error": "No policy assigned to this connection"}, status=400)
 
         policy = connection.policy
+        agent_pipelines = data.get("pipelines", {})
+
+        unowned = _unowned_pipelines(policy, agent_pipelines)
+        if _pipeline_overwrite_held(connection, unowned):
+            return JsonResponse(
+                {
+                    "success": False,
+                    "held": True,
+                    "message": (
+                        "Policy sync is on hold. An admin must approve overwriting existing "
+                        f"pipelines in LogstashUI: {', '.join(unowned)}"
+                    ),
+                    "pipelines": unowned,
+                }
+            )
+
         changes = {}
         iid = connection.instance_id
         desired_settings = expand_instance_path(policy.settings_path, iid)
@@ -1079,7 +1178,6 @@ def get_config_changes(request):
                 else False
             )
 
-        agent_pipelines = data.get("pipelines", {})
         policy_pipelines_qs = policy.pipelines.all()
         # SNMP-managed pipelines are synced via the check-in loop, not this
         # channel. Exclude them from "set" so the two channels don't fight, but

@@ -47,7 +47,8 @@ def GetConnectionsTable(request):
         policy: Policy id (int), or the string ``CENTRALIZED`` to show only
             Elasticsearch connections.
         state: ``online`` | ``offline`` | ``healthy`` | ``unhealthy`` |
-            ``restarting``.
+            ``restarting`` | ``held`` (waiting for an admin to approve
+            overwriting existing pipelines).
 
     Returns:
         JSON ``{connections, total, page, page_size, total_pages,
@@ -77,7 +78,7 @@ def GetConnectionsTable(request):
         'connection_type', 'name', 'host', 'es_hosts', 'cloud_id', 'cloud_url', 'pk',
         'policy__name', 'policy_id', 'policy__policy_type', 'agent_id',
         'last_check_in', 'status_blob', 'desired_agent_version',
-        'logstash_version_resolved', 'policy__current_revision_number',
+        'logstash_version_resolved', 'policy__current_revision_number', 'pipeline_hold',
     )
     if search:
         qs = qs.filter(name__icontains=search)
@@ -127,6 +128,8 @@ def GetConnectionsTable(request):
             all_conns = [c for c in all_conns if c['is_online']]
         elif state_filter == 'offline':
             all_conns = [c for c in all_conns if not c['is_online']]
+        elif state_filter == 'held':
+            all_conns = [c for c in all_conns if c['pipeline_hold'] and not c['pipeline_hold'].get('approved')]
         elif state_filter in ('healthy', 'unhealthy', 'restarting'):
             all_conns = [c for c in all_conns if c['_status'] == state_filter]
 
@@ -205,7 +208,8 @@ def GetConnectionsTable(request):
             'last_check_in': conn['last_check_in'].isoformat() if conn.get('last_check_in') else None,
             'revision': (
                 compute_policy_revision_state(
-                    conn.get('status_blob'), conn.get('policy__current_revision_number')
+                    conn.get('status_blob'), conn.get('policy__current_revision_number'),
+                    conn.get('pipeline_hold'),
                 )
                 if conn['connection_type'] != 'CENTRALIZED' else None
             ),
@@ -558,6 +562,8 @@ def change_connection_policy(request):
 
     old_policy_name = connection.policy.name if connection.policy else "None"
     connection.policy = policy
+    # An approval is for the policy the admin saw; the new one needs its own.
+    connection.pipeline_hold = None
     connection.save()
     logger.info(
         f"User '{request.user.username}' changed policy of connection '{connection.name}' "
@@ -591,6 +597,46 @@ def restart_logstash(request):
         f"User '{request.user.username}' queued a Logstash restart for connection '{connection.name}' (ID: {connection_id})"
     )
 
+    return JsonResponse({"success": True})
+
+
+@require_admin_role
+def approve_pipeline_overwrite(request):
+    """Let the policy sync overwrite host pipelines the agent did not create.
+
+    Args:
+        connection_id: Agent connection pk.
+        pipelines: Repeated field with the names the admin was shown. The
+            request is rejected with 409 if the host's list has changed since.
+    """
+    if request.method != "POST":
+        return JsonResponse({"success": False, "error": "Method not allowed"}, status=405)
+
+    connection_id = request.POST.get('connection_id')
+    shown = sorted(request.POST.getlist('pipelines'))
+
+    with transaction.atomic():
+        connection = ConnectionTable.objects.select_for_update().filter(
+            id=connection_id, connection_type=ConnectionTable.ConnectionType.AGENT
+        ).first()
+        if not connection:
+            return JsonResponse({"success": False, "error": "Agent connection not found"}, status=404)
+
+        hold = connection.pipeline_hold
+        if not hold or hold.get('approved'):
+            return JsonResponse({"success": False, "error": "This agent is not waiting for approval"}, status=409)
+        if hold['pipelines'] != shown:
+            return JsonResponse(
+                {"success": False, "error": "The pipelines on this host have changed. Review the new list and try again."},
+                status=409,
+            )
+
+        ConnectionTable.objects.filter(pk=connection.pk).update(pipeline_hold={**hold, 'approved': True})
+
+    logger.warning(
+        "User %r approved overwriting existing pipelines %r on connection %r (ID: %s)",
+        request.user.username, shown, connection.name, connection.pk,
+    )
     return JsonResponse({"success": True})
 
 

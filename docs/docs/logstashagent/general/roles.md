@@ -27,6 +27,23 @@ LogstashAgent and LogstashUI use **policy types** and matching **agent modes** s
 
 The Packaged, Managed, and Simulate system policies ship with a `logstash.yml` that already meets the policy Requirements (info logs, JSON format, matching `path.logs`, config reload, API enabled) and are deployed as **revision 1**. Add agents to them and they work without a save or deploy step. New policies start from the same compliant default. On upgrade, a system policy is only filled in and deployed if it is still at revision 0 and has no enrolled agents.
 
+### Enrolling a host that already runs Logstash
+
+> [!WARNING]
+> Applying a policy replaces `logstash.yml`, `jvm.options`, `log4j2.properties`, `pipelines.yml` and the pipelines in `conf.d`. No backup is made. With a built-in policy this can happen on the agent's first check-in.
+
+Before you enroll a **Packaged** agent on an existing host:
+
+1. Back up `/etc/logstash` and the data directory (`/var/lib/logstash` for package installs).
+2. Copy the pipelines and settings you want to keep into a policy.
+3. Set `path.data` in the policy to the host's current data directory. Otherwise Logstash starts with an empty one, and existing persistent queues and sincedb files are left behind.
+
+If the agent reports pipelines in `conf.d` that it did not create, LogstashUI holds the whole policy sync. The Connections page shows **Approval needed**, and an admin can review the affected pipelines and approve the overwrite for that connection. The policy is applied on the next check-in after approval. An approval is used once: pipelines added to the host later need a new one.
+
+- This also applies when a `.conf` file is added by hand to a host that is already managed, or when an agent enrolls again after losing its saved state. If you move the file out of `conf.d` instead of approving, the hold clears and the policy is applied on the next check-in.
+- Pipelines stored outside `conf.d` are not detected. They stop running as soon as the agent rewrites `pipelines.yml`.
+- Simulate agents are not held, because they only write to their own isolated directories.
+
 ---
 
 ## Ports
