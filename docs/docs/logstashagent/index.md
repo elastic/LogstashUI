@@ -84,6 +84,9 @@ sudo ./logstash-agent/logstash-agent install \
   --yes
 ```
 
+> [!WARNING]
+> On a host that already runs Logstash, applying a policy replaces its configuration and pipelines without a backup. Read [Enrolling a host that already runs Logstash](/docs/docs/logstashagent/general/roles.md#enrolling-a-host-that-already-runs-logstash) first.
+
 The installer will:
 - Copy the bundle to `/opt/logstash-agent/bin/`
 - Create a symlink at `/usr/local/bin/logstash-agent` (or `/usr/bin/` on RHEL)

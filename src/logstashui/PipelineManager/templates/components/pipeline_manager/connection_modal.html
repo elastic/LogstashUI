@@ -185,7 +185,10 @@
                 <!-- Notice -->
                 <div class="p-4 mb-4 bg-blue-900/20 border border-blue-600 rounded-lg">
                   <p class="text-blue-300 text-sm">
-                    Enrolling LogstashAgent makes this Logstash instance fully managed by LogstashUI. Future applies may overwrite manual changes made directly on the host, including config files, pipelines, and keystore contents. Migrate any desired local configuration into an Agent Policy before enrolling production nodes.
+                    Enrolling LogstashAgent makes this Logstash instance fully managed by LogstashUI. Applying a policy replaces the host's config files, pipelines, and keystore contents, and no backup is made. The built-in policies are already deployed, so this can happen on the first check-in. Back up the host and copy any configuration you want to keep into an Agent Policy before enrolling production nodes.
+                  </p>
+                  <p class="text-blue-300 text-sm mt-2">
+                    If the agent finds pipelines in <code>conf.d</code> that it did not create, nothing is applied until an admin approves it. Pipelines stored elsewhere are not detected.
                   </p>
                   <div class="mt-3 pt-3 border-t border-blue-600/30">
                     <div class="group relative inline-block">

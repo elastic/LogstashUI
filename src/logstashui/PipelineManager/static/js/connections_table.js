@@ -341,12 +341,19 @@ function buildStatusCell(conn) {
 /**
  * Build the policy revision indicator shown beside the agent health badge.
  *
- * @param {{state: 'current'|'pending', applied: number|null, current: number}|null} rev
+ * @param {{state: 'current'|'pending'|'held', applied: number|null, current: number}|null} rev
  *   Revision state from the server; null when the agent has no policy.
  * @returns {string} Badge HTML, or '' when there is nothing to show.
  */
 function buildRevisionBadge(rev) {
   if (!rev) return '';
+  if (rev.state === 'held') {
+    return `<button type="button" onclick="openHeldAgentInspect(this)"
+      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-red-900/50 text-red-300 border border-red-700/40 cursor-pointer"
+      title="This host has pipelines that LogstashAgent did not create. Policy sync is on hold until an admin approves overwriting them.">
+      Approval needed ${CURSOR_ICON_SVG}
+    </button>`;
+  }
   const applied = rev.applied === null || rev.applied === undefined ? 'none' : `#${rev.applied}`;
   if (rev.state === 'current') {
     return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-500/15 text-green-300 border border-green-500/30"
@@ -362,6 +369,13 @@ function buildRevisionBadge(rev) {
   </span>`;
 }
 window.buildRevisionBadge = buildRevisionBadge;
+
+/** Open the inspect flyout from an "Approval needed" badge. */
+window.openHeldAgentInspect = function (badge) {
+  const id = badge.closest('.revision-container').dataset.agentId;
+  const status = document.querySelector(`.status-container[data-agent-id="${id}"]`);
+  window.openAgentInspect(id, status ? status.dataset.agentName : '');
+};
 
 function buildAgentStatusBadge(conn) {
   // JSON.stringify produces double-quoted strings; escapeHtml turns them into

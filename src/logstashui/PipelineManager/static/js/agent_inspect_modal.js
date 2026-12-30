@@ -69,6 +69,48 @@ function openAgentInspect(connectionId, connectionName) {
     });
 }
 
+/**
+ * Ask for confirmation, then approve overwriting the pipelines listed in the
+ * flyout. The list is sent back so the server can reject a stale one.
+ */
+async function approvePipelineOverwrite(button) {
+    const connectionId = button.dataset.connectionId;
+    const connectionName = button.dataset.connectionName;
+    const pipelines = JSON.parse(document.getElementById('heldPipelines').textContent);
+
+    const confirmed = await ConfirmationModal.show(
+        `The policy will replace the Logstash configuration on "${connectionName}". ` +
+        `These pipelines will be deleted or overwritten:\n\n${pipelines.join('\n')}\n\n` +
+        'LogstashUI does not back them up, so this cannot be undone.',
+        'Overwrite Existing Pipelines',
+        'Overwrite'
+    );
+    if (!confirmed) return;
+
+    const formData = new FormData();
+    formData.append('connection_id', connectionId);
+    pipelines.forEach(name => formData.append('pipelines', name));
+
+    button.disabled = true;
+    try {
+        const response = await fetch('/ConnectionManager/ApprovePipelineOverwrite/', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value },
+            body: formData,
+        });
+        const data = await response.json();
+        if (data.success) {
+            showToast('Approved. The policy will be applied on the agent\'s next check-in.', 'success');
+        } else {
+            showToast(data.error || 'Failed to approve.', 'error');
+        }
+        window.openAgentInspect(connectionId, connectionName);
+    } catch (err) {
+        button.disabled = false;
+        showToast('Failed to approve.', 'error');
+    }
+}
+
 function closeAgentInspect() {
     document.getElementById('agentInspectFlyout').classList.add('hidden');
 }

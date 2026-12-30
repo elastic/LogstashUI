@@ -226,6 +226,16 @@ function checkConfigNotifications() {
         batchDelayNotification?.classList.add('hidden');
     }
     
+    // A Packaged policy without path.data moves an existing host off its data directory
+    const dataPathNotification = document.getElementById('dataPathNotification');
+    const dataPath = document.querySelector('[name="path.data"]')?.value || '';
+    const policyType = document.getElementById('policyTypeSelect')?.value || '';
+    const needsDataPath = policyType === 'PACKAGED' && !dataPath.trim();
+    dataPathNotification?.classList.toggle('hidden', !needsDataPath);
+    if (needsDataPath) {
+        notificationsContainer?.classList.remove('hidden');
+    }
+
     // Hide container if no notifications are visible
     const hasVisibleNotifications = notificationsContainer?.querySelector('.p-3:not(.hidden)');
     if (!hasVisibleNotifications) {
@@ -267,6 +277,13 @@ function checkConfigNotifications() {
             type: 'warning',
             title: 'Batch Delay Modified',
             message: 'Not typically recommended to change'
+        });
+    }
+    if (needsDataPath) {
+        activeNotifications.push({
+            type: 'warning',
+            title: 'Data Path Not Set',
+            message: 'Existing hosts would switch to an empty data directory'
         });
     }
     
@@ -456,6 +473,19 @@ function fixBatchDelay() {
     
     // Show success toast
     showToast('Batch delay set to default (50ms)', 'success');
+}
+
+function fixDataPath() {
+    const dataPathField = document.querySelector('[name="path.data"]');
+
+    if (dataPathField) {
+        dataPathField.value = '/var/lib/logstash';
+        dataPathField.dispatchEvent(new Event('input', { bubbles: true }));
+        dataPathField.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    checkConfigNotifications();
+    showToast('Data path set to /var/lib/logstash', 'success');
 }
 
 // Convert form fields to YAML content
@@ -1897,6 +1927,7 @@ document.addEventListener('DOMContentLoaded', function() {
         ];
         if (!isDraftPolicyOption(opt)) return;
         applyDraftPolicyType(this.value);
+        checkConfigNotifications();
     });
 
     const infoBtn = document.getElementById('policyTypeInfoBtn');

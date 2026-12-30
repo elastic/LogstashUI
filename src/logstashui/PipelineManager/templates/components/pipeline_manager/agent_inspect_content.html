@@ -5,6 +5,34 @@
 {# Partial template — rendered on demand by get_agent_inspect().            #}
 {# Context: connection (ConnectionTable instance with .is_online annotated) #}
 
+{% if connection.pipeline_hold.approved %}
+  <div class="rounded-xl bg-blue-900/20 border border-blue-600 p-4">
+    <p class="text-sm font-medium text-blue-300">Overwrite approved</p>
+    <p class="text-xs text-gray-300 mt-1">The policy will be applied on the agent's next check-in.</p>
+  </div>
+{% elif connection.pipeline_hold %}
+  <div class="rounded-xl bg-yellow-900/20 border border-yellow-500/40 p-4">
+    <p class="text-sm font-medium text-yellow-300">Policy sync is on hold</p>
+    <p class="text-xs text-gray-300 mt-1">
+      This host has pipelines that LogstashAgent did not create. Applying the policy deletes them, or overwrites them if the policy has a pipeline with the same name:
+    </p>
+    <ul class="mt-2 space-y-1">
+      {% for name in connection.pipeline_hold.pipelines %}
+      <li class="text-sm text-white font-mono break-all">{{ name }}</li>
+      {% endfor %}
+    </ul>
+    <p class="text-xs text-gray-300 mt-3">
+      The policy also replaces <code>logstash.yml</code>, <code>jvm.options</code>, <code>log4j2.properties</code> and <code>pipelines.yml</code>, so pipelines stored outside <code>conf.d</code> stop running. Back up the host and copy anything you want to keep into the policy first.
+    </p>
+    {{ connection.pipeline_hold.pipelines|json_script:"heldPipelines" }}
+    <button type="button" onclick="approvePipelineOverwrite(this)"
+            data-connection-id="{{ connection.pk }}" data-connection-name="{{ connection.name }}"
+            class="btn btn-sm bg-red-600 hover:bg-red-700 text-white mt-3">
+      Approve overwrite
+    </button>
+  </div>
+{% endif %}
+
 {% if connection.last_check_in %}
   {% if connection.status_blob %}
 

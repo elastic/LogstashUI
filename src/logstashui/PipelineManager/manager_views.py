@@ -247,7 +247,7 @@ def TestConnectivity(request):
 
 
 
-def compute_policy_revision_state(status_blob, current_revision):
+def compute_policy_revision_state(status_blob, current_revision, pipeline_hold=None):
     """Compare an agent's applied policy revision with its policy's current one.
 
     The applied revision comes from ``status_blob['last_policy_apply']``. A
@@ -258,10 +258,12 @@ def compute_policy_revision_state(status_blob, current_revision):
         status_blob: Agent ``status_blob`` dict (or None / non-dict).
         current_revision: ``Policy.current_revision_number``, or None when the
             connection has no policy.
+        pipeline_hold: ``Connection.pipeline_hold``. Until it is approved the
+            state is ``'held'``.
 
     Returns:
         ``None`` when there is no policy, otherwise a dict
-        ``{'state': 'current' | 'pending', 'applied': int | None,
+        ``{'state': 'current' | 'pending' | 'held', 'applied': int | None,
         'current': int}``.
 
     Examples:
@@ -281,8 +283,9 @@ def compute_policy_revision_state(status_blob, current_revision):
         applied = last['revision']
     # Revision 0 means nothing has been deployed yet, so there is nothing to apply.
     is_current = (applied == current_revision) if applied is not None else current_revision == 0
+    held = bool(pipeline_hold) and not pipeline_hold.get('approved')
     return {
-        'state': 'current' if is_current else 'pending',
+        'state': 'held' if held else 'current' if is_current else 'pending',
         'applied': applied,
         'current': current_revision,
     }
@@ -502,7 +505,7 @@ def agent_status_stream(request):
                     .filter(connection_type=ConnectionTable.ConnectionType.AGENT)
                     .values('pk', 'name', 'last_check_in', 'status_blob', 'agent_id',
                             'policy__policy_type', 'logstash_version_resolved',
-                            'policy__current_revision_number')
+                            'policy__current_revision_number', 'pipeline_hold')
                     if not is_embedded_connection(conn)
                 ]
 
@@ -528,6 +531,7 @@ def agent_status_stream(request):
                         'revision': compute_policy_revision_state(
                             conn.get('status_blob'),
                             conn.get('policy__current_revision_number'),
+                            conn.get('pipeline_hold'),
                         ),
                     }
                     for conn in connections
